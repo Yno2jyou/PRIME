@@ -548,7 +548,7 @@ function intro(){
 let ch=0,PB=2,PS=1;
 const omg=m=>{let c=0,x=m;for(const p of P){if(p*p>x)break;while(x%p===0){x/=p;c++}}if(x>1)c++;return c};
 // 分解音の音程: 素因数が多い問題ほど開始を低くし、上がり幅を狭めて高音に行きすぎないようにする
-const pc=()=>Math.max(0,Math.round(PB+ch*PS));
+const pc=()=>Math.min(5,Math.max(0,Math.round(PB+ch*PS)));
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ===== THEME FANFARE =====
 const THEME=7;
@@ -611,7 +611,7 @@ function layout(){if(state==='intro')return;
   e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
 }
 function spawn(tt){
- qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):LV;let n=gen(qLV,rnd,last);if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}last=n;cur=0;spl=0;ch=0;{const w=omg(n),E=2*w-1;PB=Math.max(0,2-Math.max(0,w-4));PS=Math.min(1,6/Math.max(1,E-1))}pen=penOf(n,qLV);clean=1;
+ qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):LV;let n=gen(qLV,rnd,last);if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}last=n;cur=0;spl=0;ch=0;{const w=omg(n),E=2*w-1;PB=2;PS=Math.min(1,3/Math.max(1,E-1))}pen=penOf(n,qLV);clean=1;
  $('cb').textContent=cbBase();
  const t=mk(n,0,field.clientWidth/2,field.clientHeight/2);layout();busy=false;
 }

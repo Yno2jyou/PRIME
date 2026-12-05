@@ -14,7 +14,7 @@ try{if(localStorage.getItem("prime_token")&&sessionStorage.getItem("prime_sess")
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Orbitron:wght@400&family=Patrick+Hand&display=swap" rel="stylesheet"><title>PRIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?Poiret+One&family=Varela+Round&family=Patrick+Hand&family=Caveat&family=Righteous&family=Audiowide&family=Orbitron&family=Share+Tech+Mono&family=Special+Elite&family=Playfair+Display&family=Cinzel&family=Abril+Fatface&family=Bungee&family=Michroma&family=VT323&family=Press+Start+2P&family=DotGothic16&family=Dela+Gothic+One&family=Rubik+Mono+One&family=Black+Ops+One&family=Monoton&family=Major+Mono+Display&family=Fredericka+the+Great&display=swap" rel="stylesheet"><title>PRIME</title>
 <style>
 :root{--bg:#fff;--fg:#000;--line:rgba(0,0,0,.2);--neg:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="dark"]{--bg:#000;--fg:#fff;--line:rgba(255,255,255,.28);--neg:#ff6b5b;color-scheme:dark}
@@ -155,17 +155,27 @@ h1.logo .wm.title-rainbow{background:linear-gradient(90deg,#ff3b3b,#ff8c1a,#ffd4
 html.sa #top>h1.logo{margin-top:115px!important}
 .tok{font-family:var(--nf,inherit)}
 .nm-mode #vsbtn,.nm-mode #twbtn,.nm-mode #rkbtn{display:none!important}
-#dex{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 48px) 20px 48px}
-#dex .bd{margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:440px}
-#dxC{touch-action:manipulation;cursor:pointer;margin:14px 0 8px}
-.dxf{display:inline-block;padding:8px 12px;font-size:20px;cursor:pointer;opacity:.3}.dxf.ok{opacity:.8}.dxf.on{opacity:1;border-bottom:1px solid var(--fg)}
-.dxa{font-size:12px;font-weight:300;letter-spacing:.1em;padding:4px 0;opacity:.28}.dxa.ok{opacity:1}
+#dex{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 36px) 16px 28px}
+#dex .bd{margin:0 auto;display:flex;flex-direction:column;align-items:center;max-width:720px;width:100%}
+#dxRow{display:flex;gap:16px;width:100%;margin-top:12px;align-items:flex-start;justify-content:center}
+#dxL{flex:none;text-align:center}#dxR{flex:1;min-width:0;max-width:260px;text-align:left}
+#dxC{touch-action:manipulation;cursor:pointer;display:block}
+.dxa{font-size:11px;font-weight:300;letter-spacing:.06em;padding:3px 0;opacity:.28;line-height:1.5}.dxa.ok{opacity:1}
+#dxF{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;width:100%;max-width:560px}
+.dxf{padding:8px 0;font-size:13px;cursor:pointer;opacity:.3;text-align:center;white-space:nowrap;overflow:hidden;border-bottom:1px solid transparent}.dxf.ok{opacity:.85}.dxf.on{opacity:1;border-bottom-color:var(--fg)}
 #xt{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);text-align:center;font-size:11px;letter-spacing:.22em;pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 #xt.s{opacity:.9}
-#fvh{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 62px);text-align:center;font-size:10px;letter-spacing:.3em;color:#ffb300;opacity:0;z-index:3;pointer-events:none}
-body.fever::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 50%,rgba(255,170,0,.14),transparent 72%);animation:fvp 1.2s ease-in-out infinite alternate}
-@keyframes fvp{to{opacity:.4}}
-@media (prefers-reduced-motion:reduce){body.fever::before{animation:none}}
+#modeSel,#fxSel{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;gap:0;font-size:10px;letter-spacing:.1em}
+#modeSel{left:8px}#fxSel{right:8px}#modeSel .link,#fxSel .link{margin:0;padding:10px 7px}
+#fxSel b{font-weight:300;opacity:.4;margin-right:2px}
+#fvh{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);text-align:center;font-size:16px;font-weight:600;letter-spacing:.3em;background:linear-gradient(90deg,#ff3b3b,#ffd400,#3ddc84,#3b82f6,#ff3b3b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:titleRainbow 1s linear infinite;opacity:0;z-index:3;pointer-events:none}
+#fvb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(64px,24vw,220px);font-weight:900;letter-spacing:.04em;color:#ffb300;text-shadow:0 0 30px #ff7a00,0 0 70px #ff3b3b;opacity:0;z-index:3;pointer-events:none}
+#fvf{position:fixed;inset:0;background:radial-gradient(circle,#fff 0,#ffd54a 45%,transparent 80%);opacity:0;pointer-events:none;z-index:60}
+body.fever::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 50%,rgba(255,170,0,.3),rgba(255,0,120,.14) 55%,transparent 80%);animation:fvp .6s ease-in-out infinite alternate,fvh 2s linear infinite}
+body.fever::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;box-shadow:inset 0 0 70px 12px rgba(255,170,0,.65);animation:fvp .5s ease-in-out infinite alternate,fvh 1.6s linear infinite}
+body.fever #field .tok{color:#ffa800;text-shadow:0 0 10px rgba(255,200,0,.95),0 0 30px rgba(255,110,0,.75);animation:fvh 1.4s linear infinite}
+@keyframes fvp{from{opacity:1}to{opacity:.45}}
+@keyframes fvh{to{filter:hue-rotate(360deg)}}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -189,8 +199,7 @@ body.fever::before{content:"";position:fixed;inset:0;pointer-events:none;z-index
  <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;margin-top:30px;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
  <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button>
  <h1 id="titleH1" class="logo"><span class="wm" aria-label="PRIME"></span></h1><div class="sub" style="margin:12px 0 28px .3em">47 SECONDS</div>
- <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:14px"></div>
-  <div class="link" id="modeBtn" style="font-size:11px;letter-spacing:.22em;margin:0;padding:6px 16px;border-bottom:1px solid var(--line)">COMPETITION</div><div class="rmsg" id="modeD" style="margin:6px 0 16px"></div>
+ <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:28px"></div>
  <div class="link" id="start">START</div>
  <div class="link" id="vsbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">FRIENDS</div>
  <div class="link" id="twbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">PRIME TOWER</div>
@@ -198,15 +207,14 @@ body.fever::before{content:"";position:fixed;inset:0;pointer-events:none;z-index
  <div class="link" id="dexBtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">COLLECTION</div>
   <div class="link" id="rbtn" style="opacity:.5;font-size:10px;margin-top:0">RULE</div>
  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
-  <div class="link" id="fxBtn" style="opacity:.4;font-size:10px;margin-top:0">FX ON</div>
+  <div id="modeSel"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
+  <div id="fxSel"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
 </div>
 <div class="screen" id="dex"><div class="bd">
- <div class="lab">COLLECTION · ULAM SPIRAL</div>
- <div class="big" id="dxRate" style="font-size:clamp(40px,12vw,64px)">0%</div><div class="lab" id="dxCnt" style="margin-top:6px">0</div>
- <canvas id="dxC"></canvas><div class="lab" id="dxInfo" style="min-height:14px;opacity:.8"></div>
- <div class="lab" style="margin-top:28px">TITLES</div><div id="dxA" style="width:100%"></div>
- <div class="lab" style="margin-top:28px">FONT</div><div id="dxF"></div>
- <div class="link" id="dxBack" style="margin-top:30px;opacity:.5;font-size:10px">TOP</div>
+ <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
+ <div id="dxRow"><div id="dxL"><canvas id="dxC"></canvas><div class="lab" id="dxInfo" style="min-height:14px;margin:4px 0 0">&nbsp;</div></div><div id="dxR"><div class="lab" style="margin:0 0 8px">TITLES</div><div id="dxA"></div></div></div>
+ <div class="lab" style="margin:16px 0 6px">FONT</div><div id="dxF"></div>
+ <div class="link" id="dxBack" style="margin-top:14px;opacity:.5;font-size:10px">TOP</div>
 </div></div>
 <div class="screen" id="tower"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">CPU 47</div>
@@ -402,7 +410,7 @@ function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();
  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const g=AC.createGain();SG=g;g.gain.value=4.2;const cp=AC.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=10;cp.ratio.value=6;cp.attack.value=.003;cp.release.value=.2;
  const dl=AC.createDelay();dl.delayTime.value=.12;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.22;
  MB=AC.createGain();MB.connect(lp);MB.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp);lp.connect(g);g.connect(cp);cp.connect(AC.destination)}return AC}
-const SC=[0,2,4,7,9],note=i=>{i=Math.min(Math.max(i,0),19);return 293.66*Math.pow(2,(12*Math.floor(i/5)+SC[i%5])/12)};
+const SC=[0,2,4,7,9],note=i=>{i=Math.min(Math.max(i,0),12);return 293.66*Math.pow(2,(12*Math.floor(i/5)+SC[i%5])/12)};
 const pit=(c,k)=>note(c+k);
 function tone(f,d,v,at=0,ty='sine',f2){try{const A=ac(),t=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);
  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -2265,12 +2273,12 @@ $('twrHome').onclick=()=>{towerMode=0;state='top';show('top');refreshWho()};
 refreshWho();applyTitleTheme();
 </script>
 <script>
-// ===== EXT: 演出 / モード / 図鑑(ウラム螺旋) / 称号 / フォント / NORMAL報酬 =====
+// ===== EXT: モード / 図鑑(ウラム螺旋) / 称号 / フォント / NORMAL FEVER =====
 (()=>{
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const U=(x,y)=>[...new Set([...(Array.isArray(x)?x:[]),...(Array.isArray(y)?y:[])])];
 const EN=()=>({1:[],2:[],3:[],4:[],5:[]});
-let MODE=LS('prime_mode')==='n'?'n':'c',NRUN=false,FX=LS('prime_fx')!==null?LS('prime_fx')==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches;
+let MODE=LS('prime_mode')==='n'?'n':'c',NRUN=false,FX=LS('prime_fx')!=='0';
 let DEX=new Set(),ACH=new Set(),P2=new Set(),NRM=EN();
 const N=10201,sv=new Uint8Array(N+1);sv[0]=sv[1]=1;for(let i=2;i*i<=N;i++)if(!sv[i])for(let j=i*i;j<=N;j+=i)sv[j]=1;
 const pi={};let PT=0;for(let i=2;i<=N;i++)if(!sv[i])pi[i]=++PT;
@@ -2286,85 +2294,93 @@ window.EXTL=d=>{let c={};try{c=JSON.parse(LS(ckey())||'{}')}catch(e){}
  DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def')};
 // ---- UI parts ----
 const xt=document.createElement('div');xt.id='xt';document.body.appendChild(xt);
-const fvh=document.createElement('div');fvh.id='fvh';gameEl.appendChild(fvh);
+const mkd=(id)=>{const e=document.createElement('div');e.id=id;return e};
+const fvh=mkd('fvh'),fvb=mkd('fvb'),fvf=mkd('fvf');gameEl.appendChild(fvh);gameEl.appendChild(fvb);document.body.appendChild(fvf);fvb.textContent='FEVER';
 let xtT=0;const say=m=>{xt.textContent=m;xt.classList.add('s');clearTimeout(xtT);xtT=setTimeout(()=>xt.classList.remove('s'),2000)};
-function setMode(m){MODE=m;LS('prime_mode',m);document.body.classList.toggle('nm-mode',m==='n');$('modeBtn').textContent=m==='n'?'NORMAL':'COMPETITION';$('modeD').textContent=m==='n'?'ボーナスあり · 専用ボード':'運ゼロ · 公式ランキング'}
-$('modeBtn').onclick=()=>setMode(MODE==='n'?'c':'n');setMode(MODE);
-const fxL=()=>{$('fxBtn').textContent='FX '+(FX?'ON':'OFF')};$('fxBtn').onclick=()=>{FX=!FX;LS('prime_fx',FX?'1':'0');fxL()};fxL();
-// ---- fonts ----
-const FONTS=[{id:'def',n:'123',f:'',w:.6,at:0},
-{id:'round',n:'123',f:'"Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Varela Round",ui-rounded,sans-serif',w:.62,at:5},
-{id:'serif',n:'123',f:'"Times New Roman","Hiragino Mincho ProN",Georgia,serif',w:.58,at:10},
-{id:'mono',n:'123',f:'ui-monospace,"SF Mono",Menlo,Consolas,monospace',w:.62,at:20},
-{id:'hand',n:'123',f:'"Patrick Hand","Bradley Hand","Segoe Print",cursive',w:.6,at:35},
-{id:'seg',n:'123',f:'Orbitron,"Share Tech Mono",monospace',w:.78,at:50}];
+const qa=s=>document.querySelectorAll(s);
+function setMode(m){MODE=m;LS('prime_mode',m);document.body.classList.toggle('nm-mode',m==='n');qa('#modeSel .ms').forEach(e=>e.style.opacity=e.dataset.m===m?1:.35)}
+qa('#modeSel .ms').forEach(e=>e.onclick=()=>setMode(e.dataset.m));setMode(MODE);
+const fxL=()=>qa('#fxSel .fs').forEach(e=>e.style.opacity=(e.dataset.v==='1')===FX?1:.35);
+qa('#fxSel .fs').forEach(e=>e.onclick=()=>{FX=e.dataset.v==='1';LS('prime_fx',FX?'1':'0');fxL()});fxL();
+// ---- fonts (図鑑の発見率で解放) ----
+const FONTS=[['def','',.6,0],
+['round','"Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Varela Round",ui-rounded,sans-serif',.62,1],
+['serif','"Times New Roman","Hiragino Mincho ProN",Georgia,serif',.58,2],
+['mono','ui-monospace,"SF Mono",Menlo,Consolas,monospace',.62,3],
+['hand','"Patrick Hand","Bradley Hand",cursive',.52,4],
+['caveat','Caveat,cursive',.5,6],['righteous','Righteous,sans-serif',.62,8],['audio','Audiowide,sans-serif',.75,10],
+['orbit','Orbitron,monospace',.75,12],['stm','"Share Tech Mono",monospace',.6,14],['typew','"Special Elite",monospace',.6,17],
+['play','"Playfair Display",serif',.6,20],['cinzel','Cinzel,serif',.65,23],['abril','"Abril Fatface",serif',.66,26],
+['bungee','Bungee,sans-serif',.8,30],['micro','Michroma,sans-serif',.85,34],['vt','VT323,monospace',.5,38],
+['pix','"Press Start 2P",monospace',1.05,42],['dot','DotGothic16,sans-serif',.6,46],['dela','"Dela Gothic One",sans-serif',.9,50],
+['rubik','"Rubik Mono One",sans-serif',.95,55],['bops','"Black Ops One",sans-serif',.72,60],['mono2','Monoton,sans-serif',.85,66],
+['major','"Major Mono Display",monospace',.62,72],['fred','"Fredericka the Great",serif',.6,80]].map(([id,f,w,at])=>({id,f,w,at}));
 const dc=()=>{let c=0;DEX.forEach(n=>{if(n<=N)c++});return c},rate=()=>dc()/PT*100;
 function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];document.documentElement.style.setProperty('--nf',f.f||'inherit');window.NW=f.w;LS('prime_font',f.id)}
 // ---- titles ----
-const ACHS=[['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['pr30','1プレイで素数30個'],['cb10','コンボ10達成'],['same7','同じ数を7回分解'],['p2','2の累乗を全種類分解 (4〜1024)'],['bt','美しい数字に遭遇'],['rare','大きな素数との遭遇'],['fever','FEVER発動'],['d25','図鑑25%達成']];
+const ACHS=[['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['pr30','1プレイで素数30個'],['cb10','コンボ10達成'],['same7','同じ数を7回分解'],['p2','2の累乗を全種類分解 (4〜1024)'],['fever','FEVER発動'],['d25','図鑑25%達成']];
 function ach(id){if(ACH.has(id))return;ACH.add(id);const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
 function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DEX.add(n);
- if(n>=100)ach(n>=1000?'p4':'p3');if(n>=1000&&!ACH.has('p4'))ach('p4');
+ if(n>=100)ach('p3');if(n>=1000)ach('p4');
  say('NEW PRIME  '+n+(pi[n]?'  ·  '+pi[n]+'番目':''));
- const r=rate();if(r>=25)ach('d25');FONTS.forEach(f=>{if(f.at&&r0<f.at&&r>=f.at)say('FONT UNLOCKED  '+f.n)});
+ const r=rate();if(r>=25)ach('d25');FONTS.forEach(f=>{if(f.at&&r0<f.at&&r>=f.at)say('FONT UNLOCKED  '+(f.id)+'  ('+f.at+'%)')});
  saveLocal();if(state==='dex')dexRender()}
-// ---- FX ----
-const mkp=(x,y,dx,dy,sz,dur)=>{const e=document.createElement('div');e.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:50%;background:var(--fg);pointer-events:none;opacity:.7`;field.appendChild(e);e.animate([{transform:'none',opacity:.7},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>e.remove()};
-function fxSplit(x,y,n,s){if(!FX)return;const lv=Math.min(spl,12),dist=26+lv*7,w=String(n).length*.6*s+s*.3;
- ['inset(0 50% 0 0)','inset(0 0 0 50%)'].forEach((cp,i)=>{const e=document.createElement('div'),sg=i?1:-1;e.textContent=n;
-  e.style.cssText=`position:absolute;left:${x-w/2}px;top:${y-s/2}px;width:${w}px;text-align:center;font-size:${s}px;line-height:1;font-weight:300;letter-spacing:-.02em;font-family:var(--nf,inherit);white-space:nowrap;clip-path:${cp};pointer-events:none`;field.appendChild(e);
-  e.animate([{transform:'none',opacity:1},{transform:`translate(${sg*dist}px,${(Math.random()-.5)*20}px) rotate(${sg*(6+lv)}deg)`,opacity:0}],{duration:300,easing:'ease-out'}).onfinish=()=>e.remove()});
- for(let i=0;i<4+lv;i++){const a=Math.random()*6.283,r=30+Math.random()*(40+lv*8);mkp(x,y,Math.cos(a)*r,Math.sin(a)*r,2+Math.random()*3,420)}}
-function fxFly(x,y){if(!FX)return;for(let i=0;i<7;i++)mkp(x,y+(Math.random()-.5)*20,-(80+Math.random()*innerWidth*.35),(Math.random()-.5)*28,2+Math.random()*3,320+Math.random()*220)}
-const fxPulse=()=>{if(FX)gameEl.animate([{transform:'scale(1)'},{transform:'scale(1.025)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'})};
-const chord=()=>{const b=Math.floor(Math.min(ch,14)/5)*5,k=spl>=8?4:spl>=4?3:2;[0,2,3,5].slice(0,k).forEach((d,i)=>bell(note(b+d),.05,.05+i*.03))};
-// ---- NORMAL rewards (すべて問題の数・クリア状況から決定的) ----
-function beauty(n){let m=n,p=0;for(const q of P){if(q*q>m)break;if(m%q===0){p=q;break}}if(!p)return 0;let e=0;while(m%p===0){m/=p;e++}if(m!==1)return 0;return p===2?(e>=5?1.5:0):(e>=4?2:0)}
-let fvS=0,fvUntil=-1,nb={bt:0,rr:0,fv:0},pcnt={};
-const resetRun=()=>{fvS=0;fvUntil=-1;nb={bt:0,rr:0,fv:0};pcnt={};fvh.style.opacity=0;document.body.classList.remove('fever')};
-setInterval(()=>{const T=performance.now()-t0,on=isN()&&state==='play'&&T<fvUntil;document.body.classList.toggle('fever',on&&FX);fvh.style.opacity=on?1:0;if(on)fvh.textContent='FEVER ×1.5  '+Math.ceil((fvUntil-T)/1000)+'s'},250);
+// ---- NORMAL: FEVER (ノーミス5問連続で10秒間 全得点×1.5) ----
+const hsl=()=>`hsl(${Math.random()*360|0},100%,60%)`;
+const mkp=(x,y,dx,dy,sz,dur,col)=>{const e=document.createElement('div');e.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${col||'var(--fg)'};box-shadow:0 0 ${sz*2}px ${col||'transparent'};pointer-events:none`;field.appendChild(e);e.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>e.remove()};
+const sparks=(x,y,n,r)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,d=r*(.3+Math.random()*.7);mkp(x,y,Math.cos(a)*d,Math.sin(a)*d,3+Math.random()*6,500+Math.random()*600,hsl())}};
+function fvStart(){
+ for(let i=0;i<=12;i++)bell(note(i),.05,i*.035);[0,2,3,5].forEach(d=>bell(note(7+d),.07,.5));
+ if(!FX)return;const W=field.clientWidth,H=field.clientHeight;sparks(W/2,H/2,60,Math.min(W,H)*.7);
+ fvf.animate([{opacity:.9},{opacity:0}],{duration:700,easing:'ease-out'});
+ fvb.animate([{opacity:0,transform:'scale(2.4)'},{opacity:.95,transform:'scale(1)',offset:.22},{opacity:.95,transform:'scale(1.06)',offset:.7},{opacity:0,transform:'scale(1.4)'}],{duration:1200,easing:'ease-out'})}
+let fvS=0,fvUntil=-1,nb={fv:0},pcnt={};
+const resetRun=()=>{fvS=0;fvUntil=-1;nb={fv:0};pcnt={};fvh.style.opacity=0;document.body.classList.remove('fever')};
+setInterval(()=>{const T=performance.now()-t0,on=isN()&&state==='play'&&T<fvUntil;document.body.classList.toggle('fever',on&&FX);fvh.style.opacity=on?1:0;
+ if(on){fvh.textContent='FEVER ×1.5  '+Math.ceil((fvUntil-T)/1000)+'s';if(FX){const W=field.clientWidth,H=field.clientHeight;for(let i=0;i<4;i++)mkp(Math.random()*W,H,(Math.random()-.5)*80,-(H*.5+Math.random()*H*.45),3+Math.random()*5,1100+Math.random()*700,hsl())}}},250);
 // ---- hooks ----
 const A0=window.act;window.act=function(t,dir){
  if(state!=='play'||busy||!t||t.gone)return A0(t,dir);
- const n=t.n,x=t.x,y=t.y,s=t.s,sp0=st.sp,pr0=st.pr,dn0=done,sc0=score;
+ const n=t.n,x=t.x,y=t.y,sp0=st.sp,pr0=st.pr,dn0=done,sc0=score;
  A0(t,dir);
- if(st.sp>sp0){fxSplit(x,y,n,s);pcnt[n]=(pcnt[n]||0)+1;if(pcnt[n]>=7)ach('same7');if(n>=4&&n<=1024&&!(n&(n-1))){P2.add(n);if(P2.size>=9)ach('p2')}}
- if(st.pr>pr0){fxFly(x,y);dexAdd(n)}
- if(done>dn0){fxPulse();chord();
-  if(isN()){const T=performance.now()-t0;let m=1;const tg=[],b=beauty(last);
-   if(b){m*=b;tg.push('BEAUTY');nb.bt++;ach('bt')}
-   if(isP(last)&&last>=100){m*=2;tg.push('RARE');nb.rr++;ach('rare')}
-   if(T<fvUntil){m*=1.5;tg.push('FEVER')}
-   fvS=clean?fvS+1:0;if(fvS>=5&&T>=fvUntil){fvUntil=T+10000;fvS=0;nb.fv++;ach('fever');[0,2,3,5].forEach((d,i)=>bell(note(10+d),.06,i*.07));tg.push('FEVER START')}
-   const ex=Math.round((score-sc0)*(m-1));if(ex>0){score+=ex;hudSc();if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}}}
+ if(st.sp>sp0){pcnt[n]=(pcnt[n]||0)+1;if(pcnt[n]>=7)ach('same7');if(n>=4&&n<=1024&&!(n&(n-1))){P2.add(n);if(P2.size>=9)ach('p2')}}
+ if(st.pr>pr0)dexAdd(n);
+ if(isN()&&(st.sp>sp0||st.pr>pr0)&&performance.now()-t0<fvUntil){bell(note(7+(Math.random()*6|0)),.03);if(FX)sparks(x,y,10,90)}
+ if(done>dn0&&isN()){const T=lastOp;let m=1;const tg=[];
+  if(T<fvUntil){m*=1.5;tg.push('FEVER')}
+  fvS=clean?fvS+1:0;if(fvS>=5&&T>=fvUntil){fvUntil=T+10000;fvS=0;nb.fv++;ach('fever');fvStart();tg.push('FEVER START')}
+  const ex=Math.round((score-sc0)*(m-1));if(ex>0){score+=ex;hudSc()}
+  if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}
 };
 const B0=window.begin;window.begin=function(rm){NRUN=!rm&&MODE==='n';resetRun();return B0.apply(this,arguments)};
-const C0=window.call;window.call=function(p,d){if(p==='start'&&NRUN&&!roomCtx)return Promise.reject(new Error('normal'));return C0.apply(this,arguments)};
+const C0=window.call;window.call=function(p,d){if(p==='start'&&NRUN&&!roomCtx)return C0.call(this,'n/start',d);return C0.apply(this,arguments)};
 const S0=window.submit;window.submit=function(){
  if(st.pr>=30)ach('pr30');if(st.mc>=10)ach('cb10');
- if(isN()){if(score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5)}saveLocal();pushSync();return}
+ if(isN()){if(score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5);if(sid){const id=sid;sid=null;rankP=call('n/submit',{id,name:displayName(),ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}}saveLocal();pushSync();return}
  saveLocal();return S0.apply(this,arguments)};
 const SS0=window.showStats;window.showStats=function(){SS0.apply(this,arguments);if(!isN())return;
  $('rl').textContent='NORMAL  LEVEL '+LV+'  SCORE';
- [['BEAUTY ×',nb.bt],['RARE ×',nb.rr],['FEVER',nb.fv]].forEach(([k,v])=>{if(!v)return;const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">'+k.replace(' ×','')+'</em><b>'+v+'</b>';$('stats').appendChild(r)})};
+ if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">FEVER</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
 const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board').querySelectorAll('.lab');
  if(MODE!=='n'){lb[0].textContent='YOUR BEST 5';lb[1].textContent='WORLD TOP 100';return LB0.apply(this,arguments)}
- lb[0].textContent='NORMAL BEST 5';lb[1].textContent='NORMAL TOP';rows($('mine'),NRM[bLV]||[]);$('wmore').style.display='none';$('world').innerHTML='<div class="nil">NORMAL TOP は別ボード（サーバー対応後に開放）</div>'};
-// ---- COLLECTION screen: ウラム螺旋 ----
+ lb[0].textContent='NORMAL BEST 5';lb[1].textContent='NORMAL TOP';rows($('mine'),NRM[bLV]||[]);$('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
+ const l=bLV;try{const r=await fetch(API+'/api/ntop?level='+l);if(!r.ok)throw 0;const m=mineSet(),d=(await r.json()).map(x=>{const n=String(x.name).slice(0,24);return{me:m.has(x.id)||isMyPlayerName(n),n,s:x.score,t:x.ts}});if(l!==bLV)return;worldRows(d)}catch(e){$('world').innerHTML='<div class="nil">OFFLINE</div>'}};
+// ---- COLLECTION: ウラム螺旋(左) / 称号(右) / フォント(下) ----
 let selN=0;
-function drawDex(){const c=$('dxC'),S=Math.min(innerWidth-40,420),d=devicePixelRatio||1,cell=Math.max(2,Math.floor(S*d/101)),px=cell*101;c.width=c.height=px;c.style.width=c.style.height=px/d+'px';
+function drawDex(){const c=$('dxC'),S=Math.max(120,Math.min(innerWidth*.5-24,innerHeight*.52,420)),d=devicePixelRatio||1,cell=Math.max(2,Math.floor(S*d/101)),px=cell*101;c.width=c.height=px;c.style.width=c.style.height=px/d+'px';
  const g=c.getContext('2d'),fg=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()||'#000',m=cell>4?1:0;g.clearRect(0,0,px,px);g.fillStyle=fg;
  for(let n=2;n<=N;n++){if(sv[n])continue;const[x,y]=pos[n];g.globalAlpha=DEX.has(n)?1:.15;g.fillRect(x*cell+m/2,y*cell+m/2,cell-m,cell-m)}
- if(selN){const[x,y]=pos[selN];g.globalAlpha=1;g.strokeStyle=fg;g.lineWidth=Math.max(1,d);g.strokeRect(x*cell-cell,y*cell-cell,cell*3,cell*3)}}
+ if(selN){const[x,y]=pos[selN];g.globalAlpha=1;g.strokeStyle=fg;g.lineWidth=Math.max(1,d);g.strokeRect(x*cell-cell,y*cell-cell,cell*3,cell*3)}
+ $('dxL').style.width=px/d+'px'}
 function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
- $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'   BIG '+big:'');drawDex();
+ $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'  BIG '+big:'');drawDex();
  $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
- FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=f.f||'inherit';s.textContent=ok?f.n:f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)})}
+ FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f||'inherit'):'inherit';s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)})}
 $('dxC').addEventListener('pointerup',e=>{const b=$('dxC').getBoundingClientRect(),cx=Math.floor((e.clientX-b.left)/b.width*101),cy=Math.floor((e.clientY-b.top)/b.height*101);let hit=0;
  for(const[ox,oy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const x=cx+ox,y=cy+oy;if(x<0||y<0||x>100||y>100)continue;const n=grid[y*101+x];if(n>1&&!sv[n]){hit=n;break}}
- selN=hit;$('dxInfo').textContent=hit?hit+'  ·  '+pi[hit]+'番目の素数'+(DEX.has(hit)?'':'  ·  未発見'):'';drawDex()});
-$('dexBtn').onclick=()=>{selN=0;$('dxInfo').textContent='';state='dex';show('dex');dexRender();$('dex').scrollTop=0};
+ selN=hit;$('dxInfo').textContent=hit?hit+' · '+pi[hit]+'番目'+(DEX.has(hit)?'':' · 未発見'):'\u00a0';drawDex()});
+$('dexBtn').onclick=()=>{selN=0;$('dxInfo').textContent='\u00a0';state='dex';show('dex');dexRender();$('dex').scrollTop=0};
 $('dxBack').onclick=()=>{state='top';show('top')};
 addEventListener('keydown',e=>{if(state==='dex'&&e.key==='Escape')$('dxBack').click()});
 applyFont(LS('prime_font')||'def');

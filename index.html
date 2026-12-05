@@ -183,6 +183,21 @@ html.sa #top>h1.logo{margin-top:calc(env(safe-area-inset-top,0px) + 56px)!import
 .dxa{font-size:11px;font-weight:300;letter-spacing:.06em;padding:2px 0;opacity:.28;line-height:1.5;white-space:nowrap}.dxa.ok{opacity:1}
 #dxF{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px 4px;width:100%;max-width:720px}
 .dxf{padding:8px 0;font-size:13px;cursor:pointer;opacity:.3;text-align:center;white-space:nowrap;overflow:hidden;border-bottom:1px solid transparent}.dxf.ok{opacity:.85}.dxf.on{opacity:1;border-bottom-color:var(--fg)}
+/* ---- COLLECTION: PC(広い画面)は余白を広めに ---- */
+@media (min-width:601px){
+#dex{padding:calc(env(safe-area-inset-top,0px) + 56px) 48px 64px}
+#dex .bd{max-width:1000px}
+#dex .bd>.lab{margin:40px 0 18px}
+#dxRow{gap:56px;margin-top:36px}
+#dxL .lab{margin-top:16px!important}
+#dxL>div:last-child{margin-top:12px!important;gap:12px!important}
+#dxR>.lab{margin:0 0 22px!important}
+#dxA{column-gap:44px;row-gap:2px}
+.dxa{padding:4px 0;line-height:1.6}
+#dxF{max-width:1000px;gap:14px 10px}
+.dxf{padding:12px 0}
+#dxBack{margin-top:40px!important;padding:14px 28px}
+}
 #xt{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);text-align:center;font-size:11px;letter-spacing:.22em;pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 #xt.s{opacity:.9}
 #modeSel,#fxSel{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;gap:0;font-size:10px;letter-spacing:.1em}

@@ -14,7 +14,7 @@ try{if(localStorage.getItem("prime_token")&&sessionStorage.getItem("prime_sess")
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?Poiret+One&family=Varela+Round&family=Patrick+Hand&family=Caveat&family=Righteous&family=Audiowide&family=Orbitron&family=Share+Tech+Mono&family=Special+Elite&family=Playfair+Display&family=Cinzel&family=Abril+Fatface&family=Bungee&family=Michroma&family=VT323&family=Press+Start+2P&family=DotGothic16&family=Dela+Gothic+One&family=Rubik+Mono+One&family=Black+Ops+One&family=Monoton&family=Major+Mono+Display&family=Fredericka+the+Great&display=swap" rel="stylesheet"><title>PRIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Varela+Round&family=Patrick+Hand&family=Caveat&family=Righteous&family=Audiowide&family=Orbitron&family=Share+Tech+Mono&family=Special+Elite&family=Playfair+Display&family=Cinzel&family=Abril+Fatface&family=Bungee&family=Michroma&family=VT323&family=Press+Start+2P&family=DotGothic16&family=Dela+Gothic+One&family=Rubik+Mono+One&family=Black+Ops+One&family=Monoton&family=Major+Mono+Display&family=Fredericka+the+Great&display=swap" rel="stylesheet"><title>PRIME</title>
 <style>
 :root{--bg:#fff;--fg:#000;--line:rgba(0,0,0,.2);--neg:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="dark"]{--bg:#000;--fg:#fff;--line:rgba(255,255,255,.28);--neg:#ff6b5b;color-scheme:dark}
@@ -155,12 +155,12 @@ h1.logo .wm.title-rainbow{background:linear-gradient(90deg,#ff3b3b,#ff8c1a,#ffd4
 html.sa #top>h1.logo{margin-top:115px!important}
 .tok{font-family:var(--nf,inherit)}
 .nm-mode #vsbtn,.nm-mode #twbtn,.nm-mode #rkbtn{display:none!important}
-#dex{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 36px) 16px 28px}
+#dex{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 12px}
 #dex .bd{margin:0 auto;display:flex;flex-direction:column;align-items:center;max-width:720px;width:100%}
 #dxRow{display:flex;gap:16px;width:100%;margin-top:12px;align-items:flex-start;justify-content:center}
-#dxL{flex:none;text-align:center}#dxR{flex:1;min-width:0;max-width:260px;text-align:left}
+#dxL{flex:none;text-align:center}#dxR{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column}#dxR>.lab{flex:none}#dxA{flex:1 1 0;min-height:0;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;column-gap:18px}
 #dxC{touch-action:manipulation;cursor:pointer;display:block}
-.dxa{font-size:11px;font-weight:300;letter-spacing:.06em;padding:3px 0;opacity:.28;line-height:1.5}.dxa.ok{opacity:1}
+.dxa{font-size:11px;font-weight:300;letter-spacing:.06em;padding:2px 0;opacity:.28;line-height:1.5;white-space:nowrap}.dxa.ok{opacity:1}
 #dxF{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;width:100%;max-width:560px}
 .dxf{padding:8px 0;font-size:13px;cursor:pointer;opacity:.3;text-align:center;white-space:nowrap;overflow:hidden;border-bottom:1px solid transparent}.dxf.ok{opacity:.85}.dxf.on{opacity:1;border-bottom-color:var(--fg)}
 #xt{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);text-align:center;font-size:11px;letter-spacing:.22em;pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
@@ -202,8 +202,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="dexBtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">COLLECTION</div>
   <div class="link" id="rbtn" style="opacity:.5;font-size:10px;margin-top:0">RULE</div>
  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
-  <div id="modeSel"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
-  <div id="fxSel"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
+  <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
+  <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
@@ -493,7 +493,10 @@ function intro(){
   if(c>=end||performance.now()-w0>9000)return introEnd();
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
-let ch=0;
+let ch=0,PB=2,PS=1;
+const omg=m=>{let c=0,x=m;for(const p of P){if(p*p>x)break;while(x%p===0){x/=p;c++}}if(x>1)c++;return c};
+// 分解音の音程: 素因数が多い問題ほど開始を低くし、上がり幅を狭めて高音に行きすぎないようにする
+const pc=()=>Math.max(0,Math.round(PB+ch*PS));
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ===== THEME FANFARE =====
 const THEME=7;
@@ -556,7 +559,7 @@ function layout(){if(state==='intro')return;
   e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
 }
 function spawn(tt){
- qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):LV;let n=gen(qLV,rnd,last);if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}last=n;cur=0;spl=0;ch=0;pen=penOf(n,qLV);clean=1;
+ qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):LV;let n=gen(qLV,rnd,last);if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}last=n;cur=0;spl=0;ch=0;{const w=omg(n),E=2*w-1;PB=Math.max(0,2-Math.max(0,w-4));PS=Math.min(1,6/Math.max(1,E-1))}pen=penOf(n,qLV);clean=1;
  $('cb').textContent=cbBase();
  const t=mk(n,0,field.clientWidth/2,field.clientHeight/2);layout();busy=false;
 }
@@ -590,14 +593,14 @@ function act(t,dir){
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
   requestAnimationFrame(layout);
-  swish(1,.035);{const f=pit(ch,0);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
+  swish(1,.035);{const f=pit(pc(),0);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
  }else{
   if(!prime)return miss(t,dir,T);
   t.gone=1;{const ix=toks.indexOf(t);ops.push([ix,-1,T]);lastOp=T;toks.splice(ix,1)}
   t.i.style.transition='transform .2s ease-in,opacity .2s';t.i.style.transform='translateX(-45vw)';t.i.style.opacity=0;
   setTimeout(()=>t.el.remove(),230);
   st.pr++;if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
-  swish(-1,.03);bell(pit(ch,2),.075);ch++;vib(10);layout();
+  swish(-1,.03);bell(pit(pc(),2),.075);ch++;vib(10);layout();
   if(!toks.length){
    done++;busy=true;
    const m=mult(spl),mm=clean?CLEAN_BONUS:1,gain=Math.round(cur*m*mm);st.bn=Math.max(st.bn,gain);score+=gain;hudSc();$('cb').textContent=cbBase();
@@ -2275,20 +2278,38 @@ refreshWho();applyTitleTheme();
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const U=(x,y)=>[...new Set([...(Array.isArray(x)?x:[]),...(Array.isArray(y)?y:[])])];
 const EN=()=>({1:[],2:[],3:[],4:[],5:[]});
-let MODE=LS('prime_mode')==='n'?'n':'c',NRUN=false,FX=LS('prime_fx')!=='0';
+let MODE='c',NRUN=false,FX=false; // ノーマルモードは非表示(コードは残す)
 let DEX=new Set(),ACH=new Set(),P2=new Set(),NRM=EN();
-const N=10201,sv=new Uint8Array(N+1);sv[0]=sv[1]=1;for(let i=2;i*i<=N;i++)if(!sv[i])for(let j=i*i;j<=N;j+=i)sv[j]=1;
-const pi={};let PT=0;for(let i=2;i<=N;i++)if(!sv[i])pi[i]=++PT;
-const pos=[null,[50,50]],grid=new Int32Array(101*101);grid[50*101+50]=1;
-{let x=50,y=50,dx=1,dy=0,len=1,k=0;for(let n=2;n<=N;n++){x+=dx;y+=dy;pos[n]=[x,y];grid[y*101+x]=n;if(++k===len){k=0;[dx,dy]=[dy,-dx];if(dy===0)len++}}}
+const N=9999999,sv=new Uint8Array(N+1);sv[0]=sv[1]=1;for(let i=2;i*i<=N;i++)if(!sv[i])for(let j=i*i;j<=N;j+=i)sv[j]=1;
+const pi=new Int32Array(N+1);let PT=0;for(let i=2;i<=N;i++)if(!sv[i])pi[i]=++PT;
+// ウラムの螺旋: 中心1、右→下→左→上の順に外へ。座標は式で求めるので配列を持たない
+const DK=Math.ceil((Math.sqrt(N)-1)/2); // 螺旋の半径(マス)。格子は (2DK+1)^2
+function ulamXY(n){if(n===1)return[0,0];let k=Math.ceil((Math.sqrt(n)-1)/2);while((2*k+1)*(2*k+1)<n)k++;while(k>1&&(2*k-1)*(2*k-1)>=n)k--;
+ const m=n-((2*k-1)*(2*k-1)+1);
+ if(m<=2*k-1)return[k,k-1-m];
+ if(m<=4*k-1){const t=m-(2*k-1);return[k-t,-k]}
+ if(m<=6*k-1){const t=m-(4*k-1);return[-k,-k+t]}
+ const t=m-(6*k-1);return[-k+t,k]}
+function ulamN(x,y){const k=Math.max(Math.abs(x),Math.abs(y));if(k===0)return 1;let m;
+ if(x===k&&y>=-k&&y<=k-1)m=k-1-y;
+ else if(y===-k&&x>=-k&&x<=k-1)m=2*k-1+(k-x);
+ else if(x===-k&&y>=-k+1&&y<=k)m=4*k-1+(y+k);
+ else m=6*k-1+(x+k);
+ return (2*k-1)*(2*k-1)+1+m}
+const PNs=new Int32Array(PT),PXs=new Int16Array(PT),PYs=new Int16Array(PT);
+{let j=0;for(let n=2;n<=N;n++)if(!sv[n]){PNs[j]=n;const[x,y]=ulamXY(n);PXs[j]=x;PYs[j]=y;j++}}
 const isN=()=>NRUN&&!roomCtx&&!towerMode&&!nmoMode;
 const mergeN=(a,b)=>{const o=EN();for(let l=1;l<=5;l++){const m=new Map();[...(a&&a[l]||[]),...(b&&b[l]||[])].forEach(x=>{if(x&&x.s!=null)m.set(x.s+'|'+(x.t||0),x)});o[l]=[...m.values()].sort((p,q)=>q.s-p.s).slice(0,5)}return o};
-window.EXTP=()=>({dex:[...DEX].sort((a,b)=>a-b).slice(0,4000),achv:[...ACH],p2:[...P2],nrm:NRM});
-window.EXTM=(a,b)=>({dex:U(a.dex,b.dex).sort((p,q)=>p-q).slice(0,4000),achv:U(a.achv,b.achv),p2:U(a.p2,b.p2),nrm:mergeN(a.nrm,b.nrm)});
-const ckey=()=>'prime_dx_'+normId(PN),saveLocal=()=>LS(ckey(),JSON.stringify(EXTP()));
-window.EXTR=()=>{DEX=new Set();ACH=new Set();P2=new Set();NRM=EN()};
+window.EXTP=()=>({dex:[...DEX].sort((a,b)=>a-b).slice(0,800000),achv:[...ACH],p2:[...P2],nrm:NRM});
+window.EXTM=(a,b)=>({dex:U(a.dex,b.dex).sort((p,q)=>p-q).slice(0,800000),achv:U(a.achv,b.achv),p2:U(a.p2,b.p2),nrm:mergeN(a.nrm,b.nrm)});
+const ckey=()=>'prime_dx_'+normId(PN);
+// 図鑑は素数の順番(pi)ごとに1ビットで保存する。66万件でも約83KB
+function packDex(){const B=new Uint8Array((PT+7)>>3);DEX.forEach(n=>{if(n<=N&&!sv[n]){const i=pi[n]-1;B[i>>3]|=1<<(i&7)}});let t='';for(let i=0;i<B.length;i+=8192)t+=String.fromCharCode.apply(null,B.subarray(i,i+8192));return btoa(t)}
+function unpackDex(b64){const t=atob(b64),out=[];for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(!c)continue;for(let k=0;k<8;k++)if(c&(1<<k)){const j=i*8+k;if(j<PT)out.push(PNs[j])}}return out}
+const saveLocal=()=>{LS(ckey(),JSON.stringify({dex:[],dxb:packDex(),achv:[...ACH],p2:[...P2],nrm:NRM}))};
+window.EXTR=()=>{TWc=0;PLc=0;MXc=0;DEX=new Set();ACH=new Set();P2=new Set();NRM=EN()};
 window.EXTL=d=>{let c={};try{c=JSON.parse(LS(ckey())||'{}')}catch(e){}
- DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def');dexTitles(true)};
+ if(c.dxb){try{c.dex=unpackDex(c.dxb)}catch(e){}}DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def');recountDex();dexTitles(true)};
 // ---- UI parts ----
 const xt=document.createElement('div');xt.id='xt';document.body.appendChild(xt);
 const mkd=(id)=>{const e=document.createElement('div');e.id=id;return e};
@@ -2312,7 +2333,7 @@ const FONTS=[['def','',.6,0],
 ['pix','"Press Start 2P",monospace',1.05,42],['dot','DotGothic16,sans-serif',.6,46],['dela','"Dela Gothic One",sans-serif',.9,50],
 ['rubik','"Rubik Mono One",sans-serif',.95,55],['bops','"Black Ops One",sans-serif',.72,60],['mono2','Monoton,sans-serif',.85,66],
 ['major','"Major Mono Display",monospace',.62,72],['fred','"Fredericka the Great",serif',.6,80]].map(([id,f,w,at])=>({id,f,w,at}));
-const dc=()=>{let c=0;DEX.forEach(n=>{if(n<=N)c++});return c},rate=()=>dc()/PT*100;
+const dc=()=>DEX.size,rate=()=>dc()/PT*100;
 function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];document.documentElement.style.setProperty('--nf',f.f||'inherit');window.NW=f.w;LS('prime_font',f.id)}
 // ---- titles ----
 const ACHS=[
@@ -2334,15 +2355,18 @@ const ACHS=[
 ];
 function ach(id,silent){if(ACH.has(id))return;ACH.add(id);if(silent)return;const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
 const isPal=n=>{const t=''+n;return t===[...t].reverse().join('')};
-function dexTitles(silent){const r=rate(),c=dc(),a=id=>ach(id,silent);
+let TWc=0,PLc=0,MXc=0;
+function dexNote(n){if(n>MXc)MXc=n;if(n<=N&&!sv[n]){if(n-2>=2&&DEX.has(n-2)&&!sv[n-2])TWc++;if(n+2<=N&&DEX.has(n+2)&&!sv[n+2])TWc++;if(n>=11&&isPal(n))PLc++}}
+function recountDex(){TWc=0;PLc=0;MXc=0;DEX.forEach(n=>{if(n>MXc)MXc=n;if(n<=N&&!sv[n]){if(n+2<=N&&DEX.has(n+2)&&!sv[n+2])TWc++;if(n>=11&&isPal(n))PLc++}})}
+let sT=0;const saveSoon=()=>{clearTimeout(sT);sT=setTimeout(saveLocal,1500)};
+function dexTitles(silent){const r=rate(),c=DEX.size,a=id=>ach(id,silent);
  [[10,'dc10'],[50,'dc50'],[100,'dc100'],[300,'dc300'],[600,'dc600'],[1000,'dc1000']].forEach(([k,id])=>{if(c>=k)a(id)});
  [[10,'d10'],[25,'d25'],[50,'d50'],[75,'d75'],[100,'d100']].forEach(([k,id])=>{if(r>=k)a(id)});
  const fc=FONTS.filter(f=>f.at&&r>=f.at).length;if(fc>=5)a('ft5');if(fc>=13)a('ft13');if(fc>=FONTS.length-1)a('ftall');
  if([2,3,5,7].every(p=>DEX.has(p)))a('first4');
  if([3,7,31,127,8191].every(p=>DEX.has(p)))a('mers');
- let tw=0,pl=0,mx=0;DEX.forEach(n=>{if(n>mx)mx=n;if(n<=N&&!sv[n]){if(n+2<=N&&!sv[n+2]&&DEX.has(n+2))tw++;if(n>=11&&isPal(n))pl++}});
- if(tw>=10)a('twin');if(pl>=10)a('pal');
- if(mx>=100)a('p3');if(mx>=1000)a('p4');if(mx>=10000)a('p5')}
+ if(TWc>=10)a('twin');if(PLc>=10)a('pal');
+ if(MXc>=100)a('p3');if(MXc>=1000)a('p4');if(MXc>=10000)a('p5')}
 function runTitles(end){
  if(!st||towerMode||nmoMode)return;
  if(st.pr>=30)ach('pr30');if(st.pr>=60)ach('pr60');if(st.pr>=100)ach('pr100');
@@ -2354,11 +2378,11 @@ function runTitles(end){
  if(!end||roomCtx||!(score>0))return;
  [[10000,'sc10k'],[30000,'sc30k'],[60000,'sc60k'],[100000,'sc100k'],[200000,'sc200k']].forEach(([k,id])=>{if(score>=k)ach(id)});
  if(st.mi===0){ach('nomiss');if(LV>=3)ach('nm3');if(LV>=5)ach('nm5')}}
-function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DEX.add(n);
+function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DEX.add(n);dexNote(n);
  say('NEW PRIME  '+n+(pi[n]?'  ·  '+pi[n]+'番目':''));
  const r=rate();FONTS.forEach(f=>{if(f.at&&r0<f.at&&r>=f.at)say('FONT UNLOCKED  '+(f.id)+'  ('+f.at+'%)')});
  dexTitles();
- saveLocal();if(state==='dex')dexRender()}
+ saveSoon();if(state==='dex')dexRender()}
 // ---- NORMAL: ノーミス5問連続で発動、ミスするまで 全得点×1.5 (背景: スパイラルズーム) ----
 // 5連続ノーミス(5問連続でミスなし)で発動 → 1回でもミスしたら終了 → 再び5連続ノーミスで発動
 let fvS=0,fvA=0,fvOn=0,nb={fv:0},pcnt={};
@@ -2450,19 +2474,24 @@ const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board')
  const l=bLV;try{const r=await fetch(API+'/api/ntop?level='+l);if(!r.ok)throw 0;const m=mineSet(),d=(await r.json()).map(x=>{const n=String(x.name).slice(0,24);return{me:m.has(x.id)||isMyPlayerName(n),n,s:x.score,t:x.ts}});if(l!==bLV)return;worldRows(d)}catch(e){$('world').innerHTML='<div class="nil">OFFLINE</div>'}};
 // ---- COLLECTION: ウラム螺旋(左) / 称号(右) / フォント(下) ----
 let selN=0;
-function drawDex(){const c=$('dxC'),S=Math.max(120,Math.min(innerWidth*.5-24,innerHeight*.52,420)),d=devicePixelRatio||1,cell=Math.max(2,Math.floor(S*d/101)),px=cell*101;c.width=c.height=px;c.style.width=c.style.height=px/d+'px';
- const g=c.getContext('2d'),fg=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()||'#000',m=cell>4?1:0;g.clearRect(0,0,px,px);g.fillStyle=fg;
- for(let n=2;n<=N;n++){if(sv[n])continue;const[x,y]=pos[n];g.globalAlpha=DEX.has(n)?1:.15;g.fillRect(x*cell+m/2,y*cell+m/2,cell-m,cell-m)}
- if(selN){const[x,y]=pos[selN];g.globalAlpha=1;g.strokeStyle=fg;g.lineWidth=Math.max(1,d);g.strokeRect(x*cell-cell,y*cell-cell,cell*3,cell*3)}
- $('dxL').style.width=px/d+'px'}
+function drawDex(){const c=$('dxC'),S=Math.max(120,Math.min(innerWidth*.5-24,innerHeight*.52,420)),d=Math.min(devicePixelRatio||1,2),px=Math.round(S*d);
+ c.width=c.height=px;c.style.width=c.style.height=px/d+'px';
+ const g=c.getContext('2d'),img=g.createImageData(px,px),D=img.data,dark=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()==='#fff',v=dark?255:0,G=2*DK+1,sc=px/G;
+ for(let j=0;j<PT;j++){const n=PNs[j];const bx=Math.floor((PXs[j]+DK)*sc),by=Math.floor((PYs[j]+DK)*sc);if(bx<0||by<0||bx>=px||by>=px)continue;
+  const i=(by*px+bx)*4,a=DEX.has(n)?255:38;if(a>D[i+3]){D[i]=D[i+1]=D[i+2]=v;D[i+3]=a}}
+ g.putImageData(img,0,0);
+ if(selN){const[x,y]=ulamXY(selN),bx=Math.floor((x+DK)*sc),by=Math.floor((y+DK)*sc),w=Math.max(4,Math.ceil(sc*3));g.strokeStyle=dark?'#fff':'#000';g.lineWidth=Math.max(1,d);g.strokeRect(bx-w/2,by-w/2,w,w)}
+ $('dxL').style.width=px/d+'px';$('dxR').style.height=px/d+'px'}
+let fontWait=0;
 function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'  BIG '+big:'');drawDex();
  $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
  $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
+ if(!fontWait){fontWait=1;Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}
  FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f||'inherit'):'inherit';s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)})}
-$('dxC').addEventListener('pointerup',e=>{const b=$('dxC').getBoundingClientRect(),cx=Math.floor((e.clientX-b.left)/b.width*101),cy=Math.floor((e.clientY-b.top)/b.height*101);let hit=0;
- for(const[ox,oy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const x=cx+ox,y=cy+oy;if(x<0||y<0||x>100||y>100)continue;const n=grid[y*101+x];if(n>1&&!sv[n]){hit=n;break}}
+$('dxC').addEventListener('pointerup',e=>{const b=$('dxC').getBoundingClientRect(),G=2*DK+1,gx=Math.floor((e.clientX-b.left)/b.width*G)-DK,gy=Math.floor((e.clientY-b.top)/b.height*G)-DK;let hit=0;
+ for(let r=0;r<=3&&!hit;r++)for(let oy=-r;oy<=r&&!hit;oy++)for(let ox=-r;ox<=r;ox++){if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;const x=gx+ox,y=gy+oy;if(Math.max(Math.abs(x),Math.abs(y))>DK)continue;const n=ulamN(x,y);if(n>1&&n<=N&&!sv[n]){hit=n;break}}
  selN=hit;$('dxInfo').textContent=hit?hit+' · '+pi[hit]+'番目'+(DEX.has(hit)?'':' · 未発見'):'\u00a0';drawDex()});
 $('dexBtn').onclick=()=>{selN=0;$('dxInfo').textContent='\u00a0';state='dex';show('dex');dexRender();$('dex').scrollTop=0};
 $('dxBack').onclick=()=>{state='top';show('top')};

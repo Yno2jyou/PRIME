@@ -168,14 +168,9 @@ html.sa #top>h1.logo{margin-top:115px!important}
 #modeSel,#fxSel{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;gap:0;font-size:10px;letter-spacing:.1em}
 #modeSel{left:8px}#fxSel{right:8px}#modeSel .link,#fxSel .link{margin:0;padding:10px 7px}
 #fxSel b{font-weight:300;opacity:.4;margin-right:2px}
-#fvh{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);text-align:center;font-size:16px;font-weight:600;letter-spacing:.3em;background:linear-gradient(90deg,#ff3b3b,#ffd400,#3ddc84,#3b82f6,#ff3b3b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:titleRainbow 1s linear infinite;opacity:0;z-index:3;pointer-events:none}
-#fvb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(64px,24vw,220px);font-weight:900;letter-spacing:.04em;color:#ffb300;text-shadow:0 0 30px #ff7a00,0 0 70px #ff3b3b;opacity:0;z-index:3;pointer-events:none}
-#fvf{position:fixed;inset:0;background:radial-gradient(circle,#fff 0,#ffd54a 45%,transparent 80%);opacity:0;pointer-events:none;z-index:60}
-body.fever::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 50%,rgba(255,170,0,.3),rgba(255,0,120,.14) 55%,transparent 80%);animation:fvp .6s ease-in-out infinite alternate,fvh 2s linear infinite}
-body.fever::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;box-shadow:inset 0 0 70px 12px rgba(255,170,0,.65);animation:fvp .5s ease-in-out infinite alternate,fvh 1.6s linear infinite}
-body.fever #field .tok{color:#ffa800;text-shadow:0 0 10px rgba(255,200,0,.95),0 0 30px rgba(255,110,0,.75);animation:fvh 1.4s linear infinite}
-@keyframes fvp{from{opacity:1}to{opacity:.45}}
-@keyframes fvh{to{filter:hue-rotate(360deg)}}
+#fvc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0;transition:opacity .7s ease}
+#fvc.on{opacity:1}
+body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em var(--bg),0 0 .55em var(--bg)}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -416,6 +411,8 @@ function tone(f,d,v,at=0,ty='sine',f2){try{const A=ac(),t=A.currentTime+at,o=A.c
  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(g);g.connect(MB);o.start(t);o.stop(t+d+.02)}catch(e){}}
+// フィーバー中の素因数分解音(マリンバ): 分解は低め短め、素数は高め長め
+function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
 function swish(dir,v=.03){try{const A=ac(),t=A.currentTime,n=Math.floor(A.sampleRate*.1),b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
@@ -2273,7 +2270,7 @@ $('twrHome').onclick=()=>{towerMode=0;state='top';show('top');refreshWho()};
 refreshWho();applyTitleTheme();
 </script>
 <script>
-// ===== EXT: モード / 図鑑(ウラム螺旋) / 称号 / フォント / NORMAL FEVER =====
+// ===== EXT: モード / 図鑑(ウラム螺旋) / 称号 / フォント / NORMAL ボーナス =====
 (()=>{
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const U=(x,y)=>[...new Set([...(Array.isArray(x)?x:[]),...(Array.isArray(y)?y:[])])];
@@ -2291,11 +2288,11 @@ window.EXTM=(a,b)=>({dex:U(a.dex,b.dex).sort((p,q)=>p-q).slice(0,4000),achv:U(a.
 const ckey=()=>'prime_dx_'+normId(PN),saveLocal=()=>LS(ckey(),JSON.stringify(EXTP()));
 window.EXTR=()=>{DEX=new Set();ACH=new Set();P2=new Set();NRM=EN()};
 window.EXTL=d=>{let c={};try{c=JSON.parse(LS(ckey())||'{}')}catch(e){}
- DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def')};
+ DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def');dexTitles(true)};
 // ---- UI parts ----
 const xt=document.createElement('div');xt.id='xt';document.body.appendChild(xt);
 const mkd=(id)=>{const e=document.createElement('div');e.id=id;return e};
-const fvh=mkd('fvh'),fvb=mkd('fvb'),fvf=mkd('fvf');gameEl.appendChild(fvh);gameEl.appendChild(fvb);document.body.appendChild(fvf);fvb.textContent='FEVER';
+const fvc=document.createElement('canvas');fvc.id='fvc';document.body.insertBefore(fvc,document.body.firstChild);
 let xtT=0;const say=m=>{xt.textContent=m;xt.classList.add('s');clearTimeout(xtT);xtT=setTimeout(()=>xt.classList.remove('s'),2000)};
 const qa=s=>document.querySelectorAll(s);
 function setMode(m){MODE=m;LS('prime_mode',m);document.body.classList.toggle('nm-mode',m==='n');qa('#modeSel .ms').forEach(e=>e.style.opacity=e.dataset.m===m?1:.35)}
@@ -2318,49 +2315,135 @@ const FONTS=[['def','',.6,0],
 const dc=()=>{let c=0;DEX.forEach(n=>{if(n<=N)c++});return c},rate=()=>dc()/PT*100;
 function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];document.documentElement.style.setProperty('--nf',f.f||'inherit');window.NW=f.w;LS('prime_font',f.id)}
 // ---- titles ----
-const ACHS=[['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['pr30','1プレイで素数30個'],['cb10','コンボ10達成'],['same7','同じ数を7回分解'],['p2','2の累乗を全種類分解 (4〜1024)'],['fever','FEVER発動'],['d25','図鑑25%達成']];
-function ach(id){if(ACH.has(id))return;ACH.add(id);const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
+const ACHS=[
+['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['p5','5桁の素数を回収'],
+['dc10','素数を10個発見'],['dc50','素数を50個発見'],['dc100','素数を100個発見'],['dc300','素数を300個発見'],['dc600','素数を600個発見'],['dc1000','素数を1000個発見'],
+['d10','図鑑10%達成'],['d25','図鑑25%達成'],['d50','図鑑50%達成'],['d75','図鑑75%達成'],['d100','図鑑100%達成'],
+['first4','最初の4つの素数 (2・3・5・7)'],['mers','メルセンヌ素数を5つ集める (3・7・31・127・8191)'],['twin','双子素数を10組発見'],['pal','回文素数を10個発見'],
+['ft5','フォントを5種解放'],['ft13','フォントを13種解放'],['ftall','全フォントを解放'],
+['pr30','1プレイで素数30個'],['pr60','1プレイで素数60個'],['pr100','1プレイで素数100個'],
+['sp50','1プレイで50回分解'],['sp100','1プレイで100回分解'],
+['dn10','1プレイで10問完答'],['dn20','1プレイで20問完答'],['dn30','1プレイで30問完答'],
+['cb10','コンボ10達成'],['cb15','コンボ15達成'],['cb20','コンボ20達成'],
+['bn1k','1問で1,000点以上'],['bn5k','1問で5,000点以上'],['bn20k','1問で20,000点以上'],
+['sc10k','スコア10,000'],['sc30k','スコア30,000'],['sc60k','スコア60,000'],['sc100k','スコア100,000'],['sc200k','スコア200,000'],
+['nomiss','ノーミスでクリア'],['nm3','Lv3以上でノーミス'],['nm5','Lv5でノーミス'],
+['same7','同じ数を7回分解'],['same15','同じ数を15回分解'],
+['p2','2の累乗を全種類分解 (4〜1024)'],['big5','5桁以上の数を分解'],['big6','6桁以上の数を分解'],
+['fever','ノーミス5連続 (×1.5)'],['fv3','1プレイでノーミス5連続を3回']
+];
+function ach(id,silent){if(ACH.has(id))return;ACH.add(id);if(silent)return;const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
+const isPal=n=>{const t=''+n;return t===[...t].reverse().join('')};
+function dexTitles(silent){const r=rate(),c=dc(),a=id=>ach(id,silent);
+ [[10,'dc10'],[50,'dc50'],[100,'dc100'],[300,'dc300'],[600,'dc600'],[1000,'dc1000']].forEach(([k,id])=>{if(c>=k)a(id)});
+ [[10,'d10'],[25,'d25'],[50,'d50'],[75,'d75'],[100,'d100']].forEach(([k,id])=>{if(r>=k)a(id)});
+ const fc=FONTS.filter(f=>f.at&&r>=f.at).length;if(fc>=5)a('ft5');if(fc>=13)a('ft13');if(fc>=FONTS.length-1)a('ftall');
+ if([2,3,5,7].every(p=>DEX.has(p)))a('first4');
+ if([3,7,31,127,8191].every(p=>DEX.has(p)))a('mers');
+ let tw=0,pl=0,mx=0;DEX.forEach(n=>{if(n>mx)mx=n;if(n<=N&&!sv[n]){if(n+2<=N&&!sv[n+2]&&DEX.has(n+2))tw++;if(n>=11&&isPal(n))pl++}});
+ if(tw>=10)a('twin');if(pl>=10)a('pal');
+ if(mx>=100)a('p3');if(mx>=1000)a('p4');if(mx>=10000)a('p5')}
+function runTitles(end){
+ if(!st||towerMode||nmoMode)return;
+ if(st.pr>=30)ach('pr30');if(st.pr>=60)ach('pr60');if(st.pr>=100)ach('pr100');
+ if(st.sp>=50)ach('sp50');if(st.sp>=100)ach('sp100');
+ if(done>=10)ach('dn10');if(done>=20)ach('dn20');if(done>=30)ach('dn30');
+ if(st.mc>=10)ach('cb10');if(st.mc>=15)ach('cb15');if(st.mc>=20)ach('cb20');
+ if(st.bn>=1000)ach('bn1k');if(st.bn>=5000)ach('bn5k');if(st.bn>=20000)ach('bn20k');
+ if(nb.fv>=3)ach('fv3');
+ if(!end||roomCtx||!(score>0))return;
+ [[10000,'sc10k'],[30000,'sc30k'],[60000,'sc60k'],[100000,'sc100k'],[200000,'sc200k']].forEach(([k,id])=>{if(score>=k)ach(id)});
+ if(st.mi===0){ach('nomiss');if(LV>=3)ach('nm3');if(LV>=5)ach('nm5')}}
 function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DEX.add(n);
- if(n>=100)ach('p3');if(n>=1000)ach('p4');
  say('NEW PRIME  '+n+(pi[n]?'  ·  '+pi[n]+'番目':''));
- const r=rate();if(r>=25)ach('d25');FONTS.forEach(f=>{if(f.at&&r0<f.at&&r>=f.at)say('FONT UNLOCKED  '+(f.id)+'  ('+f.at+'%)')});
+ const r=rate();FONTS.forEach(f=>{if(f.at&&r0<f.at&&r>=f.at)say('FONT UNLOCKED  '+(f.id)+'  ('+f.at+'%)')});
+ dexTitles();
  saveLocal();if(state==='dex')dexRender()}
-// ---- NORMAL: FEVER (ノーミス5問連続で10秒間 全得点×1.5) ----
-const hsl=()=>`hsl(${Math.random()*360|0},100%,60%)`;
-const mkp=(x,y,dx,dy,sz,dur,col)=>{const e=document.createElement('div');e.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${col||'var(--fg)'};box-shadow:0 0 ${sz*2}px ${col||'transparent'};pointer-events:none`;field.appendChild(e);e.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>e.remove()};
-const sparks=(x,y,n,r)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,d=r*(.3+Math.random()*.7);mkp(x,y,Math.cos(a)*d,Math.sin(a)*d,3+Math.random()*6,500+Math.random()*600,hsl())}};
-function fvStart(){
- for(let i=0;i<=12;i++)bell(note(i),.05,i*.035);[0,2,3,5].forEach(d=>bell(note(7+d),.07,.5));
- if(!FX)return;const W=field.clientWidth,H=field.clientHeight;sparks(W/2,H/2,60,Math.min(W,H)*.7);
- fvf.animate([{opacity:.9},{opacity:0}],{duration:700,easing:'ease-out'});
- fvb.animate([{opacity:0,transform:'scale(2.4)'},{opacity:.95,transform:'scale(1)',offset:.22},{opacity:.95,transform:'scale(1.06)',offset:.7},{opacity:0,transform:'scale(1.4)'}],{duration:1200,easing:'ease-out'})}
-let fvS=0,fvUntil=-1,nb={fv:0},pcnt={};
-const resetRun=()=>{fvS=0;fvUntil=-1;nb={fv:0};pcnt={};fvh.style.opacity=0;document.body.classList.remove('fever')};
-setInterval(()=>{const T=performance.now()-t0,on=isN()&&state==='play'&&T<fvUntil;document.body.classList.toggle('fever',on&&FX);fvh.style.opacity=on?1:0;
- if(on){fvh.textContent='FEVER ×1.5  '+Math.ceil((fvUntil-T)/1000)+'s';if(FX){const W=field.clientWidth,H=field.clientHeight;for(let i=0;i<4;i++)mkp(Math.random()*W,H,(Math.random()-.5)*80,-(H*.5+Math.random()*H*.45),3+Math.random()*5,1100+Math.random()*700,hsl())}}},250);
+// ---- NORMAL: ノーミス5問連続で発動、ミスするまで 全得点×1.5 (背景: スパイラルズーム) ----
+// 5連続ノーミス(5問連続でミスなし)で発動 → 1回でもミスしたら終了 → 再び5連続ノーミスで発動
+let fvS=0,fvA=0,fvOn=0,nb={fv:0},pcnt={};
+// Infinite Spiral Zoom を移植。発動中だけ rAF を回し、終わったら止める
+const fvx=fvc.getContext('2d');
+const SP={run:0,raf:0,stopT:0,W:0,H:0,S:0,ox:0,oy:0,last:0,acc:0,el:0,from:.08,to:.4,col:'#000'};
+const SPD=7,SH_MIN=.08,SH_MAX=.4,SH_SEC=7;
+const SV=[[Math.SQRT1_2,Math.SQRT1_2],[-Math.SQRT1_2,Math.SQRT1_2],[-Math.SQRT1_2,-Math.SQRT1_2],[Math.SQRT1_2,-Math.SQRT1_2]];
+function spSize(){const d=Math.min(devicePixelRatio||1,1.5);SP.W=innerWidth;SP.H=innerHeight;fvc.width=Math.round(SP.W*d);fvc.height=Math.round(SP.H*d);fvx.setTransform(d,0,0,d,0,0);SP.S=Math.min(SP.W,SP.H)*.42;const r=field.getBoundingClientRect();SP.ox=r.left;SP.oy=r.top}
+function spFrame(now){
+ SP.raf=requestAnimationFrame(spFrame);
+ const dt=Math.min((now-SP.last)/1000,.1);SP.last=now;
+ SP.el+=dt;const x=Math.min(SP.el/SH_SEC,1),e=x*x*(3-2*x),sh=SP.from+(SP.to-SP.from)*e;
+ if(x>=1){SP.from=SP.to;SP.to=SP.to>=SH_MAX?SH_MIN:SH_MAX;SP.el=0}
+ const mr=1-sh,mi=sh,logR=Math.log(Math.hypot(mr,mi)),al=Math.atan2(mi,mr);
+ SP.acc+=dt*SPD;const frac=SP.acc-Math.floor(SP.acc);
+ const W=SP.W,H=SP.H,S=SP.S,cx=W/2,cy=H/2,g=fvx;
+ g.clearRect(0,0,W,H);g.lineWidth=1;g.strokeStyle=SP.col;
+ for(let k=-60;k<=60;k++){
+  const ee=k-frac,sc=Math.exp(logR*ee),mag=sc*S;
+  if(mag>2000||mag<.5)continue;
+  let a=1;const lm=Math.log10(mag);
+  if(lm<.5)a*=Math.max(0,(lm+.3)/.8);
+  if(lm>2.6)a*=Math.max(0,1-(lm-2.6)/.6);
+  if(a<=0)continue;
+  g.globalAlpha=a*.6;
+  const an=al*ee,wr=sc*Math.cos(an),wi=sc*Math.sin(an),qr=wr*mr-wi*mi,qi=wr*mi+wi*mr;
+  g.beginPath();
+  for(let i=0;i<4;i++){
+   const v=SV[i],u=SV[(i+1)&3],
+    pr=wr*v[0]-wi*v[1],pm=wr*v[1]+wi*v[0],
+    nr=wr*u[0]-wi*u[1],nm=wr*u[1]+wi*u[0],
+    q0=qr*v[0]-qi*v[1],q1=qr*v[1]+qi*v[0];
+   g.moveTo(cx+S*pr,cy+S*pm);g.lineTo(cx+S*nr,cy+S*nm);
+   g.moveTo(cx+S*pr,cy+S*pm);g.lineTo(cx+S*q0,cy+S*q1);
+  }
+  g.stroke();
+ }
+ g.globalAlpha=1;
+ // 数字の周りだけ線を消して、渦に紛れないようにする
+ g.globalCompositeOperation='destination-out';
+ for(let i=0;i<toks.length;i++){const t=toks[i];if(t.gone||!t.s)continue;
+  g.save();g.translate(t.x+SP.ox,t.y+SP.oy);g.scale(t.w*.5+t.s*.6,t.s*.8);
+  const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.62,'rgba(0,0,0,.96)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,6.2832);g.fill();g.restore()}
+ g.globalCompositeOperation='source-over';
+}
+function spStart(){
+ clearTimeout(SP.stopT);SP.stopT=0;
+ SP.col=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()||'#000';
+ if(!SP.run){SP.run=1;spSize();SP.last=performance.now();SP.acc=Math.random()*10;SP.from=SH_MIN;SP.to=SH_MAX;SP.el=0;SP.raf=requestAnimationFrame(spFrame)}
+ fvc.classList.add('on')}
+function spStop(now){
+ fvc.classList.remove('on');if(!SP.run||SP.stopT)return;
+ SP.stopT=setTimeout(()=>{SP.stopT=0;cancelAnimationFrame(SP.raf);SP.run=0;fvx.clearRect(0,0,SP.W,SP.H)},now?0:800)}
+addEventListener('resize',()=>{if(SP.run)spSize()});
+const resetRun=()=>{fvS=0;fvA=0;nb={fv:0};pcnt={};fvOn=0;spStop(1);document.body.classList.remove('fever')};
+setInterval(()=>{const on=isN()&&state==='play'&&fvA&&FX;
+ document.body.classList.toggle('fever',on);
+ if(on&&!fvOn){fvOn=1;spStart()}else if(!on&&fvOn){fvOn=0;spStop()}},200);
 // ---- hooks ----
 const A0=window.act;window.act=function(t,dir){
  if(state!=='play'||busy||!t||t.gone)return A0(t,dir);
- const n=t.n,x=t.x,y=t.y,sp0=st.sp,pr0=st.pr,dn0=done,sc0=score;
+ const n=t.n,x=t.x,y=t.y,sp0=st.sp,pr0=st.pr,dn0=done,sc0=score,mi0=st.mi;
  A0(t,dir);
- if(st.sp>sp0){pcnt[n]=(pcnt[n]||0)+1;if(pcnt[n]>=7)ach('same7');if(n>=4&&n<=1024&&!(n&(n-1))){P2.add(n);if(P2.size>=9)ach('p2')}}
+ if(st.mi>mi0){fvA=0;fvS=0}
+ if(st.sp>sp0){pcnt[n]=(pcnt[n]||0)+1;if(pcnt[n]>=7)ach('same7');if(pcnt[n]>=15)ach('same15');if(n>=100000)ach('big6');if(n>=10000)ach('big5');if(n>=4&&n<=1024&&!(n&(n-1))){P2.add(n);if(P2.size>=9)ach('p2')}}
  if(st.pr>pr0)dexAdd(n);
- if(isN()&&(st.sp>sp0||st.pr>pr0)&&performance.now()-t0<fvUntil){bell(note(7+(Math.random()*6|0)),.03);if(FX)sparks(x,y,10,90)}
+ if(isN()&&fvA){if(st.pr>pr0)mari(note(7+(Math.random()*6|0)),1);else if(st.sp>sp0)mari(note(2+(Math.random()*6|0)),0)}
+ runTitles();
  if(done>dn0&&isN()){const T=lastOp;let m=1;const tg=[];
-  if(T<fvUntil){m*=1.5;tg.push('FEVER')}
-  fvS=clean?fvS+1:0;if(fvS>=5&&T>=fvUntil){fvUntil=T+10000;fvS=0;nb.fv++;ach('fever');fvStart();tg.push('FEVER START')}
+  if(fvA){m*=1.5;tg.push('×1.5')}
+  else{fvS=clean?fvS+1:0;if(fvS>=5){fvA=1;fvS=0;nb.fv++;ach('fever')}}
   const ex=Math.round((score-sc0)*(m-1));if(ex>0){score+=ex;hudSc()}
   if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}
 };
 const B0=window.begin;window.begin=function(rm){NRUN=!rm&&MODE==='n';resetRun();return B0.apply(this,arguments)};
 const C0=window.call;window.call=function(p,d){if(p==='start'&&NRUN&&!roomCtx)return C0.call(this,'n/start',d);return C0.apply(this,arguments)};
 const S0=window.submit;window.submit=function(){
- if(st.pr>=30)ach('pr30');if(st.mc>=10)ach('cb10');
+ runTitles(1);
  if(isN()){if(score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5);if(sid){const id=sid;sid=null;rankP=call('n/submit',{id,name:displayName(),ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}}saveLocal();pushSync();return}
  saveLocal();return S0.apply(this,arguments)};
 const SS0=window.showStats;window.showStats=function(){SS0.apply(this,arguments);if(!isN())return;
  $('rl').textContent='NORMAL  LEVEL '+LV+'  SCORE';
- if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">FEVER</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
+ if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">×1.5</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
 const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board').querySelectorAll('.lab');
  if(MODE!=='n'){lb[0].textContent='YOUR BEST 5';lb[1].textContent='WORLD TOP 100';return LB0.apply(this,arguments)}
  lb[0].textContent='NORMAL BEST 5';lb[1].textContent='NORMAL TOP';rows($('mine'),NRM[bLV]||[]);$('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
@@ -2374,6 +2457,7 @@ function drawDex(){const c=$('dxC'),S=Math.max(120,Math.min(innerWidth*.5-24,inn
  $('dxL').style.width=px/d+'px'}
 function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'  BIG '+big:'');drawDex();
+ $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
  $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
  FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f||'inherit'):'inherit';s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)})}

@@ -267,6 +267,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
   <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
+  <div id="feverSel" style="position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;font-size:10px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:2px">FEVER</b><span class="link fv" data-v="1">ON</span><span class="link fv" data-v="0">OFF</span></div>
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
@@ -2472,7 +2473,10 @@ function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DE
 // ---- NORMAL: ノーミス5問連続で発動、ミスするまで 全得点×1.5 (背景: スパイラルズーム) ----
 // 5連続ノーミス(5問連続でミスなし)で発動 → 1回でもミスしたら終了 → 再び5連続ノーミスで発動
 let fvS=0,fvA=0,fvOn=0,fvEnd=0,nb={fv:0},pcnt={};
-window.feverNext=T=>isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
+let FEVER=LS('prime_fever')!=='0';  // FEVER設定(ON/OFF。既定はON)
+window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
+const fvL=()=>qa('#feverSel .fv').forEach(e=>e.style.opacity=(e.dataset.v==='1')===FEVER?1:.35);
+qa('#feverSel .fv').forEach(e=>e.onclick=()=>{FEVER=e.dataset.v==='1';LS('prime_fever',FEVER?'1':'0');fvL()});fvL();
 // Infinite Spiral Zoom を移植。発動中だけ rAF を回し、終わったら止める
 const fvx=fvc.getContext('2d');
 const SP={run:0,raf:0,stopT:0,W:0,H:0,S:0,ox:0,oy:0,last:0,acc:0,el:0,from:.08,to:.4,col:'#000'};
@@ -2542,7 +2546,7 @@ const A0=window.act;window.act=function(t,dir){
  if(done>dn0&&isN()){const T=lastOp;let m=1;const tg=[];
   if(fvA&&T>=fvEnd){fvA=0;fvS=0}
   if(fvA){m*=1.5;tg.push('×1.5')}
-  else{fvS=clean?fvS+1:0;if(fvS>=5){fvA=1;fvEnd=T+10000;fvS=0;nb.fv++;ach('fever')}}
+  else{fvS=clean?fvS+1:0;if(fvS>=5&&FEVER){fvA=1;fvEnd=T+10000;fvS=0;nb.fv++;ach('fever')}}
   const ex=Math.round((score-sc0)*(m-1));if(ex>0){score+=ex;hudSc()}
   if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}
 };
@@ -2550,10 +2554,10 @@ const B0=window.begin;window.begin=function(rm){NRUN=!rm&&MODE==='n';resetRun();
 const C0=window.call;window.call=function(p,d){if(p==='start'&&NRUN&&!roomCtx)return C0.call(this,'n/start',d);return C0.apply(this,arguments)};
 const S0=window.submit;window.submit=function(){
  runTitles(1);
- if(isN()){if(score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5);if(sid){const id=sid;sid=null;rankP=call('n/submit',{id,name:displayName(),ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}}saveLocal();pushSync();return}
+ if(isN()){if(!FEVER){saveLocal();return}if(score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5);if(sid){const id=sid;sid=null;rankP=call('n/submit',{id,name:displayName(),ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}}saveLocal();pushSync();return}
  saveLocal();return S0.apply(this,arguments)};
 const SS0=window.showStats;window.showStats=function(){SS0.apply(this,arguments);if(!isN())return;
- $('rl').textContent='NORMAL  LEVEL '+LV+'  SCORE';
+ $('rl').textContent='NORMAL  LEVEL '+LV+'  SCORE'+(FEVER?'':'  (FEVER OFF・記録なし)');
  if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">×1.5</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
 const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board').querySelectorAll('.lab');
  if(MODE!=='n'){lb[0].textContent='YOUR BEST 5';lb[1].textContent='WORLD TOP 100';return LB0.apply(this,arguments)}

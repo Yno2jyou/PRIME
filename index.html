@@ -1656,7 +1656,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-06.2';
+const VER='2026-12-06.3';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','nmsel','nmres'].includes(state)}
@@ -2475,7 +2475,7 @@ function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DE
 let fvS=0,fvA=0,fvOn=0,fvEnd=0,nb={fv:0},pcnt={};
 let FEVER=LS('prime_fever')!=='0';  // FEVER設定(ON/OFF。既定はON)
 window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
-const fvL=()=>{document.body.classList.toggle('nm-mode',FEVER);qa('#feverSel .fv').forEach(e=>e.style.opacity=(e.dataset.v==='1')===FEVER?1:.35)};
+const fvL=()=>{document.body.classList.remove('nm-mode');qa('#feverSel .fv').forEach(e=>e.style.opacity=(e.dataset.v==='1')===FEVER?1:.35)};
 qa('#feverSel .fv').forEach(e=>e.onclick=()=>{FEVER=e.dataset.v==='1';LS('prime_fever',FEVER?'1':'0');fvL()});fvL();
 // Infinite Spiral Zoom を移植。発動中だけ rAF を回し、終わったら止める
 const fvx=fvc.getContext('2d');
@@ -2551,18 +2551,13 @@ const A0=window.act;window.act=function(t,dir){
   if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}
 };
 const B0=window.begin;window.begin=function(rm){NRUN=!rm&&FEVER;resetRun();return B0.apply(this,arguments)};
-const C0=window.call;window.call=function(p,d){if(p==='start'&&NRUN&&!roomCtx)return C0.call(this,'n/start',d);return C0.apply(this,arguments)};
+const C0=window.call;window.call=function(p,d){if(p==='start')return C0.call(this,'start',{level:d.level,fever:NRUN?1:0});return C0.apply(this,arguments)};
 const S0=window.submit;window.submit=function(){
  runTitles(1);
- if(isN()){if(score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5);if(sid){const id=sid;sid=null;rankP=call('n/submit',{id,name:displayName(),ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}}saveLocal();pushSync();return}
  saveLocal();return S0.apply(this,arguments)};
 const SS0=window.showStats;window.showStats=function(){SS0.apply(this,arguments);if(!isN())return;
- $('rl').textContent='NORMAL  LEVEL '+LV+'  SCORE';
+ $('rl').textContent='FEVER  LEVEL '+LV+'  SCORE';
  if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">×1.5</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
-const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board').querySelectorAll('.lab');
- if(!FEVER){lb[0].textContent='YOUR BEST 5';lb[1].textContent='WORLD TOP 100';return LB0.apply(this,arguments)}
- lb[0].textContent='NORMAL BEST 5';lb[1].textContent='NORMAL TOP';rows($('mine'),NRM[bLV]||[]);$('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
- const l=bLV;try{const r=await fetch(API+'/api/ntop?level='+l);if(!r.ok)throw 0;const m=mineSet(),d=(await r.json()).map(x=>{const n=String(x.name).slice(0,24);return{me:m.has(x.id)||isMyPlayerName(n),n,s:x.score,t:x.ts}});if(l!==bLV)return;worldRows(d)}catch(e){$('world').innerHTML='<div class="nil">OFFLINE</div>'}};
 // ---- COLLECTION: ウラム螺旋(左) / 称号(右) / フォント(下) ----
 let selN=0,fontWait=0;
 const DZ={z:1,vx:0,vy:0,ptrs:new Map(),last:0,drag:null,tap:false};

@@ -645,14 +645,14 @@ function act(t,dir){
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
   requestAnimationFrame(layout);
-  swish(1,.035);{const f=pit(pc(),0);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
+  swish(1,.035);{const f=note(0)*Math.pow(2,(spl-1)/12);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
  }else{
   if(!prime)return miss(t,dir,T);
   t.gone=1;{const ix=toks.indexOf(t);ops.push([ix,-1,T]);lastOp=T;toks.splice(ix,1)}
   t.i.style.transition='transform .2s ease-in,opacity .2s';t.i.style.transform='translateX(-45vw)';t.i.style.opacity=0;
   setTimeout(()=>t.el.remove(),230);
   st.pr++;if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
-  swish(-1,.03);bell(pit(pc(),2),.075);ch++;vib(10);layout();
+  swish(-1,.03);bell(pit(ch,2),.075);ch++;vib(10);layout();
   if(!toks.length){
    done++;busy=true;
    const m=mult(spl),mm=clean?CLEAN_BONUS:1,gain=Math.round(cur*m*mm);st.bn=Math.max(st.bn,gain);score+=gain;hudSc();$('cb').textContent=cbBase();

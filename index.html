@@ -634,7 +634,9 @@ let st={};
 function bad(t){st.mi++;
  t.i.style.transition='';t.i.style.transform='';t.i.style.opacity='';
  t.i.animate([{transform:'translateX(0)'},{transform:'translateX(-12px)'},{transform:'translateX(10px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:190,easing:'ease-out'});
- tone(170,.1,.07,0,'sine',110);vib(6);
+ tone(170,.1,.095,0,'sine',110);vib(6);
+ // ミス時は画面全体を小さく揺らす(視差効果を減らす設定では揺らさない)
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)gameEl.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,2px)'},{transform:'translate(5px,-2px)'},{transform:'translate(-3px,1px)'},{transform:'translate(2px,0)'},{transform:'translate(0,0)'}],{duration:220,easing:'ease-out'});
 }
 function hudSc(){$('sc').textContent=nmoMode?'COUNT '+nmoCount+' / '+nmoReq:'SCORE '+score;if(roomCtx&&roomCtx.rk)rkSendScore()}
 function cbBase(){return nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}

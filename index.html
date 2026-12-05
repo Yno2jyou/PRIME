@@ -227,6 +227,13 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #warn.on{animation:warnBlink 1s ease-in-out infinite}
 @keyframes warnBlink{0%,100%{opacity:.15}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#warn.on{animation:none;opacity:.6}}
+/* ---- FEVER: 画面の縁が虹色に流れる ---- */
+#fvEdge{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s;
+ padding:6px;background:linear-gradient(90deg,#ff3b3b,#ff8c1a,#ffd400,#3ddc84,#3b82f6,#8b5cf6,#ff3b3b) 0 0/200% 100%;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#fvEdge.on{opacity:.3;animation:titleRainbow 2.4s linear infinite}
+@media (prefers-reduced-motion:reduce){#fvEdge.on{animation:none}}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -378,7 +385,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="game">
  <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div class="hud ui" id="quit">TOP</div>
- <div id="warn"></div><div id="field"></div><div id="cd"></div><div id="toast"><b>PRIME COMPLETE</b><span></span></div>
+ <div id="warn"></div><div id="fvEdge"></div><div id="field"></div><div id="cd"></div><div id="toast"><b>PRIME COMPLETE</b><span></span></div>
  <div id="cpuPanel" style="display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:4;text-align:right;pointer-events:none;opacity:.55">
   <div id="cpuLab" style="font-size:9px;letter-spacing:.28em;margin-bottom:4px">CPU</div>
   <div id="cpuSc" style="font-size:15px;font-weight:300;letter-spacing:.06em;margin-bottom:6px">0</div>
@@ -2521,8 +2528,7 @@ function spStop(now){
 addEventListener('resize',()=>{if(SP.run)spSize()});
 const resetRun=()=>{fvS=0;fvA=0;nb={fv:0};pcnt={};fvOn=0;fvEnd=0;spStop(1);document.body.classList.remove('fever')};
 setInterval(()=>{const on=isN()&&state==='play'&&fvA&&(performance.now()-t0)<fvEnd&&FX;
- document.body.classList.toggle('fever',on);
- if(on&&!fvOn){fvOn=1;spStart()}else if(!on&&fvOn){fvOn=0;spStop()}},200);
+ $('fvEdge').classList.toggle('on',on)},200);
 // ---- hooks ----
 const A0=window.act;window.act=function(t,dir){
  if(state!=='play'||busy||!t||t.gone)return A0(t,dir);

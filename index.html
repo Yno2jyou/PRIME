@@ -645,7 +645,7 @@ function act(t,dir){
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
   requestAnimationFrame(layout);
-  swish(1,.035);{const f=note(0)*Math.pow(2,(spl-1)/12);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
+  swish(1,.035);{const f=pit(ch,0);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
  }else{
   if(!prime)return miss(t,dir,T);
   t.gone=1;{const ix=toks.indexOf(t);ops.push([ix,-1,T]);lastOp=T;toks.splice(ix,1)}
@@ -658,7 +658,7 @@ function act(t,dir){
    const m=mult(spl),mm=clean?CLEAN_BONUS:1,gain=Math.round(cur*m*mm);st.bn=Math.max(st.bn,gain);score+=gain;hudSc();$('cb').textContent=cbBase();
    if(nmoMode)nofan();
    else{showToast(clean?'PERFECT':t.d===0?'PRIME':'PRIME COMPLETE',gain,m*mm);
-   if(clean)nofan();else if(t.d>0)[1,3,5].forEach((k,i)=>bell(pit(pc(),k),.06,.08+i*.07))}
+   if(clean)nofan();else if(t.d>0)[1,3,5].forEach((k,i)=>bell(pit(ch,k),.06,.08+i*.07))}
    setTimeout(()=>{if(state==='play')spawn(T)},t.d===0?220:380);
   }
  }

@@ -16,12 +16,13 @@ try{if(localStorage.getItem("prime_token")&&sessionStorage.getItem("prime_sess")
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Varela+Round&family=Patrick+Hand&family=Caveat&family=Righteous&family=Audiowide&family=Orbitron&family=Share+Tech+Mono&family=Special+Elite&family=Playfair+Display&family=Cinzel&family=Abril+Fatface&family=Bungee&family=Michroma&family=VT323&family=Press+Start+2P&family=DotGothic16&family=Dela+Gothic+One&family=Rubik+Mono+One&family=Black+Ops+One&family=Monoton&family=Major+Mono+Display&family=Fredericka+the+Great&family=Rubik+Glitch&family=Bungee+Shade&display=swap" rel="stylesheet"><title>PRIME</title>
 <style>
-:root{--bg:#fff;--fg:#000;--line:rgba(0,0,0,.2);--neg:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--nf:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Segoe UI",system-ui,sans-serif;--bg:#fff;--fg:#000;--line:rgba(0,0,0,.2);--neg:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="dark"]{--bg:#000;--fg:#fff;--line:rgba(255,255,255,.28);--neg:#ff6b5b;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;
-font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+font-family:var(--nf);font-variant-numeric:tabular-nums}
+button,input,textarea{font-family:inherit}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .38s cubic-bezier(.4,0,.2,1),transform .38s cubic-bezier(.4,0,.2,1);transform:scale(.97);-webkit-backface-visibility:hidden;backface-visibility:hidden;contain:layout}
 .screen.on{opacity:1;pointer-events:auto;transform:none}
 @media (prefers-reduced-motion:reduce){.screen{transition:opacity .2s;transform:none}.screen.on{transform:none}}
@@ -2334,7 +2335,8 @@ const FONTS=[['def','',.6,0],
 ['rubik','"Rubik Mono One",sans-serif',.95,55],['bops','"Black Ops One",sans-serif',.72,60],['mono2','Monoton,sans-serif',.85,66],
 ['major','"Major Mono Display",monospace',.62,72],['fred','"Fredericka the Great",serif',.6,80],['glitch','"Rubik Glitch",sans-serif',.75,90],['shade','"Bungee Shade",sans-serif',.85,100]].map(([id,f,w,at])=>({id,f,w,at}));
 const dc=()=>DEX.size,rate=()=>dc()/PT*100;
-function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];document.documentElement.style.setProperty('--nf',f.f||'inherit');window.NW=f.w;LS('prime_font',f.id)}
+const DEF_FF='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Segoe UI",system-ui,sans-serif';
+function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];document.documentElement.style.setProperty('--nf',(f.f?f.f+',':'')+DEF_FF);window.NW=f.w;LS('prime_font',f.id)}
 // ---- titles ----
 const ACHS=[
 ['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['p5','5桁の素数を回収'],
@@ -2494,8 +2496,8 @@ function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
  $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
- if(!fontWait){fontWait=1;Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}
- FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f||'inherit'):'inherit';s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)})}
+ FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f?f.f+','+DEF_FF:DEF_FF):DEF_FF;s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)});
+ if(!fontWait){fontWait=1;try{Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}catch(e){}}}
 const cv=$('dxC');
 const cvFrac=e=>{const b=cv.getBoundingClientRect();return{fx:(e.clientX-b.left)/b.width,fy:(e.clientY-b.top)/b.height,b}};
 const pinchD=()=>{const[p,q]=[...DZ.ptrs.values()];return Math.hypot(p.x-q.x,p.y-q.y)};

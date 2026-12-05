@@ -660,7 +660,7 @@ function spawn(tt){
    const ix=toks.indexOf(big);big.el.remove();toks.splice(ix,1);
    const P=a.pieces.map(p=>mk(p,1,cx,cy));toks.splice(toks.length-P.length,P.length);toks.splice(ix,0,...P);
    spl=a.spl;swish(1,.035);{const f=pit(ch,0);tone(f,.16,.085,0,'triangle');tone(f*2,.08,.02)}ch++;vib(8);
-   layout();busy=false},100);
+   layout();busy=false},300);
   return;
  }
  mk(n,0,cx,cy);layout();busy=false;

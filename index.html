@@ -14,7 +14,7 @@ try{if(localStorage.getItem("prime_token")&&sessionStorage.getItem("prime_sess")
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Varela+Round&family=Patrick+Hand&family=Caveat&family=Righteous&family=Audiowide&family=Orbitron&family=Share+Tech+Mono&family=Special+Elite&family=Playfair+Display&family=Cinzel&family=Abril+Fatface&family=Bungee&family=Michroma&family=VT323&family=Press+Start+2P&family=DotGothic16&family=Dela+Gothic+One&family=Rubik+Mono+One&family=Black+Ops+One&family=Monoton&family=Major+Mono+Display&family=Fredericka+the+Great&display=swap" rel="stylesheet"><title>PRIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Varela+Round&family=Patrick+Hand&family=Caveat&family=Righteous&family=Audiowide&family=Orbitron&family=Share+Tech+Mono&family=Special+Elite&family=Playfair+Display&family=Cinzel&family=Abril+Fatface&family=Bungee&family=Michroma&family=VT323&family=Press+Start+2P&family=DotGothic16&family=Dela+Gothic+One&family=Rubik+Mono+One&family=Black+Ops+One&family=Monoton&family=Major+Mono+Display&family=Fredericka+the+Great&family=Rubik+Glitch&family=Bungee+Shade&display=swap" rel="stylesheet"><title>PRIME</title>
 <style>
 :root{--bg:#fff;--fg:#000;--line:rgba(0,0,0,.2);--neg:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="dark"]{--bg:#000;--fg:#fff;--line:rgba(255,255,255,.28);--neg:#ff6b5b;color-scheme:dark}
@@ -159,7 +159,7 @@ html.sa #top>h1.logo{margin-top:115px!important}
 #dex .bd{margin:0 auto;display:flex;flex-direction:column;align-items:center;max-width:720px;width:100%}
 #dxRow{display:flex;gap:16px;width:100%;margin-top:12px;align-items:flex-start;justify-content:center}
 #dxL{flex:none;text-align:center}#dxR{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column}#dxR>.lab{flex:none}#dxA{flex:1 1 0;min-height:0;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;column-gap:18px}
-#dxC{touch-action:manipulation;cursor:pointer;display:block}
+#dxC{touch-action:none;cursor:grab;display:block}
 .dxa{font-size:11px;font-weight:300;letter-spacing:.06em;padding:2px 0;opacity:.28;line-height:1.5;white-space:nowrap}.dxa.ok{opacity:1}
 #dxF{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;width:100%;max-width:560px}
 .dxf{padding:8px 0;font-size:13px;cursor:pointer;opacity:.3;text-align:center;white-space:nowrap;overflow:hidden;border-bottom:1px solid transparent}.dxf.ok{opacity:.85}.dxf.on{opacity:1;border-bottom-color:var(--fg)}
@@ -207,7 +207,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
- <div id="dxRow"><div id="dxL"><canvas id="dxC"></canvas><div class="lab" id="dxInfo" style="min-height:14px;margin:4px 0 0">&nbsp;</div></div><div id="dxR"><div class="lab" style="margin:0 0 8px">TITLES</div><div id="dxA"></div></div></div>
+ <div id="dxRow"><div id="dxL"><canvas id="dxC"></canvas><div class="lab" id="dxInfo" style="min-height:14px;margin:4px 0 0">&nbsp;</div><div style="display:flex;justify-content:center;gap:6px;margin-top:2px"><span class="link" id="zi" style="padding:4px 10px;margin:0">+</span><span class="link" id="zo" style="padding:4px 10px;margin:0">−</span><span class="link" id="zr" style="padding:4px 10px;margin:0">1×</span></div></div><div id="dxR"><div class="lab" style="margin:0 0 8px">TITLES</div><div id="dxA"></div></div></div>
  <div class="lab" style="margin:16px 0 6px">FONT</div><div id="dxF"></div>
  <div class="link" id="dxBack" style="margin-top:14px;opacity:.5;font-size:10px">TOP</div>
 </div></div>
@@ -2332,7 +2332,7 @@ const FONTS=[['def','',.6,0],
 ['bungee','Bungee,sans-serif',.8,30],['micro','Michroma,sans-serif',.85,34],['vt','VT323,monospace',.5,38],
 ['pix','"Press Start 2P",monospace',1.05,42],['dot','DotGothic16,sans-serif',.6,46],['dela','"Dela Gothic One",sans-serif',.9,50],
 ['rubik','"Rubik Mono One",sans-serif',.95,55],['bops','"Black Ops One",sans-serif',.72,60],['mono2','Monoton,sans-serif',.85,66],
-['major','"Major Mono Display",monospace',.62,72],['fred','"Fredericka the Great",serif',.6,80]].map(([id,f,w,at])=>({id,f,w,at}));
+['major','"Major Mono Display",monospace',.62,72],['fred','"Fredericka the Great",serif',.6,80],['glitch','"Rubik Glitch",sans-serif',.75,90],['shade','"Bungee Shade",sans-serif',.85,100]].map(([id,f,w,at])=>({id,f,w,at}));
 const dc=()=>DEX.size,rate=()=>dc()/PT*100;
 function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];document.documentElement.style.setProperty('--nf',f.f||'inherit');window.NW=f.w;LS('prime_font',f.id)}
 // ---- titles ----
@@ -2340,7 +2340,7 @@ const ACHS=[
 ['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['p5','5桁の素数を回収'],
 ['dc10','素数を10個発見'],['dc50','素数を50個発見'],['dc100','素数を100個発見'],['dc300','素数を300個発見'],['dc600','素数を600個発見'],['dc1000','素数を1000個発見'],
 ['d10','図鑑10%達成'],['d25','図鑑25%達成'],['d50','図鑑50%達成'],['d75','図鑑75%達成'],['d100','図鑑100%達成'],
-['first4','最初の4つの素数 (2・3・5・7)'],['mers','メルセンヌ素数を5つ集める (3・7・31・127・8191)'],['twin','双子素数を10組発見'],['pal','回文素数を10個発見'],
+['first4','最初の4つの素数'],['mers','メルセンヌ素数を5つ集める'],['twin','双子素数を10組発見'],['pal','回文素数を10個発見'],
 ['ft5','フォントを5種解放'],['ft13','フォントを13種解放'],['ftall','全フォントを解放'],
 ['pr30','1プレイで素数30個'],['pr60','1プレイで素数60個'],['pr100','1プレイで素数100個'],
 ['sp50','1プレイで50回分解'],['sp100','1プレイで100回分解'],
@@ -2350,8 +2350,8 @@ const ACHS=[
 ['sc10k','スコア10,000'],['sc30k','スコア30,000'],['sc60k','スコア60,000'],['sc100k','スコア100,000'],['sc200k','スコア200,000'],
 ['nomiss','ノーミスでクリア'],['nm3','Lv3以上でノーミス'],['nm5','Lv5でノーミス'],
 ['same7','同じ数を7回分解'],['same15','同じ数を15回分解'],
-['p2','2の累乗を全種類分解 (4〜1024)'],['big5','5桁以上の数を分解'],['big6','6桁以上の数を分解'],
-['fever','ノーミス5連続 (×1.5)'],['fv3','1プレイでノーミス5連続を3回']
+['p2','2の累乗を全種類分解'],['big5','5桁以上の数を分解'],['big6','6桁以上の数を分解'],
+['fever','ノーミス5連続'],['fv3','1プレイでノーミス5連続を3回']
 ];
 function ach(id,silent){if(ACH.has(id))return;ACH.add(id);if(silent)return;const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
 const isPal=n=>{const t=''+n;return t===[...t].reverse().join('')};
@@ -2474,15 +2474,21 @@ const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board')
  const l=bLV;try{const r=await fetch(API+'/api/ntop?level='+l);if(!r.ok)throw 0;const m=mineSet(),d=(await r.json()).map(x=>{const n=String(x.name).slice(0,24);return{me:m.has(x.id)||isMyPlayerName(n),n,s:x.score,t:x.ts}});if(l!==bLV)return;worldRows(d)}catch(e){$('world').innerHTML='<div class="nil">OFFLINE</div>'}};
 // ---- COLLECTION: ウラム螺旋(左) / 称号(右) / フォント(下) ----
 let selN=0;
+const DZ={z:1,vx:0,vy:0,ptrs:new Map(),last:0,drag:null,tap:false};
+// 表示範囲を格子座標(0..G)で持つ。z=1で全体、大きいほど拡大
+function dexV(){const G=2*DK+1,V=G/DZ.z;DZ.vx=Math.min(Math.max(DZ.vx,0),G-V);DZ.vy=Math.min(Math.max(DZ.vy,0),G-V);return V}
+function dexZoomAt(f,fx,fy){const G=2*DK+1,V=G/DZ.z,gx=DZ.vx+fx*V,gy=DZ.vy+fy*V,z=Math.min(80,Math.max(1,DZ.z*f)),nV=G/z;DZ.z=z;DZ.vx=gx-fx*nV;DZ.vy=gy-fy*nV;drawDex()}
 function drawDex(){const c=$('dxC'),S=Math.max(120,Math.min(innerWidth*.5-24,innerHeight*.52,420)),d=Math.min(devicePixelRatio||1,2),px=Math.round(S*d);
  c.width=c.height=px;c.style.width=c.style.height=px/d+'px';
- const g=c.getContext('2d'),img=g.createImageData(px,px),D=img.data,dark=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()==='#fff',v=dark?255:0,G=2*DK+1,sc=px/G;
- for(let j=0;j<PT;j++){const n=PNs[j];const bx=Math.floor((PXs[j]+DK)*sc),by=Math.floor((PYs[j]+DK)*sc);if(bx<0||by<0||bx>=px||by>=px)continue;
-  const i=(by*px+bx)*4,a=DEX.has(n)?255:38;if(a>D[i+3]){D[i]=D[i+1]=D[i+2]=v;D[i+3]=a}}
+ const V=dexV(),sc=px/V,vx=DZ.vx,vy=DZ.vy,G=2*DK+1;
+ const g=c.getContext('2d'),img=g.createImageData(px,px),D=img.data,dark=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()==='#fff',v=dark?255:0,bs=Math.max(1,Math.floor(sc));
+ for(let j=0;j<PT;j++){const X=PXs[j]+DK-vx,Y=PYs[j]+DK-vy;if(X<-1||Y<-1||X>V+1||Y>V+1)continue;
+  const bx=Math.floor(X*sc),by=Math.floor(Y*sc),a=DEX.has(PNs[j])?255:38;
+  for(let yy=0;yy<bs;yy++){const py=by+yy;if(py<0||py>=px)continue;
+   for(let xx=0;xx<bs;xx++){const q=bx+xx;if(q<0||q>=px)continue;const k=(py*px+q)*4;if(a>D[k+3]){D[k]=D[k+1]=D[k+2]=v;D[k+3]=a}}}}
  g.putImageData(img,0,0);
- if(selN){const[x,y]=ulamXY(selN),bx=Math.floor((x+DK)*sc),by=Math.floor((y+DK)*sc),w=Math.max(4,Math.ceil(sc*3));g.strokeStyle=dark?'#fff':'#000';g.lineWidth=Math.max(1,d);g.strokeRect(bx-w/2,by-w/2,w,w)}
+ if(selN){const[x,y]=ulamXY(selN),bx=(x+DK-vx)*sc,by=(y+DK-vy)*sc,w=Math.max(4,Math.ceil(sc*3));g.strokeStyle=dark?'#fff':'#000';g.lineWidth=Math.max(1,d);g.strokeRect(Math.floor(bx-w/2),Math.floor(by-w/2),w,w)}
  $('dxL').style.width=px/d+'px';$('dxR').style.height=px/d+'px'}
-let fontWait=0;
 function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'  BIG '+big:'');drawDex();
  $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
@@ -2490,9 +2496,23 @@ function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
  if(!fontWait){fontWait=1;Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}
  FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f||'inherit'):'inherit';s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return say('図鑑 '+f.at+'% で解放');applyFont(f.id);dexRender()};F.appendChild(s)})}
-$('dxC').addEventListener('pointerup',e=>{const b=$('dxC').getBoundingClientRect(),G=2*DK+1,gx=Math.floor((e.clientX-b.left)/b.width*G)-DK,gy=Math.floor((e.clientY-b.top)/b.height*G)-DK;let hit=0;
- for(let r=0;r<=3&&!hit;r++)for(let oy=-r;oy<=r&&!hit;oy++)for(let ox=-r;ox<=r;ox++){if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;const x=gx+ox,y=gy+oy;if(Math.max(Math.abs(x),Math.abs(y))>DK)continue;const n=ulamN(x,y);if(n>1&&n<=N&&!sv[n]){hit=n;break}}
- selN=hit;$('dxInfo').textContent=hit?hit+' · '+pi[hit]+'番目'+(DEX.has(hit)?'':' · 未発見'):'\u00a0';drawDex()});
+const cv=$('dxC');
+const cvFrac=e=>{const b=cv.getBoundingClientRect();return{fx:(e.clientX-b.left)/b.width,fy:(e.clientY-b.top)/b.height,b}};
+const pinchD=()=>{const[p,q]=[...DZ.ptrs.values()];return Math.hypot(p.x-q.x,p.y-q.y)};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);DZ.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(DZ.ptrs.size===1){DZ.drag={x:e.clientX,y:e.clientY,vx:DZ.vx,vy:DZ.vy};DZ.tap=true}else{DZ.tap=false;DZ.drag=null;DZ.last=pinchD()}});
+cv.addEventListener('pointermove',e=>{if(!DZ.ptrs.has(e.pointerId))return;DZ.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(DZ.ptrs.size>=2){const d=pinchD(),m=[...DZ.ptrs.values()];if(DZ.last>0&&d>0){const{fx,fy}=cvFrac({clientX:(m[0].x+m[1].x)/2,clientY:(m[0].y+m[1].y)/2});dexZoomAt(d/DZ.last,fx,fy)}DZ.last=d;DZ.tap=false}
+ else if(DZ.drag){const b=cv.getBoundingClientRect(),V=(2*DK+1)/DZ.z,dx=e.clientX-DZ.drag.x,dy=e.clientY-DZ.drag.y;if(Math.hypot(dx,dy)>6)DZ.tap=false;if(!DZ.tap){DZ.vx=DZ.drag.vx-dx/b.width*V;DZ.vy=DZ.drag.vy-dy/b.height*V;drawDex()}}});
+const cvUp=e=>{if(!DZ.ptrs.has(e.pointerId))return;const tap=DZ.tap&&DZ.ptrs.size===1;DZ.ptrs.delete(e.pointerId);
+ if(tap){const{fx,fy}=cvFrac(e),G=2*DK+1,V=G/DZ.z,gx=Math.floor(DZ.vx+fx*V)-DK,gy=Math.floor(DZ.vy+fy*V)-DK;let hit=0;
+  for(let r=0;r<=3&&!hit;r++)for(let oy=-r;oy<=r&&!hit;oy++)for(let ox=-r;ox<=r;ox++){if(Math.max(Math.abs(ox),Math.abs(oy))!==r)continue;const x=gx+ox,y=gy+oy;if(Math.max(Math.abs(x),Math.abs(y))>DK)continue;const n=ulamN(x,y);if(n>1&&n<=N&&!sv[n]){hit=n;break}}
+  selN=hit;$('dxInfo').textContent=hit?hit+' · '+pi[hit]+'番目'+(DEX.has(hit)?'':' · 未発見'):'\u00a0';drawDex()}
+ if(DZ.ptrs.size===0){DZ.drag=null;DZ.tap=false}};
+cv.addEventListener('pointerup',cvUp);cv.addEventListener('pointercancel',cvUp);
+cv.addEventListener('wheel',e=>{e.preventDefault();const{fx,fy}=cvFrac(e);dexZoomAt(e.deltaY<0?1.25:0.8,fx,fy)},{passive:false});
+$('zi').onclick=()=>dexZoomAt(1.6,.5,.5);$('zo').onclick=()=>dexZoomAt(1/1.6,.5,.5);
+$('zr').onclick=()=>{DZ.z=1;DZ.vx=0;DZ.vy=0;drawDex()};
 $('dexBtn').onclick=()=>{selN=0;$('dxInfo').textContent='\u00a0';state='dex';show('dex');dexRender();$('dex').scrollTop=0};
 $('dxBack').onclick=()=>{state='top';show('top')};
 addEventListener('keydown',e=>{if(state==='dex'&&e.key==='Escape')$('dxBack').click()});

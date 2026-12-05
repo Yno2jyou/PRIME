@@ -189,6 +189,20 @@ html.sa #top>h1.logo{margin-top:115px!important}
 #fvc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0;transition:opacity .7s ease}
 #fvc.on{opacity:1}
 body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em var(--bg),0 0 .55em var(--bg)}
+/* ---- COLLECTION: スマホ(縦画面)は縦並び ---- */
+@media (max-width:600px){
+#dex{padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#dex .bd{margin-bottom:0;flex-shrink:0}
+#dxRow{flex-direction:column;align-items:center;gap:20px}
+#dxL{width:auto!important}
+#dxR{flex:none;width:100%;height:auto!important}
+#dxA{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+.dxa{white-space:normal;font-size:11px;letter-spacing:.02em;padding:4px 0}
+#dxF{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.dxf{padding:12px 0;font-size:12px}
+#zi,#zo,#zr{min-width:44px;padding:10px!important}
+#dxBack{padding:14px 24px}
+}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -2484,12 +2498,12 @@ const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board')
  lb[0].textContent='NORMAL BEST 5';lb[1].textContent='NORMAL TOP';rows($('mine'),NRM[bLV]||[]);$('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
  const l=bLV;try{const r=await fetch(API+'/api/ntop?level='+l);if(!r.ok)throw 0;const m=mineSet(),d=(await r.json()).map(x=>{const n=String(x.name).slice(0,24);return{me:m.has(x.id)||isMyPlayerName(n),n,s:x.score,t:x.ts}});if(l!==bLV)return;worldRows(d)}catch(e){$('world').innerHTML='<div class="nil">OFFLINE</div>'}};
 // ---- COLLECTION: ウラム螺旋(左) / 称号(右) / フォント(下) ----
-let selN=0;
+let selN=0,fontWait=0;
 const DZ={z:1,vx:0,vy:0,ptrs:new Map(),last:0,drag:null,tap:false};
 // 表示範囲を格子座標(0..G)で持つ。z=1で全体、大きいほど拡大
 function dexV(){const G=2*DK+1,V=G/DZ.z;DZ.vx=Math.min(Math.max(DZ.vx,0),G-V);DZ.vy=Math.min(Math.max(DZ.vy,0),G-V);return V}
 function dexZoomAt(f,fx,fy){const G=2*DK+1,V=G/DZ.z,gx=DZ.vx+fx*V,gy=DZ.vy+fy*V,z=Math.min(80,Math.max(1,DZ.z*f)),nV=G/z;DZ.z=z;DZ.vx=gx-fx*nV;DZ.vy=gy-fy*nV;drawDex()}
-function drawDex(){const c=$('dxC'),S=Math.max(120,Math.min(innerWidth*.5-24,innerHeight*.52,420)),d=Math.min(devicePixelRatio||1,2),px=Math.round(S*d);
+function drawDex(){const c=$('dxC'),S=innerWidth<=600?Math.max(120,Math.min(innerWidth-48,innerHeight*.55,420)):Math.max(120,Math.min(innerWidth*.5-24,innerHeight*.52,420)),d=Math.min(devicePixelRatio||1,2),px=Math.round(S*d);
  c.width=c.height=px;c.style.width=c.style.height=px/d+'px';
  const V=dexV(),sc=px/V,vx=DZ.vx,vy=DZ.vy,G=2*DK+1;
  const g=c.getContext('2d'),img=g.createImageData(px,px),D=img.data,dark=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()==='#fff',v=dark?255:0,bs=Math.max(1,Math.floor(sc));

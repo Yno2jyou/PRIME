@@ -422,10 +422,15 @@ function split(n,rnd){
 }
 function gen(L,rnd,last){
  const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
- const O=LV_MAP[L-1],maxN=LV_MAXN[O-1],k0=LV_K[O-1][0],k1=LV_K[O-1][1],minN=Math.max(4,Math.floor(maxN/30));
+ const PPR=[.15,.12,.10,.05,.03];  // レベル別の素数だけを出す確率(出題範囲ごと)
  for(let g=0;g<60;g++){
+  // 出題ごとに出題範囲を選ぶ: 現在のレベルが最も多く、離れたレベルほど出にくい
+  // 現在のレベルに近いほど選ばれやすい(1段離れるごとに重みが半分)
+  let t=rnd()*(2-Math.pow(2,1-L)),Q=L,w=1;
+  while(Q>1&&(t-=w)>=0){Q--;w/=2}
+  const O=LV_MAP[Q-1],maxN=LV_MAXN[O-1],k0=LV_K[O-1][0],k1=LV_K[O-1][1],minN=Math.max(4,Math.floor(maxN/30));
   let n;
-  if(rnd()<.12){const lo=Math.max(2,Math.floor(maxN/10));do{n=R(lo,maxN)}while(!isP(n))}
+  if(rnd()<PPR[Q-1]){const lo=Math.max(2,Math.floor(maxN/10));do{n=R(lo,maxN)}while(!isP(n))}
   else{n=1;const k=R(k0,k1),m=Math.min(P.length,12+O*3);
    for(let i=0;i<k;i++){const p=P[Math.floor(rnd()*rnd()*m)];if(n*p>maxN)break;n*=p}}
   if(n>=minN&&n!==last)return n;
@@ -1623,7 +1628,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-11-08.8';
+const VER='2026-12-06.1';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','nmsel','nmres'].includes(state)}

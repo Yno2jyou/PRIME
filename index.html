@@ -4,11 +4,13 @@
 /* Y2 ARCHIVE からの自動ログイン（PRIMEの index.html の <head> 直後に貼る） */
 (function(){try{
   var m=location.hash.match(/^#y2guest=(GUEST(?::|%3A)[A-Z0-9]{5})$/i);
-  if(!m)return;
-  var N=decodeURIComponent(m[1]),K=N.toLowerCase(),L=localStorage;
+  var L=localStorage,cur=L.getItem('prime_uid')||'',tok=L.getItem('prime_token');
+  if(!m){ /* 直接開き直した場合も、ゲストはログインを維持する */
+    if(tok&&cur.indexOf('guest:')===0)sessionStorage.setItem('prime_sess','1');
+    return}
+  var N=decodeURIComponent(m[1]).toUpperCase(),K=N.toLowerCase();
   history.replaceState(null,'',location.pathname+location.search);
-  var cur=L.getItem('prime_uid');
-  if(L.getItem('prime_token')&&cur&&cur.indexOf('guest:')!==0)return; /* 本人のアカウントは上書きしない */
+  if(tok&&sessionStorage.getItem('prime_sess')&&cur.indexOf('guest:')!==0)return; /* このタブで本人がログイン中なら切り替えない */
   var U={};try{U=JSON.parse(L.getItem('prime_users')||'{}')}catch(e){}
   var T='local_y2archive_'+K.replace(/[^a-z0-9]/g,'');
   if(!U[K]){U[K]={hash:'',hashes:[],token:T,data:{name:N,towerBest:0,nmBest:0,theme:'light',mine:{1:[],2:[],3:[],4:[],5:[]},ts:Date.now()}};L.setItem('prime_users',JSON.stringify(U))}

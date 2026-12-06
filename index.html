@@ -272,7 +272,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
   <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
-  <div id="feverSel" style="position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">FEVER</b><span class="link fv" id="fvTog" style="cursor:pointer">ON</span></div>
+  <div id="feverSel" style="display:none;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">FEVER</b><span class="link fv" id="fvTog" style="cursor:pointer">ON</span></div>
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
@@ -337,7 +337,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
   <div class="rt">右タップ　素数ではない<small>Tap right · Not prime</small></div></div>
  <div class="rg"><div class="rd dl"><span class="n">7</span><span class="p">+7</span></div>
   <div class="rt">左タップ　素数<small>Tap left · Prime</small></div></div>
- <div class="rn">素数をすべて集めると得点。ミスは減点。<br>右スワイプ／左スワイプでもOK。<br>PCは ← → キーでも操作できます。<small>Collect every prime to score. Mistakes cost points. Swiping right / left also works, or use arrow keys on PC.</small></div>
+ <div class="rn"><b style="font-weight:400;letter-spacing:.14em">操作 / OPERATION</b><br>右タップ・右スワイプ: 素数ではない<small>Tap / swipe right: not prime</small><br>左タップ・左スワイプ: 素数<small>Tap / swipe left: prime</small><br>PCは ← → キー<small>PC: arrow keys</small><br>素数をすべて集めると次へ。ミスは減点。<small>Collect every prime to advance. Mistakes cost points.</small></div>
+<div class="rn" style="margin-top:22px"><b style="font-weight:400;letter-spacing:.14em">スコア / SCORE</b><br>素数の値を合計（レベルごとに上限あり）<small>Sum of primes (capped per level)</small><br>分解回数でコンボ倍率: ×1 ×10 ×50 ×100 ×150 ×200…<small>Combo multiplier by splits: ×1, ×10, ×50, ×100, ×150, ×200…</small><br>ミスなしで完成: ×1.5<small>No-miss completion: ×1.5</small><br>時間ゲージ: 分解6回で満タン、満タンで+1/+2/+3秒（連続で増加、合計+15秒まで）。ミスでゲージはゼロ<small>Time gauge: full after 6 splits, +1/+2/+3 s (rising on consecutive fills, +15 s max). A miss empties the gauge.</small></div>
  <div class="link" id="rback" style="margin-top:26px;opacity:.5;font-size:10px">TOP</div>
 </div></div>
 <div class="screen" id="vs"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
@@ -390,7 +391,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="rkBack" style="opacity:.5;font-size:10px;margin-top:30px">TOP</div>
 </div></div>
 <div class="screen" id="game">
- <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div class="hud ui" id="quit">TOP</div>
+ <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div class="hud" id="tg" style="left:18px;top:calc(env(safe-area-inset-top,0px) + 34px);width:80px;height:3px;padding:0;opacity:.7;background:rgba(255,255,255,.14)"><i id="tgF" style="display:block;height:100%;width:0;background:#ffd400;transition:width .25s"></i></div><div class="hud ui" id="quit">TOP</div>
  <div id="warn"></div><div id="fvEdge"></div><div id="fvBanner">FEVER!</div><div id="fvGauge"></div><div id="field"></div><div id="cd"></div><div id="toast"><b>PRIME COMPLETE</b><span></span></div>
  <div id="cpuPanel" style="display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:4;text-align:right;pointer-events:none;opacity:.55">
   <div id="cpuLab" style="font-size:9px;letter-spacing:.28em;margin-bottom:4px">CPU</div>
@@ -453,17 +454,20 @@ function gen(L,rnd,last){
 const PEN_RATE=0.33,CLEAN_BONUS=1.5,NOMISS_BONUS=1.5,PCAP=[100,300,900,1600,2900];
 const pv=(p,L)=>Math.min(p,PCAP[L-1]);
 const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p===0){m/=p;c++;s+=pv(p,L)}}if(m>1){c++;s+=pv(m,L)}return Math.max(1,Math.round(s*mult(c-1)*PEN_RATE))};
+const GAUGE_N=6,GAUGE_CAP=15000,GAUGE_BON=[1,2,3]; // 時間加算ゲージ: 分解GAUGE_N回で満タン、連続満タンで+1/+2/+3秒、合計GAUGE_CAPまで
+const gaugeFill=g=>{if(++g.n>=GAUGE_N){g.n=0;g.s++;g.dur=Math.min(DUR+GAUGE_CAP,g.dur+GAUGE_BON[Math.min(g.s,3)-1]*1000)}return g};
+const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 function replay(seed,level,ops){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
- const rnd=mulberry32(seed);let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,pen=0,cl=1,mi=0;
+ const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,pen=0,cl=1,mi=0;
  const spawn=()=>{last=gen(level,rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;pen=penOf(last,level);cl=1};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
-  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=DUR||t-prev<MINGAP)return null;
+  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<MINGAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
-  if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++}
-  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;continue}cur+=pv(k.n,level);toks.splice(idx,1);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
+  if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;gaugeFill(g)}
+  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   else return null;
  }
  // NO MISSクリア(ミス0でスコア>0): 合計スコアを1.5倍
@@ -685,14 +689,14 @@ function bad(t){st.mi++;
 }
 function hudSc(){$('sc').textContent=nmoMode?'COUNT '+nmoCount+' / '+nmoReq:'SCORE '+score;if(roomCtx&&roomCtx.rk)rkSendScore()}
 function cbBase(){return nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
-function miss(t,dir,T){if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);pop(t,pp,1)}
+function miss(t,dir,T){if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);pop(t,pp,1)}
 function act(t,dir){
  if(state!=='play'||busy||!t||t.gone)return;
  const T=Math.round(performance.now()-t0);if(T>=playDur||T-lastOp<MINGAP)return;
  const prime=isP(t.n);
  if(dir>0){
   if(prime)return miss(t,dir,T);
-  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
+  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;if(!towerMode&&!nmoMode){gA=gaugeFill(gA);gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
   t.el.remove();toks.splice(idx,1);
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
@@ -780,7 +784,7 @@ async function begin(rm){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();
  ac();AC.resume&&AC.resume();
  roomCtx=rm||null;rkHud(!!(rm&&rm.rk));if(rm){if(!LVkeep)LVkeep=LV;LV=rm.level}else if(LVkeep){LV=LVkeep;LVkeep=0}
- playDur=DUR;towerMode=0;nmoMode=0;
+ playDur=DUR;towerMode=0;nmoMode=0;gA={n:0,s:0,dur:DUR};
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  $('sc').textContent='SCORE 0';$('tm').textContent=fmt(playDur);toast.classList.remove('s');show('game');
  if(rm){sid=rm.id;seed=rm.seed>>>0}else try{const r=await call('start',{level:LV});sid=r.id;seed=r.seed>>>0}catch(e){seed=(Math.random()*4294967296)>>>0}
@@ -1668,7 +1672,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-06.6';
+const VER='2026-12-06.7';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','nmsel','nmres'].includes(state)}
@@ -2485,7 +2489,7 @@ function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DE
 // ---- NORMAL: ノーミス5問連続で発動、ミスするまで 全得点×1.5 (背景: スパイラルズーム) ----
 // 5連続ノーミス(5問連続でミスなし)で発動 → 1回でもミスしたら終了 → 再び5連続ノーミスで発動
 let fvS=0,fvA=0,fvOn=0,fvEnd=0,nb={fv:0},pcnt={};
-let FEVER=LS('prime_fever')!=='0';  // FEVER設定(ON/OFF。既定はON)
+let FEVER=false; // FEVER廃止: 機能のコードは残し、通常は起動しない  // FEVER設定(ON/OFF。既定はON)
 window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
 const fvL=()=>{document.body.classList.remove('nm-mode');const t=$('fvTog');t.textContent=FEVER?'ON':'OFF';t.style.opacity=1};
 $('fvTog').onclick=()=>{FEVER=!FEVER;LS('prime_fever',FEVER?'1':'0');fvL()};fvL();
@@ -2548,6 +2552,9 @@ const feverStart=()=>{const g=$('fvGauge'),b=$('fvBanner'),rem=Math.max(0,fvEnd-
  b.classList.remove('go');void b.offsetWidth;b.classList.add('go')};
 setInterval(()=>{const on=isN()&&state==='play'&&!!fvA&&(performance.now()-t0)<fvEnd;
  $('fvEdge').classList.toggle('on',on);$('fvGauge').classList.toggle('on',on)},200);
+// ---- 時間加算ゲージ(ミスなし連続分解で残り時間を増やす) ----
+let gA={n:0,s:0,dur:DUR};
+const gaugeSync=()=>{const on=!towerMode&&!nmoMode;$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';if(on)playDur=gA.dur};
 // ---- hooks ----
 const A0=window.act;window.act=function(t,dir){
  if(state!=='play'||busy||!t||t.gone)return A0(t,dir);

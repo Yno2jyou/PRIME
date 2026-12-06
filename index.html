@@ -239,6 +239,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 @keyframes fvIn{0%{opacity:0;transform:translateX(-100vw)}22%{opacity:1;transform:translateX(0)}72%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
 #fvGauge{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ff3b3b,#ffd400,#3ddc84,#3b82f6,#8b5cf6)}
 #fvGauge.on{opacity:.95}
+#game.intro #tg{visibility:hidden}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -401,7 +402,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="rkBack" style="opacity:.5;font-size:10px;margin-top:30px">TOP</div>
 </div></div>
 <div class="screen" id="game">
- <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div class="hud" id="tg" style="left:18px;top:calc(env(safe-area-inset-top,0px) + 34px);width:80px;height:3px;padding:0;opacity:.7;background:rgba(255,255,255,.14)"><i id="tgF" style="display:block;height:100%;width:0;background:#ffd400;transition:width .25s"></i></div><div class="hud ui" id="quit">TOP</div>
+ <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div id="tg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:min(360px,84vw);z-index:3;pointer-events:none"><div style="position:relative;height:8px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden"><i id="tgF" style="display:block;height:100%;width:0;background:#ffd400;transition:width .25s"></i><b style="position:absolute;left:33.33%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b><b style="position:absolute;left:66.66%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b></div><div style="position:relative;height:14px;font-size:10px;letter-spacing:.1em;opacity:.6"><span style="position:absolute;left:33.33%;transform:translateX(-50%)">+1s</span><span style="position:absolute;left:66.66%;transform:translateX(-50%)">+2s</span><span style="position:absolute;left:100%;transform:translateX(-100%)">+3s</span></div></div><div class="hud ui" id="quit">TOP</div>
  <div id="warn"></div><div id="fvEdge"></div><div id="fvBanner">FEVER!</div><div id="fvGauge"></div><div id="field"></div><div id="cd"></div><div id="toast"><b>PRIME COMPLETE</b><span></span></div>
  <div id="cpuPanel" style="display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:4;text-align:right;pointer-events:none;opacity:.55">
   <div id="cpuLab" style="font-size:9px;letter-spacing:.28em;margin-bottom:4px">CPU</div>
@@ -464,8 +465,8 @@ function gen(L,rnd,last){
 const PEN_RATE=0.33,CLEAN_BONUS=1.5,NOMISS_BONUS=1.5,PCAP=[100,300,900,1600,2900];
 const pv=(p,L)=>Math.min(p,PCAP[L-1]);
 const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p===0){m/=p;c++;s+=pv(p,L)}}if(m>1){c++;s+=pv(m,L)}return Math.max(1,Math.round(s*mult(c-1)*PEN_RATE))};
-const GAUGE_N=6,GAUGE_CAP=15000,GAUGE_BON=[1,2,3]; // 時間加算ゲージ: 分解GAUGE_N回で満タン、連続満タンで+1/+2/+3秒、合計GAUGE_CAPまで
-const gaugeFill=g=>{if(++g.n>=GAUGE_N){g.n=0;g.s++;g.dur=Math.min(DUR+GAUGE_CAP,g.dur+GAUGE_BON[Math.min(g.s,3)-1]*1000)}return g};
+const GAUGE_SEG=3,GAUGE_N=9,GAUGE_CAP=Infinity; // 時間加算ゲージ: 3分解ごとに区切り線。1本目+1秒/2本目+2秒/3本目+3秒(満タン)で空に戻る。ミスで空。加算の上限なし
+const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const k=g.n/GAUGE_SEG;g.dur=Math.min(DUR+GAUGE_CAP,g.dur+k*1000);if(k>=3)g.n=0}return g};
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 function replay(seed,level,ops){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
@@ -1687,7 +1688,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-06.7';
+const VER='2026-12-06.9';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','nmsel','nmres'].includes(state)}

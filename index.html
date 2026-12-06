@@ -333,18 +333,21 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="rule"><div class="rl">
  <div class="lab">RULE</div>
- <div id="rMenu"><div class="link" id="rOp" style="font-size:13px;letter-spacing:.2em;margin:14px 0">OPERATION</div><div class="link" id="rSc" style="font-size:13px;letter-spacing:.2em;margin:14px 0">SCORE</div></div>
- <div id="rOpP" style="display:none">
+ <div id="rMenu" style="text-align:center"><div class="link" id="rOp" style="font-size:16px;margin:18px 0;text-align:center">OPERATION</div><div class="link" id="rSc" style="font-size:16px;margin:18px 0;text-align:center">SCORE</div></div>
+ <div id="rOpP" style="display:none;text-align:center">
  <div class="rg"><div class="rd dr"><span class="n">15</span><span class="m m1">3</span><span class="m m2">5</span></div>
   <div class="rt">右タップ　素数ではない<small>Tap right · Not prime</small></div></div>
  <div class="rg"><div class="rd dl"><span class="n">7</span><span class="p">+7</span></div>
   <div class="rt">左タップ　素数<small>Tap left · Prime</small></div></div>
  <div class="rn">素数をすべて集めると得点。ミスは減点。<br>右スワイプ／左スワイプでもOK。<br>PCは ← → キーでも操作できます。<small>Collect every prime to score. Mistakes cost points. Swiping right / left also works, or use arrow keys on PC.</small></div>
  </div>
- <div id="rScP" class="rn" style="display:none">
-  コンボ倍率（分解回数） / Combo multiplier (splits)<br>0: ×1　1: ×10　2: ×50　3: ×100　4: ×150　5: ×200　6以上 / 6+: 200＋50×(n−5)<br><br>
-  ノーミスボーナス / No-miss bonus<br>ミスなしで完成: ×1.5<small>Complete a number with no miss: ×1.5</small><br>
-  計算式 / Formula<br>素数の合計 × コンボ倍率 × (ノーミス ×1.5)<small>Sum of primes × combo multiplier × (no-miss ×1.5)</small>
+ <div id="rScP" style="display:none;text-align:center">
+  <div class="rt">コンボ倍率（分解回数）<small>Combo multiplier (splits)</small></div>
+  <div class="rn" style="opacity:.75;margin:8px auto 22px">0: ×1　1: ×10　2: ×50　3: ×100<br>4: ×150　5: ×200　6以上: 200＋50×(n−5)</div>
+  <div class="rt">ノーミスボーナス<small>No-miss bonus</small></div>
+  <div class="rn" style="opacity:.75;margin:8px auto 22px">ミスなしで完成: ×1.5</div>
+  <div class="rt">計算式<small>Formula</small></div>
+  <div class="rn" style="opacity:.75;margin:8px auto 0">素数の合計 × コンボ倍率 × ノーミス</div>
  </div>
  <div class="link" id="rback" style="margin-top:26px;opacity:.5;font-size:10px">TOP</div>
 </div></div>

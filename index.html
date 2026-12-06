@@ -834,7 +834,7 @@ function skipReveal(){if(!revT.length)return;revT.forEach(clearTimeout);revT=[];
 $('end').addEventListener('click',skipReveal);
 function showStats(){
  const h=st.sp+st.pr,acc=h+st.mi?Math.round(h/(h+st.mi)*100):0;
- const L=[['PRIME COMPLETE',done],['MAX COMBO',st.mc],['BEST NUMBER',st.bn],['SPLITS',st.sp],['PRIMES',st.pr],['MISSES',st.mi],...(st.nb>0?[['NO MISS BONUS ×1.5','+'+st.nb]]:[]),['PENALTY',st.pn?'−'+st.pn:'0'],['ACCURACY',acc+'%'],[roomCtx?(roomCtx.rk?'ROUND SCORE':'ROOM RANK'):'WORLD RANK',rankP?'…':'—']];
+ const L=[['PRIME COMPLETE',done],['SPLITS',st.sp],['PRIMES',st.pr],['MISSES',st.mi],...(st.nb>0?[['NO MISS BONUS ×1.5','+'+st.nb]]:[]),['PENALTY',st.pn?'−'+st.pn:'0'],['ACCURACY',acc+'%'],[roomCtx?(roomCtx.rk?'ROUND SCORE':'ROOM RANK'):'WORLD RANK',rankP?'…':'—']];
  $('rl').textContent=(roomCtx?(roomCtx.rk?'RANKED  ':'ROOM '+roomCtx.code+'  '):'')+'LEVEL '+LV+'  SCORE';$('retry').textContent=roomCtx?(roomCtx.rk?'FINAL RESULT':'ROOM'):'RETRY';$('end').querySelector('.row').style.display=(roomCtx&&roomCtx.rk)?'none':'';$('home').style.display=(roomCtx&&roomCtx.rk)?'none':'';$('rkWL').style.display=(roomCtx&&roomCtx.rk)?'':'none';const el=$('stats');el.textContent='';
  L.forEach(([k,v])=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=k;const b=document.createElement('b');b.style.fontSize='15px';b.textContent=v;r.append(a,b);el.appendChild(r)});
  const wr=el.lastChild.querySelector('b');rankEl=roomCtx?wr:null;
@@ -2573,7 +2573,7 @@ const S0=window.submit;window.submit=function(){
  saveLocal();return S0.apply(this,arguments)};
 const SS0=window.showStats;window.showStats=function(){SS0.apply(this,arguments);if(!isN())return;
  $('rl').textContent='FEVER  LEVEL '+LV+'  SCORE';
- if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">×1.5</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
+ if(nb.fv){const r=document.createElement('div');r.className='r';r.innerHTML='<em style="width:auto;flex:1">FEVER</em><b>'+nb.fv+'</b>';$('stats').appendChild(r)}};
 const LB0=window.loadBoard;window.loadBoard=async function(){const lb=$('board').querySelectorAll('.lab');
  if(!FEVER){lb[0].textContent='YOUR BEST 5';lb[1].textContent='WORLD TOP 100';return LB0.apply(this,arguments)}
  lb[0].textContent='FEVER BEST 5';lb[1].textContent='FEVER TOP';rows($('mine'),NRM[bLV]||[]);$('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';

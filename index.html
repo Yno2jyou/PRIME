@@ -169,8 +169,8 @@ h1.logo .wm.title-red{color:#ff1414}
 h1.logo .wm.title-gold .wmsvg g{stroke:url(#lgG0)}
 h1.logo .wm.title-rainbow .wmsvg g{stroke:url(#lgR0)}
 @media (max-width:600px){h1.logo .wm{width:min(48vw,200px)}}
-@media (max-width:900px), (pointer:coarse){#top{justify-content:flex-start!important;padding-top:calc(env(safe-area-inset-top,0px) + 24px)!important;padding-bottom:24px!important}#top>h1.logo{margin:56px 0 36px!important}}
-html.sa #top{justify-content:flex-start!important;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+@media (max-width:900px), (pointer:coarse){#top{justify-content:space-evenly!important;padding-top:calc(env(safe-area-inset-top,0px) + 24px)!important;padding-bottom:24px!important}#top>h1.logo{margin:56px 0 36px!important}}
+html.sa #top{justify-content:space-evenly!important;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 html.sa #top>*{flex-shrink:0}
 html.sa #top>h1.logo{margin-top:calc(env(safe-area-inset-top,0px) + 56px)!important;flex:none!important;position:relative;z-index:2;min-height:calc(min(48vw,200px)*293/1200)}
 .tok{font-family:var(--nf,inherit)}
@@ -272,7 +272,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
   <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
-  <div id="feverSel" style="position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;align-items:center;font-size:10px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:2px">FEVER</b><span class="link fv" data-v="1">ON</span><span class="link fv" data-v="0">OFF</span></div>
+  <div id="feverSel" style="position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">FEVER</b><span class="link fv" id="fvTog" style="cursor:pointer">ON</span></div>
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
@@ -2487,8 +2487,8 @@ function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DE
 let fvS=0,fvA=0,fvOn=0,fvEnd=0,nb={fv:0},pcnt={};
 let FEVER=LS('prime_fever')!=='0';  // FEVER設定(ON/OFF。既定はON)
 window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
-const fvL=()=>{document.body.classList.remove('nm-mode');qa('#feverSel .fv').forEach(e=>e.style.opacity=(e.dataset.v==='1')===FEVER?1:.35)};
-qa('#feverSel .fv').forEach(e=>e.onclick=()=>{FEVER=e.dataset.v==='1';LS('prime_fever',FEVER?'1':'0');fvL()});fvL();
+const fvL=()=>{document.body.classList.remove('nm-mode');const t=$('fvTog');t.textContent=FEVER?'ON':'OFF';t.style.opacity=1};
+$('fvTog').onclick=()=>{FEVER=!FEVER;LS('prime_fever',FEVER?'1':'0');fvL()};fvL();
 // Infinite Spiral Zoom を移植。発動中だけ rAF を回し、終わったら止める
 const fvx=fvc.getContext('2d');
 const SP={run:0,raf:0,stopT:0,W:0,H:0,S:0,ox:0,oy:0,last:0,acc:0,el:0,from:.08,to:.4,col:'#000'};

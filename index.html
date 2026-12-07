@@ -479,7 +479,7 @@ function replay(seed,level,ops){
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
   if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;gaugeFill(g)}
-  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
+  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(gauge)gaugeFill(g);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   else return null;
  }
  // NO MISSクリア(ミス0でスコア>0): 合計スコアを1.5倍
@@ -725,7 +725,7 @@ function act(t,dir){
   t.gone=1;{const ix=toks.indexOf(t);ops.push([ix,-1,T]);lastOp=T;toks.splice(ix,1)}
   t.i.style.transition='transform .2s ease-in,opacity .2s';t.i.style.transform='translateX(-45vw)';t.i.style.opacity=0;
   setTimeout(()=>t.el.remove(),230);
-  st.pr++;if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
+  st.pr++;if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
   swish(-1,.03);bell(pit(ch,2),.075);ch++;vib(10);layout();
   if(!toks.length){
    done++;busy=true;

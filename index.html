@@ -1194,12 +1194,21 @@ function mergeProgress(account,browser){
    .forEach(x=>{if(!x||x.s==null)return;const k=x.s+'|'+(x.t||0);if(!map.has(k))map.set(k,x)});
   mine[l]=[...map.values()].sort((x,y)=>y.s-x.s).slice(0,5);
  }
+ // ゲージON記録(mineOn)も同じ方法で統合する。抜けるとリロード時に YOUR BEST が消え、サーバーにも書き戻されてしまう
+ const mineOnM={};
+ for(let l=1;l<=5;l++){
+  const map=new Map();
+  [...(Array.isArray(a.mineOn&&a.mineOn[l])?a.mineOn[l]:[]),...(Array.isArray(b.mineOn&&b.mineOn[l])?b.mineOn[l]:[])]
+   .forEach(x=>{if(!x||x.s==null)return;const k=x.s+'|'+(x.t||0);if(!map.has(k))map.set(k,x)});
+  mineOnM[l]=[...map.values()].sort((x,y)=>y.s-x.s).slice(0,5);
+ }
  return{
   name:preferName(a.name,b.name)||'ANON',
   towerBest:Math.max(+a.towerBest||0,+b.towerBest||0),
   nmBest:Math.min(26,Math.max(+a.nmBest||0,+b.nmBest||0)),
   theme:a.theme||b.theme||'light',
   mine,
+  mineOn:mineOnM,
   ...EXTM(a,b),
   ts:Date.now()
  };
@@ -1347,6 +1356,8 @@ function progressFingerprint(d){
   const list=Array.isArray(mine[l])?mine[l]:[];
   parts.push(list.map(x=>(x&&x.s)+':'+(x&&x.t)).join(','));
  }
+ const mo=d.mineOn||{};
+ for(let l=1;l<=5;l++){const list=Array.isArray(mo[l])?mo[l]:[];parts.push('on'+l+':'+list.map(x=>(x&&x.s)+':'+(x&&x.t)).join(','))}
  return parts.join('|');
 }
 async function saveAccountProgress(){

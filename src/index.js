@@ -45,7 +45,13 @@ const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p==
 const GAUGE_SEG=3,GAUGE_N=9,GAUGE_CAP=Infinity; // 時間加算ゲージ: 3分解ごとに区切り線。1本目+1秒/2本目+2秒/3本目+3秒(満タン)で空に戻る。ミスで空。加算の上限なし
 const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const k=g.n/GAUGE_SEG;g.dur=Math.min(DUR+GAUGE_CAP,g.dur+k*1000);if(k>=3)g.n=0}return g};
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
-function replay(seed,level,ops){
+// 記録コードの分解: code = level + (フィーバー?10:0) + (ゲージOFF?20:0)
+const decodeCode = code => ({
+  level: code % 10,
+  fever: Math.floor(code / 10) % 2 === 1,
+  gaugeOff: code >= 20,
+});
+function replay(seed,level,ops,gauge=true){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
  const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,pen=0,cl=1,mi=0;
  const spawn=()=>{last=gen(level,rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;pen=penOf(last,level);cl=1};
@@ -54,7 +60,7 @@ function replay(seed,level,ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<MINGAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
-  if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;gaugeFill(g)}
+  if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
   else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   else return null;
  }
@@ -81,7 +87,7 @@ function autoSplit(n,seed,done,T){const out=[];let spl=0;
 // ===== NORMALモード用の再生(Workerのみ。coreの外) =====
 // 報酬は FEVER のみ: ノーミスのお題を5問連続でクリアすると、その操作時刻から10秒間、お題の得点が×1.5。
 // index.html の ext(act フック)と完全に同じ計算にすること。時刻は操作ログの t を使う。
-function replayN(seed,level,ops){
+function replayN(seed,level,ops,gauge=true){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
  const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0,fvS=0,fvOn=0,fvEnd=0;
  // FEVER中(ミスか10秒まで)は出題を素因数が閾値以下の数に限定し、閾値を超える数は自動で分解して左から並べる
@@ -93,7 +99,7 @@ function replayN(seed,level,ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<MINGAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
-  if(dir===1){if(isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;gaugeFill(g)}
+  if(dir===1){if(isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
   else if(dir===-1){if(!isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);
    if(!toks.length){
     if(fvOn&&t>=fvEnd){fvOn=0;fvS=0}
@@ -408,14 +414,15 @@ export default {
       if (url.pathname === '/api/ver' && req.method === 'GET') return json({ ver: VER }, 200, { 'Cache-Control': 'no-store' });
 
       // ---- ゲーム開始: セッションとseedを発行 ----
+      // 記録コード = level + (フィーバー?10:0) + (ゲージOFF?20:0)。gauge===0 のとき時間延長ゲージOFF
       if (url.pathname === '/api/start' && req.method === 'POST') {
-        const { level, fever } = await req.json();
+        const { level, fever, gauge } = await req.json();
         if (!Number.isInteger(level) || level < 1 || level > 5) return json({ error: 'level' }, 400);
+        const code = level + (fever ? 10 : 0) + (gauge === 0 ? 20 : 0);
         const id = crypto.randomUUID();
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-        // FEVERありは level+10 (11〜15) で保存する。記録の検証で、どちらのルールかを判定する
         await env.DB.prepare('INSERT INTO sessions (id,level,seed,created) VALUES (?,?,?,?)')
-          .bind(id, fever ? level + 10 : level, seed, Date.now()).run();
+          .bind(id, code, seed, Date.now()).run();
         return json({ id, seed });
       }
 
@@ -425,8 +432,9 @@ export default {
         const s = await env.DB.prepare('SELECT level,seed,created,used FROM sessions WHERE id=?').bind(String(id)).first();
         if (!s || s.used) return json({ error: 'session' }, 400);
 
-        const fev = s.level > 10, lv = fev ? s.level - 10 : s.level;
-        const r = fev ? replayN(s.seed >>> 0, lv, ops) : replay(s.seed >>> 0, lv, ops);
+        const { level: lv, fever, gaugeOff } = decodeCode(s.level);
+        const gauge = !gaugeOff;
+        const r = fever ? replayN(s.seed >>> 0, lv, ops, gauge) : replay(s.seed >>> 0, lv, ops, gauge);
         if (!r || r.score <= 0) return json({ error: 'invalid' }, 400);
         const now = Date.now();
         if (r.lastT > now - s.created + 1000) return json({ error: 'time' }, 400); // 実時間より先の操作は不正
@@ -436,6 +444,7 @@ export default {
         const u = await env.DB.prepare('UPDATE sessions SET used=1 WHERE id=? AND used=0').bind(String(id)).run();
         if (!u.meta.changes) return json({ error: 'session' }, 400);
 
+        // scores.level には記録コード(1〜35)を保存する。ON/OFFのボードは自動的に分かれる
         const ins = await env.DB.prepare('INSERT INTO scores (sid,level,name,score,ts) VALUES (?,?,?,?,?)')
           .bind(String(id), s.level, cleanName(name), r.score, now).run();
         const rk = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE level=? AND score>?')
@@ -485,12 +494,14 @@ export default {
       }
 
       // ---- WORLD TOP 100 ----
+      // g=off のとき、時間延長ゲージOFFの記録(コード 21〜25)を返す。それ以外はゲージONの記録(1〜5)
       if (url.pathname === '/api/top' && req.method === 'GET') {
         const level = parseInt(url.searchParams.get('level'), 10);
         if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);
+        const code = level + (url.searchParams.get('g') === 'off' ? 20 : 0);
         const { results } = await env.DB.prepare(
           'SELECT id,name,score,ts FROM scores WHERE level=? ORDER BY score DESC, ts ASC LIMIT 100'
-        ).bind(level).all();
+        ).bind(code).all();
         return json(results, 200, { 'Cache-Control': 'public, max-age=10' });
       }
 

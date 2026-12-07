@@ -2671,7 +2671,7 @@ function drawDex(){const c=$('dxC'),S=innerWidth<=600?Math.max(120,Math.min(inne
 function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'  BIG '+big:'');drawDex();
  $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
- $('dxA').innerHTML=ACHS.map(([id,t,lv])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+'<span style="opacity:.5;letter-spacing:.05em">'+'★'.repeat(lv||1)+'</span> '+t+'</div>').join('');
+ $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
  FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f?f.f+','+DEF_FF:DEF_FF):DEF_FF;s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return $('dxInfo').textContent='図鑑 '+f.at+'% で解放';applyFont(f.id);dexRender()};F.appendChild(s)});
  if(!fontWait){fontWait=1;try{Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}catch(e){}}}

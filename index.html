@@ -63,7 +63,7 @@ h1.title-rainbow,.name-rainbow,#who.name-rainbow{background:linear-gradient(90de
 #sc{left:22px}#tm{left:0;right:0;text-align:center}#quit{right:14px;cursor:pointer;pointer-events:auto;padding:12px 8px;margin:-12px -8px;top:calc(env(safe-area-inset-top,0px) + 18px);transition:opacity .2s}#quit:hover{opacity:.3}
 #game:not(.on) #quit{pointer-events:none}
 #conf{z-index:5;background:var(--bg);transition:opacity .2s}
-#board{justify-content:flex-start;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px 56px;touch-action:pan-y}
+#board{justify-content:flex-start;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 56px) 24px;touch-action:pan-y}
 .bd{width:100%;max-width:420px}.bd .lab{margin:36px 0 14px}.bd .lab:first-child{margin-top:0}
 .r{display:flex;gap:14px;align-items:baseline;font-size:13px;padding:6px 0;font-weight:300}.r em{font-style:normal;opacity:.4;width:28px;font-size:10px;letter-spacing:.1em}.r b{font-weight:300;font-size:18px;flex:1;text-align:right}.r span{opacity:.5;font-size:10px;letter-spacing:.06em}
 #nm,#pw{width:min(560px,80vw);background:transparent;border:0;border-bottom:1px solid var(--line);outline:0;padding:8px 4px;font:inherit;font-size:18px;letter-spacing:.02em;color:var(--fg);text-align:center;border-radius:0;user-select:text;-webkit-user-select:text}
@@ -419,7 +419,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="lv" id="lvB"></div><div class="lab">YOUR BEST 5</div><div id="mine"></div>
  <div class="lab">WORLD TOP 100</div><div id="world" class="fold"></div>
  <div class="link" id="wmore" style="display:none;margin:8px 0 0 -16px;opacity:.5;font-size:10px"></div>
- <div class="link" id="bback" style="margin:40px 0 0 -16px;opacity:.5;font-size:10px">TOP</div></div><div class="link" id="bGauge" style="position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);font-size:9px;letter-spacing:.1em;margin:0"><b style="font-weight:300;opacity:.4;margin-right:6px">TIME GAUGE</b><span id="bGaugeV">ON</span></div></div>
+ <div class="link" id="bback" style="margin:40px 0 0 -16px;opacity:.5;font-size:10px">TOP</div></div><div class="link" id="bGauge" style="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:20;font-size:9px;letter-spacing:.1em;margin:0;display:none"><b style="font-weight:300;opacity:.4;margin-right:6px">TIME GAUGE</b><span id="bGaugeV">ON</span></div></div>
 <div class="screen" id="end" style="justify-content:flex-start;overflow-y:auto"><div id="rkCd" style="display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:right;pointer-events:none;opacity:.55"><div style="font-size:9px;letter-spacing:.28em;margin-bottom:4px">NEXT ROUND</div><div id="rkCdN" style="font-size:44px;font-weight:200;line-height:1"></div></div><div style="margin:auto;display:flex;flex-direction:column;align-items:center;padding:36px 24px;width:100%">
  <div class="lab" id="rl">LEVEL 1</div><div class="big" id="rkWL" style="display:none;margin:6px 0 2px;min-height:1em"></div><div class="big" id="rs">0</div>
  <div id="stats" style="width:100%;max-width:300px;margin-top:36px"></div>
@@ -528,11 +528,9 @@ function tone(f,d,v,at=0,ty='sine',f2){try{const A=ac(),t=A.currentTime+at,o=A.c
 // フィーバー中の素因数分解音(マリンバ): 分解は低め短め、素数は高め長め
 function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
-// ゲージ延長音: 段階共通。ベル型(整数倍音)・短め(余韻0.35秒)に統一し、他の効果音と音色を揃える
+// ゲージ延長音: スケール内5度上行の2音（操作SFXと同系ベル・中域・短め）
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
-// 時間延長音（全段階共通）: ノーミス分解音と同じ音域の「高みへ」original（案の高みへ原曲）
-const GSFX_NOTES=[[8,0],[11,.12],[9,.24],[12,.36]];
-function gaugeSfx(){try{ac();GSFX_NOTES.forEach(([i,at])=>GV('b',i,at,.1,.07))}catch(e){}}
+function gaugeSfx(){try{ac();GV('b',3,0,.05,.05);GV('b',7,.09,.09,.052)}catch(e){}}
 function gaugeAdd(){const nxt=gA.n+1;gA=gaugeFill(gA);if(nxt%GAUGE_SEG===0)gaugeSfx()}
 function swish(dir,v=.03){try{const A=ac(),t=A.currentTime,n=Math.floor(A.sampleRate*.1),b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
@@ -1087,6 +1085,7 @@ function rows(el,list){
 async function openBoard(){
  show('board');state='board';$('board').scrollTop=0;
  bLV=LV;mkLv($('lvB'),()=>bLV,l=>{bLV=l;loadBoard()});loadBoard();
+ const bg=$('bGauge');if(bg)bg.style.display='';
 }
 function worldRows(d){const w=$('world'),b=$('wmore');rows(w,d);w.classList.add('fold');
  b.style.display=d.length>10?'':'none';b.textContent='SHOW ALL '+d.length}
@@ -1676,7 +1675,7 @@ $('rbtn').onclick=()=>{state='rule';show('rule')};$('rback').onclick=closeRule;
 $('sbtn').onclick=openBoard;
 $('rbtn').addEventListener('click',()=>{$('rMenu').style.display='';$('rOpP').style.display=$('rScP').style.display='none'});
 $('rOp').onclick=()=>{$('rMenu').style.display='none';$('rOpP').style.display=''};
-$('rSc').onclick=()=>{$('rMenu').style.display='none';$('rScP').style.display=''};$('bback').onclick=()=>{state='top';show('top')};
+$('rSc').onclick=()=>{$('rMenu').style.display='none';$('rScP').style.display=''};$('bback').onclick=()=>{state='top';show('top');const bg=$('bGauge');if(bg)bg.style.display='none'};
 {const thm=$('thm'),root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
  let dark=root.getAttribute('data-theme')==='dark';
  const setTheme=d=>{dark=d;if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
@@ -2558,7 +2557,7 @@ let FEVER=false; // FEVER廃止: 機能のコードは残し、通常は起動�
 window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
 const fvL=()=>{document.body.classList.remove('nm-mode');const t=$('fvTog');t.textContent=FEVER?'ON':'OFF';t.style.opacity=1};
 $('fvTog').onclick=()=>{FEVER=!FEVER;LS('prime_fever',FEVER?'1':'0');fvL()};fvL();
-const gL=()=>{const v=GAUGE_ON?'ON':'OFF';$('gaugeTog').textContent=v;$('bGaugeV').textContent=v};
+const gL=()=>{const v=GAUGE_ON?'ON':'OFF';$('gaugeTog').textContent=v;$('bGaugeV').textContent=v;$('bGauge').style.display=state==='board'?'':'none'};
 const gT=()=>{GAUGE_ON=!GAUGE_ON;LS('prime_gauge',GAUGE_ON?'1':'0');gL();if(state==='board')loadBoard()};
 $('gaugeTog').onclick=gT;$('bGauge').onclick=gT;gL();
 $('playFontTog').onclick=()=>{PLAY_FONT_ON=!PLAY_FONT_ON;try{localStorage.setItem('prime_play_font',PLAY_FONT_ON?'1':'0')}catch(e){}syncPlayFont()};

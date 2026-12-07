@@ -273,7 +273,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
   <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
-  <div id="feverSel" style="display:none;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">FEVER</b><span class="link fv" id="fvTog" style="cursor:pointer">ON</span></div>
+  <div id="feverSel" style="display:none"><b>FEVER</b><span class="link fv" id="fvTog">OFF</span></div>
+  <div id="gaugeSel" style="position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">TIME GAUGE</b><span class="link" id="gaugeTog" style="cursor:pointer">ON</span></div>
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div>
@@ -707,7 +708,7 @@ function act(t,dir){
  const prime=isP(t.n);
  if(dir>0){
   if(prime)return miss(t,dir,T);
-  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;if(!towerMode&&!nmoMode){gA=gaugeFill(gA);gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
+  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;if(!towerMode&&!nmoMode&&gaugeOn()){gA=gaugeFill(gA);gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
   t.el.remove();toks.splice(idx,1);
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
@@ -782,7 +783,9 @@ function show(id,q){['name','top','game','end','board','rule','rankt','vs','room
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 let playDur=DUR;
 let gA={n:0,s:0,dur:DUR};
-function gaugeSync(){const on=!towerMode&&!nmoMode;$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';if(on)playDur=gA.dur}
+let GAUGE_ON=true;try{GAUGE_ON=localStorage.getItem('prime_gauge')!=='0'}catch(e){} // 時間延長ゲージのON/OFF(ルーム/ランク戦は公平のため常にON)
+const gaugeOn=()=>GAUGE_ON||!!roomCtx;
+function gaugeSync(){const on=!towerMode&&!nmoMode&&gaugeOn();$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';if(on)playDur=gA.dur}
 // 残り7秒の警告(制限時間25秒は残り5秒)。全モード共通。プレイ中以外は自動で消える
 const WARN_MS=7000;
 setInterval(()=>{$('warn').classList.toggle('on',state==='play'&&playDur-(performance.now()-t0)<=(playDur<=25000?5000:WARN_MS))},100);
@@ -797,7 +800,7 @@ async function begin(rm){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();
  ac();AC.resume&&AC.resume();
  roomCtx=rm||null;rkHud(!!(rm&&rm.rk));if(rm){if(!LVkeep)LVkeep=LV;LV=rm.level}else if(LVkeep){LV=LVkeep;LVkeep=0}
- playDur=DUR;towerMode=0;nmoMode=0;gA={n:0,s:0,dur:DUR};
+ playDur=DUR;towerMode=0;nmoMode=0;gA={n:0,s:0,dur:DUR};gaugeSync();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  $('sc').textContent='SCORE 0';$('tm').textContent=fmt(playDur);toast.classList.remove('s');show('game');
  if(rm){sid=rm.id;seed=rm.seed>>>0}else try{const r=await call('start',{level:LV});sid=r.id;seed=r.seed>>>0}catch(e){seed=(Math.random()*4294967296)>>>0}
@@ -2509,6 +2512,8 @@ let FEVER=false; // FEVER廃止: 機能のコードは残し、通常は起動�
 window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
 const fvL=()=>{document.body.classList.remove('nm-mode');const t=$('fvTog');t.textContent=FEVER?'ON':'OFF';t.style.opacity=1};
 $('fvTog').onclick=()=>{FEVER=!FEVER;LS('prime_fever',FEVER?'1':'0');fvL()};fvL();
+const gL=()=>{$('gaugeTog').textContent=GAUGE_ON?'ON':'OFF'};
+$('gaugeTog').onclick=()=>{GAUGE_ON=!GAUGE_ON;LS('prime_gauge',GAUGE_ON?'1':'0');gL()};gL();
 // Infinite Spiral Zoom を移植。発動中だけ rAF を回し、終わったら止める
 const fvx=fvc.getContext('2d');
 const SP={run:0,raf:0,stopT:0,W:0,H:0,S:0,ox:0,oy:0,last:0,acc:0,el:0,from:.08,to:.4,col:'#000'};

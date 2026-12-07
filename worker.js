@@ -4,7 +4,7 @@
 
 // ===== core (shared by client and server: keep identical) =====
 const mult=s=>s<=5?[1,10,50,100,150,200][s]:200+50*(s-5);
-const DUR=47000,MINGAP=60,SV=new Uint8Array(3201);SV[0]=SV[1]=1;
+const DUR=47000,MINGAP=60,PLAY_GAP=300,SV=new Uint8Array(3201);SV[0]=SV[1]=1;
 for(let i=2;i*i<=3200;i++)if(!SV[i])for(let j=i*i;j<=3200;j+=i)SV[j]=1;
 const P=[];for(let i=2;i<=3200;i++)if(!SV[i])P.push(i);
 const isP=n=>{if(n<2)return false;for(const p of P){if(p*p>n)break;if(n%p===0)return n===p}return true};
@@ -42,8 +42,8 @@ function gen(L,rnd,last){
 const PEN_RATE=0.33,CLEAN_BONUS=1.5,NOMISS_BONUS=1.5,PCAP=[100,300,900,1600,2900];
 const pv=(p,L)=>Math.min(p,PCAP[L-1]);
 const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p===0){m/=p;c++;s+=pv(p,L)}}if(m>1){c++;s+=pv(m,L)}return Math.max(1,Math.round(s*mult(c-1)*PEN_RATE))};
-const GAUGE_SEG=3,GAUGE_N=9,GAUGE_CAP=Infinity; // 時間加算ゲージ: 3分解ごとに区切り線。1本目+1秒/2本目+2秒/3本目+3秒(満タン)で空に戻る。ミスで空。加算の上限なし
-const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const k=g.n/GAUGE_SEG;g.dur=Math.min(DUR+GAUGE_CAP,g.dur+k*1000);if(k>=3)g.n=0}return g};
+const GAUGE_SEG=6,GAUGE_N=24,GAUGE_ADD=[1000,1000,2000,3000]; // 時間加算ゲージ: 6分解ごとに区切り(+1秒/+1秒/+2秒/+3秒の4段)。満タン(24分解)で+3秒して空に戻る。ミスで空。上限なし
+const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const st=g.n/GAUGE_SEG;g.dur+=GAUGE_ADD[st-1];if(st>=GAUGE_ADD.length)g.n=0}return g};
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 記録コードの分解: code = level + (フィーバー?10:0) + (ゲージON?20:0)
 // 既存の記録(1〜15)はゲージOFF扱い。ゲージONの記録は 21〜35 で別のボードになる
@@ -59,7 +59,7 @@ function replay(seed,level,ops,gauge=true){
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
-  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<MINGAP)return null;
+  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
   if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
   else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
@@ -98,7 +98,7 @@ function replayN(seed,level,ops,gauge=true){
  spawn(0);
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
-  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<MINGAP)return null;
+  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
   if(dir===1){if(isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
   else if(dir===-1){if(!isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);
@@ -299,7 +299,7 @@ const RK_PLAYOFF = 2800;       // クライアントの READY後 3-2-1-START(0.7
 const RK_SAMEIP_UNRATED = false; // true にすると、同じIPの2人の対戦はポイント変動なし(自作自演対策)。家族・同じWi-Fiの人同士もレート対象外になる
 const RK_MIN_AGE = 5 * 60 * 1000; // 作成から5分未満のアカウントが絡む対戦はポイント変動なし(使い捨てアカウント対策)
 // 操作ログの人間らしさチェック(Bot・自動操作対策)。しきい値を超えたラウンドは0点+rk_roundsにflagを記録
-const RK_BOT = { MIN_N: 30, MEAN_MIN: 70, SD_MIN: 6, FLOOR_MAX: 0.6 };
+const RK_BOT = { MIN_N: 30, MEAN_MIN: 400, SD_MIN: 6, FLOOR_MAX: 0.6 };
 const rkMult = s => (s >= 2 ? 1 + 0.5 * (s - 1) : 1); // 2連勝で×1.5、3連勝で×2 …
 async function rkPlayer(env, uid) {
   const r = await env.DB.prepare('SELECT grade,pts,streak FROM rk_users WHERE uid=?').bind(uid).first();
@@ -334,7 +334,7 @@ function rkAnalyze(ops) {
   for (let i = 1; i < ops.length; i++) g.push(ops[i][2] - ops[i - 1][2]);
   const mean = g.reduce((x, y) => x + y, 0) / g.length;
   const sd = Math.sqrt(g.reduce((x, y) => x + (y - mean) ** 2, 0) / g.length);
-  const floor = g.filter(x => x <= MINGAP + 6).length / g.length;
+  const floor = g.filter(x => x <= PLAY_GAP + 6).length / g.length;
   if (mean < RK_BOT.MEAN_MIN) return 'fast';       // 人間には不可能な平均速度
   if (sd < RK_BOT.SD_MIN) return 'uniform';        // 間隔が機械的に一定
   if (floor > RK_BOT.FLOOR_MAX) return 'floor';    // 最小間隔(60ms)に張り付いた操作が大半

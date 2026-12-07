@@ -4,5 +4,5 @@ compatibility_date = "2026-01-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "prime"
-database_id = "ccafa3b6-c529-4fb6-8328-66e9c6161b6d"
+database_name = "prime-game"
+database_id = "19ee7d8c-8173-4428-9b8f-3e77359bf773d"

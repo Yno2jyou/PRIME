@@ -62,7 +62,7 @@ function replay(seed,level,ops,gauge=true){
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
   if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
-  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
+  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(gauge)gaugeFill(g);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   else return null;
  }
  // NO MISSクリア(ミス0でスコア>0): 合計スコアを1.5倍
@@ -101,7 +101,7 @@ function replayN(seed,level,ops,gauge=true){
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
   if(dir===1){if(isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
-  else if(dir===-1){if(!isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);
+  else if(dir===-1){if(!isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(gauge)gaugeFill(g);
    if(!toks.length){
     if(fvOn&&t>=fvEnd){fvOn=0;fvS=0}
     const m=fvOn?1.5:1;

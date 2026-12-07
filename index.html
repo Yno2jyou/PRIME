@@ -2475,7 +2475,7 @@ const ckey=()=>'prime_dx_'+normId(PN);
 function packDex(){const B=new Uint8Array((PT+7)>>3);DEX.forEach(n=>{if(n<=N&&!sv[n]){const i=pi[n]-1;B[i>>3]|=1<<(i&7)}});let t='';for(let i=0;i<B.length;i+=8192)t+=String.fromCharCode.apply(null,B.subarray(i,i+8192));return btoa(t)}
 function unpackDex(b64){const t=atob(b64),out=[];for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(!c)continue;for(let k=0;k<8;k++)if(c&(1<<k)){const j=i*8+k;if(j<PT)out.push(PNs[j])}}return out}
 const saveLocal=()=>{LS(ckey(),JSON.stringify({dex:[],dxb:packDex(),achv:[...ACH],p2:[...P2],nrm:NRM}))};
-window.EXTR=()=>{TWc=0;PLc=0;MXc=0;DEX=new Set();ACH=new Set();P2=new Set();NRM=EN()};
+window.EXTR=()=>{TWc=0;PLc=0;MXc=0;DEX=new Set();ACH=new Set();P2=new Set();NRM=EN();applyFont(LS('prime_font')||'def')};
 window.EXTL=d=>{let c={};try{c=JSON.parse(LS(ckey())||'{}')}catch(e){}
  if(c.dxb){try{c.dex=unpackDex(c.dxb)}catch(e){}}DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def');recountDex();dexTitles(true)};
 // ---- UI parts ----
@@ -2501,7 +2501,7 @@ function syncPlayFont(){
  document.documentElement.style.setProperty('--play-ff',ff);
  const t=$('playFontTog');if(t)t.textContent=PLAY_FONT_ON?'ON':'OFF';
 }
-function applyFont(id){let f=FONTS.find(x=>x.id===id)||FONTS[0];if(rate()<f.at)f=FONTS[0];const stack=(f.f?f.f+',':'')+DEF_FF;document.documentElement.style.setProperty('--nf',stack);SEL_NW=f.w;LS('prime_font',f.id);document.querySelectorAll('h1.logo').forEach(el=>{el.style.fontFamily='';void el.offsetWidth;el.style.fontFamily='var(--nf)'});syncPlayFont()}
+function applyFont(id,restore){let f=FONTS.find(x=>x.id===id)||FONTS[0];const locked=!restore&&rate()<f.at;if(locked)f=FONTS[0];const stack=(f.f?f.f+',':'')+DEF_FF;document.documentElement.style.setProperty('--nf',stack);SEL_NW=f.w;if(!locked)LS('prime_font',f.id);document.querySelectorAll('h1.logo').forEach(el=>{el.style.fontFamily='';void el.offsetWidth;el.style.fontFamily='var(--nf)'});syncPlayFont()}
 // ---- titles ----
 const ACHS=[
 ['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['p5','5桁の素数を回収'],
@@ -2696,7 +2696,7 @@ $('zr').onclick=()=>{DZ.z=1;DZ.vx=0;DZ.vy=0;drawDex()};
 $('dexBtn').onclick=()=>{selN=0;$('dxInfo').textContent='\u00a0';state='dex';show('dex');dexRender();$('dex').scrollTop=0};
 $('dxBack').onclick=()=>{state='top';show('top')};
 addEventListener('keydown',e=>{if(state==='dex'&&e.key==='Escape')$('dxBack').click()});
-applyFont(LS('prime_font')||'def');
+applyFont(LS('prime_font')||'def',1);
 })();
 </script>
 </body></html>

@@ -1,6 +1,5 @@
-// PRIME — Cloudflare Worker (API: /api/start, /api/submit, /api/top, /api/n/start, /api/n/submit, /api/ntop, /api/ranks, /api/room/create, /api/room/join, /api/room/info, /api/room/submit, /api/room/hb, /api/room/start, /api/room/level, /api/rk/*)
+// PRIME — Cloudflare Worker (API: /api/start, /api/submit, /api/top, /api/ranks, /api/room/create, /api/room/join, /api/room/info, /api/room/submit, /api/room/hb, /api/room/start, /api/room/level, /api/rk/*)
 // ※ 下の core ブロックは index.html の core ブロックと同一にすること(ルールを変えたら両方更新)。HTMLは別の場所(GitHub等)に置く構成。
-// ※ NORMALモード(replayN)は core の外。index.html の ext 内の FEVER 計算と同一にすること。
 
 // ===== core (shared by client and server: keep identical) =====
 const mult=s=>s<=5?[1,10,50,100,150,200][s]:200+50*(s-5);
@@ -45,11 +44,10 @@ const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p==
 const GAUGE_SEG=12,GAUGE_N=36,GAUGE_ADD=[1000,2000,3000]; // 時間加算ゲージ: 6分解ごとに区切り(+1秒/+2秒/+3秒の3段)。満タン(18分解)で空に戻る。ミスで空。上限なし
 const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const st=g.n/GAUGE_SEG;g.dur+=GAUGE_ADD[st-1];if(st>=GAUGE_ADD.length)g.n=0}return g};
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
-// 記録コードの分解: code = level + (フィーバー?10:0) + (ゲージON?20:0)
-// 既存の記録(1〜15)はゲージOFF扱い。ゲージONの記録は 21〜35 で別のボードになる
+// 記録コードの分解: code = level + (ゲージON?20:0)
+// 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
 const decodeCode = code => ({
-  level: code % 10,
-  fever: Math.floor(code / 10) % 2 === 1,
+  level: code % 20,
   gauge: code >= 20,
 });
 function replay(seed,level,ops,gauge=true){
@@ -70,53 +68,6 @@ function replay(seed,level,ops,gauge=true){
  if(perfect)score=Math.round(score*NOMISS_BONUS);
  return{score,done,lastT,perfect};
 }
-// ===== FEVER(NORMAL): 出題の限定と自動分解(画面・サーバー共通) =====
-// 自動分解で止める数字の上限: レベル1=1桁、レベル2〜3=2桁、レベル4〜5=3桁
-const FV_MAX=[9,99,99,999,999];
-// 素因数の最大値
-function maxPF(n){let m=n,x=1;for(const p of P){if(p*p>m)break;while(m%p===0){m/=p;if(p>x)x=p}}if(m>1&&m>x)x=m;return x}
-// FEVER中の出題: 素因数がすべて閾値以下になる数だけを出す
-function genF(L,rnd,last){const T=FV_MAX[L-1];
- for(let g=0;g<200;g++){const n=gen(L,rnd,last);if(maxPF(n)<=T)return n}
- const sm=P.filter(p=>p<=T);let n;do{n=sm[Math.floor(rnd()*sm.length)]}while(n===last&&sm.length>1);return n}
-// 閾値を超える数を、閾値以下になるまで自動で分解する(左から順に並べる)。分解回数も返す
-function autoSplit(n,seed,done,T){const out=[];let spl=0;
- const go=x=>{if(x<=T||isP(x)){out.push(x);return}const [a,b]=split(x,sr(seed,x,done));spl++;go(a);go(b)};
- go(n);return{pieces:out,spl}}
-// ===== core end (ここまでがWorkerと共通。ルールを変えたら、このブロックをWorkerにも同じ内容で反映) =====
-
-// ===== NORMALモード用の再生(Workerのみ。coreの外) =====
-// 報酬は FEVER のみ: ノーミスのお題を5問連続でクリアすると、その操作時刻から10秒間、お題の得点が×1.5。
-// index.html の ext(act フック)と完全に同じ計算にすること。時刻は操作ログの t を使う。
-function replayN(seed,level,ops,gauge=true){
- if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
- const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0,fvS=0,fvOn=0,fvEnd=0;
- // FEVER中(ミスか10秒まで)は出題を素因数が閾値以下の数に限定し、閾値を超える数は自動で分解して左から並べる
- const spawn=t=>{const fev=fvOn&&t<fvEnd;last=fev?genF(level,rnd,last):gen(level,rnd,last);cur=0;spl=0;cl=1;
-  let parts=[last];if(fev){const a=autoSplit(last,seed,done,FV_MAX[level-1]);parts=a.pieces;spl=a.spl}
-  toks=parts.map(n=>({n,d:0}))};
- spawn(0);
- for(const o of ops){
-  if(!Array.isArray(o))return null;const [idx,dir,t]=o;
-  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
-  prev=lastT=t;const k=toks[idx];if(!k)return null;
-  if(dir===1){if(isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
-  else if(dir===-1){if(!isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;fvOn=0;fvS=0;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(gauge)gaugeFill(g);
-   if(!toks.length){
-    if(fvOn&&t>=fvEnd){fvOn=0;fvS=0}
-    const m=fvOn?1.5:1;
-    const gain=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));
-    const ex=Math.round(gain*(m-1));score+=gain+(ex>0?ex:0);
-    if(!fvOn){fvS=cl?fvS+1:0;if(fvS>=5){fvOn=1;fvEnd=t+10000;fvS=0}}
-    done++;spawn(t)}}
-  else return null;
- }
- // NO MISSクリア(ミス0でスコア>0): 合計スコアを1.5倍
- const perfect=mi===0&&score>0;
- if(perfect)score=Math.round(score*NOMISS_BONUS);
- return{score,done,lastT,perfect};
-}
-
 // ---------- API ----------
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const json = (o, status = 200, extra = {}) =>
@@ -417,9 +368,9 @@ export default {
       // ---- ゲーム開始: セッションとseedを発行 ----
       // 記録コード = level + (フィーバー?10:0) + (ゲージON?20:0)。gauge===1 のときだけゲージONとして保存する(指定なしは既存の記録と同じくOFF扱い)
       if (url.pathname === '/api/start' && req.method === 'POST') {
-        const { level, fever, gauge } = await req.json();
+        const { level, gauge } = await req.json();
         if (!Number.isInteger(level) || level < 1 || level > 5) return json({ error: 'level' }, 400);
-        const code = level + (fever ? 10 : 0) + (gauge === 1 ? 20 : 0);
+        const code = level + (gauge === 1 ? 20 : 0);
         const id = crypto.randomUUID();
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
         await env.DB.prepare('INSERT INTO sessions (id,level,seed,created) VALUES (?,?,?,?)')
@@ -433,8 +384,8 @@ export default {
         const s = await env.DB.prepare('SELECT level,seed,created,used FROM sessions WHERE id=?').bind(String(id)).first();
         if (!s || s.used) return json({ error: 'session' }, 400);
 
-        const { level: lv, fever, gauge } = decodeCode(s.level);
-        const r = fever ? replayN(s.seed >>> 0, lv, ops, gauge) : replay(s.seed >>> 0, lv, ops, gauge);
+        const { level: lv, gauge } = decodeCode(s.level);
+        const r = replay(s.seed >>> 0, lv, ops, gauge);
         if (!r || r.score <= 0) return json({ error: 'invalid' }, 400);
         const now = Date.now();
         if (r.lastT > now - s.created + 1000) return json({ error: 'time' }, 400); // 実時間より先の操作は不正
@@ -450,47 +401,6 @@ export default {
         const rk = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE level=? AND score>?')
           .bind(s.level, r.score).first();
         return json({ id: ins.meta.last_row_id, rank: rk.c + 1, score: r.score });
-      }
-
-      // ================= NORMALモード =================
-      // スキーマ変更なし: sessions / scores に level+10 (11〜15) として保存し、COMPETITIONのボードと完全に分離する。
-      // ---- NORMAL: ゲーム開始 ----
-      if (url.pathname === '/api/n/start' && req.method === 'POST') {
-        const { level } = await req.json();
-        if (!Number.isInteger(level) || level < 1 || level > 5) return json({ error: 'level' }, 400);
-        const id = crypto.randomUUID();
-        const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-        await env.DB.prepare('INSERT INTO sessions (id,level,seed,created) VALUES (?,?,?,?)')
-          .bind(id, level + 10, seed, Date.now()).run();
-        return json({ id, seed });
-      }
-
-      // ---- NORMAL: スコア送信(NORMAL用replayで検証・採点) ----
-      if (url.pathname === '/api/n/submit' && req.method === 'POST') {
-        const { id, name, ops } = await req.json();
-        const s = await env.DB.prepare('SELECT level,seed,created,used FROM sessions WHERE id=?').bind(String(id)).first();
-        if (!s || s.used || s.level < 11) return json({ error: 'session' }, 400);
-        const r = replayN(s.seed >>> 0, s.level - 10, ops);
-        if (!r || r.score <= 0) return json({ error: 'invalid' }, 400);
-        const now = Date.now();
-        if (r.lastT > now - s.created + 1000) return json({ error: 'time' }, 400);
-        if (now - s.created > 15 * 60 * 1000) return json({ error: 'expired' }, 400);
-        const u = await env.DB.prepare('UPDATE sessions SET used=1 WHERE id=? AND used=0').bind(String(id)).run();
-        if (!u.meta.changes) return json({ error: 'session' }, 400);
-        const ins = await env.DB.prepare('INSERT INTO scores (sid,level,name,score,ts) VALUES (?,?,?,?,?)')
-          .bind(String(id), s.level, cleanName(name), r.score, now).run();
-        const rk = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE level=? AND score>?').bind(s.level, r.score).first();
-        return json({ id: ins.meta.last_row_id, rank: rk.c + 1, score: r.score });
-      }
-
-      // ---- NORMAL TOP 100 ----
-      if (url.pathname === '/api/ntop' && req.method === 'GET') {
-        const level = parseInt(url.searchParams.get('level'), 10);
-        if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);
-        const { results } = await env.DB.prepare(
-          'SELECT id,name,score,ts FROM scores WHERE level=? ORDER BY score DESC, ts ASC LIMIT 100'
-        ).bind(level + 10).all();
-        return json(results, 200, { 'Cache-Control': 'public, max-age=10' });
       }
 
       // ---- WORLD TOP 100 ----

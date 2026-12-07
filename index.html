@@ -912,9 +912,17 @@ const loadMine=l=>MINE[l]||[];
 try{['prime_tower_best','prime_nm_best','prime_mine'].forEach(k=>localStorage.removeItem(k));for(let l=1;l<=5;l++)localStorage.removeItem(LK(l))}catch(e){}
 function submit(){
  if(!roomCtx&&score<=0)return;const ts=Date.now();
- if(!roomCtx)try{const M=GAUGE_ON?MINE_ON:MINE;const a=(M[LV]||[]).slice();a.push({s:score,t:ts,n:displayName()});a.sort((x,y)=>y.s-x.s);M[LV]=a.slice(0,5);pushSync()}catch(e){}
  if(sid){const id=sid;sid=null;const subName=displayName();
-  rankP=roomCtx?(roomCtx.rk?rkSubmit(roomCtx.rk,ops):call('room/submit',{id,cid:CID,name:subName,ops})):call('submit',{id,name:subName,ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}
+  // 自分の記録はサーバーが採点した値（replay結果）で保存する。サーバーが拒否した場合は記録しない
+  if(roomCtx){rankP=roomCtx.rk?rkSubmit(roomCtx.rk,ops):call('room/submit',{id,cid:CID,name:subName,ops});rankP.catch(()=>{})}
+  else{
+   const M=GAUGE_ON?MINE_ON:MINE,L=LV;
+   rankP=call('submit',{id,name:subName,ops}).then(x=>{remember(x.id);
+     if(x.score!=null){const a=(M[L]||[]).slice();a.push({s:x.score,t:ts,n:subName});a.sort((p,q)=>q.s-p.s);M[L]=a.slice(0,5);pushSync()}
+     return x});
+   rankP.catch(()=>{});
+  }
+ }
 }
 const fd=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};
 function nameThemeClass(){const t=titleThemeOf(towerBest);return t?'name-'+t:''}

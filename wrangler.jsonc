@@ -1,8 +1,12 @@
-name = "prime"
-main = "worker.js"
-compatibility_date = "2026-01-01"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "prime"
-database_id = "19ee7d8c-8173-4428-9b8f-3e77359bf773d"
+{
+  "name": "prime",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "prime",
+      "database_id": "19ee7d8c-8173-4428-9b8f-3e77359bf773d"
+    }
+  ]
+}

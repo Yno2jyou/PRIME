@@ -42,7 +42,7 @@ function gen(L,rnd,last){
 const PEN_RATE=0.33,CLEAN_BONUS=1.5,NOMISS_BONUS=1.5,PCAP=[100,300,900,1600,2900];
 const pv=(p,L)=>Math.min(p,PCAP[L-1]);
 const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p===0){m/=p;c++;s+=pv(p,L)}}if(m>1){c++;s+=pv(m,L)}return Math.max(1,Math.round(s*mult(c-1)*PEN_RATE))};
-const GAUGE_SEG=6,GAUGE_N=18,GAUGE_ADD=[1000,2000,3000]; // 時間加算ゲージ: 6分解ごとに区切り(+1秒/+2秒/+3秒の3段)。満タン(18分解)で空に戻る。ミスで空。上限なし
+const GAUGE_SEG=12,GAUGE_N=36,GAUGE_ADD=[1000,2000,3000]; // 時間加算ゲージ: 6分解ごとに区切り(+1秒/+2秒/+3秒の3段)。満タン(18分解)で空に戻る。ミスで空。上限なし
 const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const st=g.n/GAUGE_SEG;g.dur+=GAUGE_ADD[st-1];if(st>=GAUGE_ADD.length)g.n=0}return g};
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 記録コードの分解: code = level + (フィーバー?10:0) + (ゲージON?20:0)
@@ -54,15 +54,15 @@ const decodeCode = code => ({
 });
 function replay(seed,level,ops,gauge=true){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
- const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,pen=0,cl=1,mi=0;
- const spawn=()=>{last=gen(level,rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;pen=penOf(last,level);cl=1};
+ const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;
+ const spawn=()=>{last=gen(level,rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t>=g.dur||t-prev<PLAY_GAP)return null;
   prev=lastT=t;const k=toks[idx];if(!k)return null;
-  if(dir===1){if(isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
-  else if(dir===-1){if(!isP(k.n)){score-=pen;cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(gauge)gaugeFill(g);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
+  if(dir===1){if(isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;gaugeMiss(g);continue}const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;if(gauge)gaugeFill(g)}
+  else if(dir===-1){if(!isP(k.n)){score-=penOf(k.n,level);cl=0;mi++;gaugeMiss(g);continue}cur+=pv(k.n,level);toks.splice(idx,1);if(gauge)gaugeFill(g);if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   else return null;
  }
  // NO MISSクリア(ミス0でスコア>0): 合計スコアを1.5倍

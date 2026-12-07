@@ -813,6 +813,7 @@ export default {
 
       return json({ error: 'not found' }, 404);
     } catch (e) {
+      console.error('API error', url.pathname, e && e.stack ? e.stack : String(e)); // Cloudflare の Logs / wrangler tail で原因を確認できる
       return json({ error: 'server' }, 500);
     }
   }

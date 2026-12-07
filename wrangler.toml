@@ -1,0 +1,8 @@
+name = "prime"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "既存のD1データベース名"
+database_id = "既存のD1データベースID"

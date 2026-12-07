@@ -8,7 +8,7 @@ for(let i=2;i*i<=3200;i++)if(!SV[i])for(let j=i*i;j<=3200;j+=i)SV[j]=1;
 const P=[];for(let i=2;i<=3200;i++)if(!SV[i])P.push(i);
 const isP=n=>{if(n<2)return false;for(const p of P){if(p*p>n)break;if(n%p===0)return n===p}return true};
 const LV_MAP=[1,3,6,8,10];
-const LV_MAXN=[99,300,999,3000,9999,30000,99999,300000,999999,9999999];
+const LV_MAXN=[99,300,999,3000,9999,30000,99999,99999,99999,99999];
 const LV_K=[[2,3],[2,4],[2,5],[3,6],[3,7],[4,8],[5,10],[5,11],[6,12],[7,14]];
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const sr=(seed,n,r)=>mulberry32((seed^Math.imul(n|0,0x9E3779B1)^Math.imul(r+1,0x85EBCA6B))>>>0);
@@ -25,9 +25,10 @@ function gen(L,rnd,last){
  const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
  const PPR=[.15,.12,.10,.05,.03];  // レベル別の素数だけを出す確率(出題範囲ごと)
  for(let g=0;g<60;g++){
-  // 出題ごとに出題範囲を選ぶ: 現在のレベルが最も多く、離れたレベルほど出にくい
-  // 現在のレベルに近いほど選ばれやすい(1段離れるごとに重みが半分)
-  let t=rnd()*(2-Math.pow(2,1-L)),Q=L,w=1;
+  // 出題ごとに出題範囲を選ぶ: 現在のレベル寄りだが、高レベルほど下位混在率を上げる（例3）
+  // レベルが上がるほど「今のレベル」の重みを下げ、下位を混ぜやすくする
+  const topW=L<=2?1:L===3?0.75:L===4?0.55:0.4;
+  let t=rnd()*(2-Math.pow(2,1-L)),Q=L,w=topW;
   while(Q>1&&(t-=w)>=0){Q--;w/=2}
   const O=LV_MAP[Q-1],maxN=LV_MAXN[O-1],k0=LV_K[O-1][0],k1=LV_K[O-1][1],minN=Math.max(4,Math.floor(maxN/30));
   let n;
@@ -74,7 +75,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-07.1';
+const VER = '2026-12-08.1';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================

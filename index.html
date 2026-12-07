@@ -520,25 +520,10 @@ function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
 // ゲージ延長音: +1=案15(チャイム) / +2=案19(ベル) / +3=案20(木琴寄り)+案Cの余韻
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
-// 時間延長音（全段階共通）: ノーミス分解音の1オクターブ下の音域
-const GSFX_NOTES=[[3,0],[6,.12],[4,.24],[7,.36]]; // 1オクターブ下げ(元: [8,0],[11,.12],[9,.24],[12,.36])
-function gaugeSfx(delay=0){try{ac();GSFX_NOTES.forEach(([i,at])=>GV('c',i,delay+at,.35,.07))}catch(e){}}
-let gSfxWant=0;
-// 視覚演出: タイマー・ゲージ・「+N SEC」表示で延長を示す(同時発音時の補足)
-function gaugeFx(sec){try{
-  const tg=$('tg'),tm=$('tm');
-  tg&&tg.animate([{filter:'brightness(2.2)',transform:'scaleY(1.6)'},{filter:'brightness(1)',transform:'scaleY(1)'}],{duration:650,easing:'ease-out'});
-  tm&&tm.animate([{transform:'scale(1.22)',color:'#fff'},{transform:'scale(1)'}],{duration:500,easing:'ease-out'});
-  const r=(tm||tg).getBoundingClientRect(),e=document.createElement('div');
-  e.textContent='+'+sec+' SEC';
-  e.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.bottom+6}px;transform:translateX(-50%);font-weight:700;font-size:20px;color:#fff;text-shadow:0 0 10px #7fd8ff,0 0 2px #000;pointer-events:none;z-index:99;transition:transform .9s ease-out,opacity .9s ease-in;white-space:nowrap`;
-  document.body.appendChild(e);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform='translate(-50%,-22px)';e.style.opacity='0'}));
-  setTimeout(()=>e.remove(),1000);
-}catch(e){}}
-function gaugeAdd(){const nxt=gA.n+1;const st=nxt%GAUGE_SEG===0?nxt/GAUGE_SEG:0;gA=gaugeFill(gA);if(st){gaugeFx(GAUGE_ADD[st-1]/1000);gSfxWant=1}}
-// 同時発音の防止: 延長音は分解音の後ろ(0.18秒後)に鳴らす。その操作で問題が完了する場合は音を鳴らさず視覚演出のみ
-function gaugeSfxFlush(done){if(!gSfxWant)return;gSfxWant=0;if(!done)gaugeSfx(.18)}
+// 時間延長音（全段階共通）: ノーミス分解音と同じ音域の「高みへ」original（案の高みへ原曲）
+const GSFX_NOTES=[[8,0],[11,.12],[9,.24],[12,.36]];
+function gaugeSfx(){try{ac();GSFX_NOTES.forEach(([i,at])=>GV('c',i,at,.35,.07))}catch(e){}}
+function gaugeAdd(){const nxt=gA.n+1;gA=gaugeFill(gA);if(nxt%GAUGE_SEG===0)gaugeSfx()}
 function swish(dir,v=.03){try{const A=ac(),t=A.currentTime,n=Math.floor(A.sampleRate*.1),b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  const s=A.createBufferSource();s.buffer=b;const f=A.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;
@@ -751,7 +736,6 @@ function act(t,dir){
    setTimeout(()=>{if(state==='play')spawn(T)},t.d===0?220:380);
   }
  }
-  gaugeSfxFlush(!toks.length);
  if(nmoMode&&state==='play'){hudSc();if(nmoCount>=nmoReq)nmoEnd(1,'CLEAR')}
 }
 // ---------- input ----------

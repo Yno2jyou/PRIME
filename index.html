@@ -2503,22 +2503,21 @@ function syncPlayFont(){
 }
 function applyFont(id,restore){let f=FONTS.find(x=>x.id===id)||FONTS[0];const locked=!restore&&rate()<f.at;if(locked)f=FONTS[0];const stack=(f.f?f.f+',':'')+DEF_FF;document.documentElement.style.setProperty('--nf',stack);SEL_NW=f.w;if(!locked)LS('prime_font',f.id);document.querySelectorAll('h1.logo').forEach(el=>{el.style.fontFamily='';void el.offsetWidth;el.style.fontFamily='var(--nf)'});syncPlayFont()}
 // ---- titles ----
-const ACHS=[
-['p3','3桁の素数を回収'],['p4','4桁の素数を回収'],['p5','5桁の素数を回収'],
-['dc10','素数を10個発見'],['dc50','素数を50個発見'],['dc100','素数を100個発見'],['dc300','素数を300個発見'],['dc600','素数を600個発見'],['dc1000','素数を1000個発見'],
-['d10','図鑑10%達成'],['d25','図鑑25%達成'],['d50','図鑑50%達成'],['d75','図鑑75%達成'],['d100','図鑑100%達成'],
-['first4','最初の4つの素数'],['mers','メルセンヌ素数を5つ集める'],['twin','双子素数を10組発見'],['pal','回文素数を10個発見'],
-['ft5','フォントを5種解放'],['ft13','フォントを13種解放'],['ftall','全フォントを解放'],
-['pr30','1プレイで素数30個'],['pr60','1プレイで素数60個'],['pr100','1プレイで素数100個'],
-['sp50','1プレイで50回分解'],['sp100','1プレイで100回分解'],
-['dn10','1プレイで10問完答'],['dn20','1プレイで20問完答'],['dn30','1プレイで30問完答'],
-['cb10','コンボ10達成'],['cb15','コンボ15達成'],['cb20','コンボ20達成'],
-['bn1k','1問で1,000点以上'],['bn5k','1問で5,000点以上'],['bn20k','1問で20,000点以上'],
-['sc10k','スコア10,000'],['sc30k','スコア30,000'],['sc60k','スコア60,000'],['sc100k','スコア100,000'],['sc200k','スコア200,000'],
-['nomiss','ノーミスでクリア'],['nm3','Lv3以上でノーミス'],['nm5','Lv5でノーミス'],
-['same7','同じ数を7回分解'],['same15','同じ数を15回分解'],
-['p2','2の累乗を全種類分解'],['big5','5桁以上の数を分解'],['big6','6桁以上の数を分解'],
-['fever','ノーミス5連続'],['fv3','1プレイでノーミス5連続を3回']
+const ACHS=[ // [id, 表示名, 難易度 1〜5]
+['p3','3桁の素数を回収',1],['p4','4桁の素数を回収',2],['p5','5桁の素数を回収',3],
+['dc10','素数を10個発見',1],['dc30','素数を30個発見',2],['dc50','素数を50個発見',2],['dc100','素数を100個発見',3],['dc200','素数を200個発見',3],['dc300','素数を300個発見',4],['dc600','素数を600個発見',5],['dc1000','素数を1000個発見',5],
+['d10','図鑑10%達成',1],['d25','図鑑25%達成',2],['d40','図鑑40%達成',3],['d50','図鑑50%達成',3],['d75','図鑑75%達成',4],['d100','図鑑100%達成',5],
+['first4','最初の4つの素数',1],['mers','メルセンヌ素数を5つ集める',3],['twin','双子素数を10組発見',2],['pal','回文素数を10個発見',2],
+['ft5','フォントを5種解放',1],['ft13','フォントを13種解放',2],['ftall','全フォントを解放',5],
+['pr30','1プレイで素数30個',1],['pr60','1プレイで素数60個',2],['pr100','1プレイで素数100個',4],
+['sp50','1プレイで50回分解',1],['sp100','1プレイで100回分解',3],
+['dn10','1プレイで10問完答',1],['dn15','1プレイで15問完答',2],['dn20','1プレイで20問完答',2],['dn30','1プレイで30問完答',4],
+['cb10','コンボ10達成',1],['cb12','コンボ12達成',2],['cb15','コンボ15達成',2],['cb20','コンボ20達成',4],
+['bn1k','1問で1,000点以上',1],['bn5k','1問で5,000点以上',2],['bn10k','1問で10,000点以上',3],['bn20k','1問で20,000点以上',5],
+['sc10k','スコア10,000',1],['sc30k','スコア30,000',2],['sc60k','スコア60,000',3],['sc100k','スコア100,000',4],['sc200k','スコア200,000',5],
+['nomiss','ノーミスでクリア',2],['nm3','Lv3以上でノーミス',2],['nm4','Lv4以上でノーミス',3],['nm5','Lv5でノーミス',5],
+['same7','同じ数を7回分解',1],['same15','同じ数を15回分解',3],
+['p2','2の累乗を全種類分解',2],['big5','5桁以上の数を分解',1]
 ];
 function ach(id,silent){if(ACH.has(id))return;ACH.add(id);if(silent)return;const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
 const isPal=n=>{const t=''+n;return t===[...t].reverse().join('')};
@@ -2527,8 +2526,8 @@ function dexNote(n){if(n>MXc)MXc=n;if(n<=N&&!sv[n]){if(n-2>=2&&DEX.has(n-2)&&!sv
 function recountDex(){TWc=0;PLc=0;MXc=0;DEX.forEach(n=>{if(n>MXc)MXc=n;if(n<=N&&!sv[n]){if(n+2<=N&&DEX.has(n+2)&&!sv[n+2])TWc++;if(n>=11&&isPal(n))PLc++}})}
 let sT=0;const saveSoon=()=>{clearTimeout(sT);sT=setTimeout(saveLocal,1500)};
 function dexTitles(silent){const r=rate(),c=DEX.size,a=id=>ach(id,silent);
- [[10,'dc10'],[50,'dc50'],[100,'dc100'],[300,'dc300'],[600,'dc600'],[1000,'dc1000']].forEach(([k,id])=>{if(c>=k)a(id)});
- [[10,'d10'],[25,'d25'],[50,'d50'],[75,'d75'],[100,'d100']].forEach(([k,id])=>{if(r>=k)a(id)});
+ [[10,'dc10'],[30,'dc30'],[50,'dc50'],[100,'dc100'],[200,'dc200'],[300,'dc300'],[600,'dc600'],[1000,'dc1000']].forEach(([k,id])=>{if(c>=k)a(id)});
+ [[10,'d10'],[25,'d25'],[40,'d40'],[50,'d50'],[75,'d75'],[100,'d100']].forEach(([k,id])=>{if(r>=k)a(id)});
  const fc=FONTS.filter(f=>f.at&&r>=f.at).length;if(fc>=5)a('ft5');if(fc>=13)a('ft13');if(fc>=FONTS.length-1)a('ftall');
  if([2,3,5,7].every(p=>DEX.has(p)))a('first4');
  if([3,7,31,127,8191].every(p=>DEX.has(p)))a('mers');
@@ -2538,13 +2537,12 @@ function runTitles(end){
  if(!st||towerMode||nmoMode)return;
  if(st.pr>=30)ach('pr30');if(st.pr>=60)ach('pr60');if(st.pr>=100)ach('pr100');
  if(st.sp>=50)ach('sp50');if(st.sp>=100)ach('sp100');
- if(done>=10)ach('dn10');if(done>=20)ach('dn20');if(done>=30)ach('dn30');
- if(st.mc>=10)ach('cb10');if(st.mc>=15)ach('cb15');if(st.mc>=20)ach('cb20');
- if(st.bn>=1000)ach('bn1k');if(st.bn>=5000)ach('bn5k');if(st.bn>=20000)ach('bn20k');
- if(nb.fv>=3)ach('fv3');
- if(!end||roomCtx||!(score>0))return;
+ if(done>=10)ach('dn10');if(done>=15)ach('dn15');if(done>=20)ach('dn20');if(done>=30)ach('dn30');
+ if(st.mc>=10)ach('cb10');if(st.mc>=12)ach('cb12');if(st.mc>=15)ach('cb15');if(st.mc>=20)ach('cb20');
+ if(st.bn>=1000)ach('bn1k');if(st.bn>=5000)ach('bn5k');if(st.bn>=10000)ach('bn10k');if(st.bn>=20000)ach('bn20k');
+  if(!end||roomCtx||!(score>0))return;
  [[10000,'sc10k'],[30000,'sc30k'],[60000,'sc60k'],[100000,'sc100k'],[200000,'sc200k']].forEach(([k,id])=>{if(score>=k)ach(id)});
- if(st.mi===0){ach('nomiss');if(LV>=3)ach('nm3');if(LV>=5)ach('nm5')}}
+ if(st.mi===0){ach('nomiss');if(LV>=3)ach('nm3');if(LV>=4)ach('nm4');if(LV>=5)ach('nm5')}}
 function dexAdd(n){if(DEX.has(n)||(n>N&&DEX.size>3500))return;const r0=rate();DEX.add(n);dexNote(n);
  say('NEW PRIME  '+n+(pi[n]?'  ·  '+pi[n]+'番目':''));
  const r=rate();FONTS.forEach(f=>{if(f.at&&r0<f.at&&r>=f.at)say('FONT UNLOCKED  '+(f.id)+'  ('+f.at+'%)')});
@@ -2559,6 +2557,7 @@ const fvL=()=>{document.body.classList.remove('nm-mode');const t=$('fvTog');t.te
 $('fvTog').onclick=()=>{FEVER=!FEVER;LS('prime_fever',FEVER?'1':'0');fvL()};fvL();
 const gL=()=>{const v=GAUGE_ON?'ON':'OFF';$('gaugeTog').textContent=v;$('bGaugeV').textContent=v;$('bGauge').style.display=state==='board'?'':'none'};
 const gT=()=>{GAUGE_ON=!GAUGE_ON;LS('prime_gauge',GAUGE_ON?'1':'0');gL();if(state==='board')loadBoard()};
+document.body.appendChild($('bGauge')); // 画面の祖先要素(.screen の transform/contain 等)に影響されず、常に画面右下に固定する
 $('gaugeTog').onclick=gT;$('bGauge').onclick=gT;gL();
 $('playFontTog').onclick=()=>{PLAY_FONT_ON=!PLAY_FONT_ON;try{localStorage.setItem('prime_play_font',PLAY_FONT_ON?'1':'0')}catch(e){}syncPlayFont()};
 syncPlayFont();
@@ -2672,7 +2671,7 @@ function drawDex(){const c=$('dxC'),S=innerWidth<=600?Math.max(120,Math.min(inne
 function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxRate').textContent=r.toFixed(1)+'%';$('dxCnt').textContent=dc()+' / '+PT+(big?'  BIG '+big:'');drawDex();
  $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
- $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
+ $('dxA').innerHTML=ACHS.map(([id,t,lv])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'">'+(ACH.has(id)?'':'— ')+'<span style="opacity:.5;letter-spacing:.05em">'+'★'.repeat(lv||1)+'</span> '+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'def';
  FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f?f.f+','+DEF_FF:DEF_FF):DEF_FF;s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return $('dxInfo').textContent='図鑑 '+f.at+'% で解放';applyFont(f.id);dexRender()};F.appendChild(s)});
  if(!fontWait){fontWait=1;try{Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}catch(e){}}}

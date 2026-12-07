@@ -876,11 +876,11 @@ async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',hea
  if(!r.ok){const e=new Error('http');e.code=r.status;throw e}return r.json()}
 // ---- 記録はアカウントにのみ保持する（ブラウザ(localStorage)には保存・合算しない）----
 let MINE={1:[],2:[],3:[],4:[],5:[]};   // 自分のTOP5（TIME GAUGE ON の記録）
-let MINE_OFF={1:[],2:[],3:[],4:[],5:[]}; // 自分のTOP5（TIME GAUGE OFF の記録。ワールドランキングには載せない）
-const mineOf=l=>GAUGE_ON?(MINE[l]||[]):(MINE_OFF[l]||[]);
+let MINE_ON={1:[],2:[],3:[],4:[],5:[]}; // 自分のTOP5（TIME GAUGE ON の記録。新しいボード）
+const mineOf=l=>GAUGE_ON?(MINE_ON[l]||[]):(MINE[l]||[]); // MINE = TIME GAUGE OFF(既存の記録)
 let MINE_IDS=new Set();                 // このセッションで提出したID（自分の記録の目印）
 let progressReady=false;                // アカウントの進捗を読み込み済みか（未読込のまま保存してサーバーを上書きしない）
-function resetProgressState(){towerBest=0;nmBest=0;MINE={1:[],2:[],3:[],4:[],5:[]};MINE_OFF={1:[],2:[],3:[],4:[],5:[]};MINE_IDS=new Set();progressReady=false;EXTR()}
+function resetProgressState(){towerBest=0;nmBest=0;MINE={1:[],2:[],3:[],4:[],5:[]};MINE_ON={1:[],2:[],3:[],4:[],5:[]};MINE_IDS=new Set();progressReady=false;EXTR()}
 const mineSet=()=>MINE_IDS;
 const remember=id=>{if(id==null)return;MINE_IDS.add(id);if(MINE_IDS.size>300)MINE_IDS.delete(MINE_IDS.values().next().value)};
 async function remoteTop(l){
@@ -899,7 +899,7 @@ const loadMine=l=>MINE[l]||[];
 try{['prime_tower_best','prime_nm_best','prime_mine'].forEach(k=>localStorage.removeItem(k));for(let l=1;l<=5;l++)localStorage.removeItem(LK(l))}catch(e){}
 function submit(){
  if(!roomCtx&&score<=0)return;const ts=Date.now();
- if(!roomCtx)try{const M=GAUGE_ON?MINE:MINE_OFF;const a=(M[LV]||[]).slice();a.push({s:score,t:ts,n:displayName()});a.sort((x,y)=>y.s-x.s);M[LV]=a.slice(0,5);pushSync()}catch(e){}
+ if(!roomCtx)try{const M=GAUGE_ON?MINE_ON:MINE;const a=(M[LV]||[]).slice();a.push({s:score,t:ts,n:displayName()});a.sort((x,y)=>y.s-x.s);M[LV]=a.slice(0,5);pushSync()}catch(e){}
  if(sid){const id=sid;sid=null;const subName=displayName();
   rankP=roomCtx?(roomCtx.rk?rkSubmit(roomCtx.rk,ops):call('room/submit',{id,cid:CID,name:subName,ops})):call('submit',{id,name:subName,ops}).then(x=>{remember(x.id);return x});rankP.catch(()=>{})}
 }
@@ -1173,9 +1173,9 @@ function emptyProgress(name){
 // ログイン/登録時にブラウザ側から引き継ぐのは表示設定(テーマ)のみ。最高記録などの記録は一切引き継がない
 function browserBase(id){const p=emptyProgress(id);try{p.theme=localStorage.getItem('prime_theme')||'light'}catch(e){}return p}
 function collectProgress(){
- const mine={},mineOff={};
- for(let l=1;l<=5;l++){mine[l]=loadMine(l);mineOff[l]=MINE_OFF[l]||[]}
- return{name:PN,towerBest:towerBest|0,nmBest:nmBest|0,mineOff,theme:(()=>{try{return localStorage.getItem('prime_theme')||'light'}catch(e){return'light'}})(),mine,...EXTP(),ts:Date.now()};
+ const mine={},mineOn={};
+ for(let l=1;l<=5;l++){mine[l]=loadMine(l);mineOn[l]=MINE_ON[l]||[]}
+ return{name:PN,towerBest:towerBest|0,nmBest:nmBest|0,mineOn,theme:(()=>{try{return localStorage.getItem('prime_theme')||'light'}catch(e){return'light'}})(),mine,...EXTP(),ts:Date.now()};
 }
 // ブラウザに残っている進捗とアカウント進捗を統合（高い方・スコアは合算マージ）
 function mergeProgress(account,browser){
@@ -1214,7 +1214,7 @@ function loadAccountProgress(d){
   const list=d.mine&&Array.isArray(d.mine[l])?d.mine[l]:[];
   MINE[l]=list.slice(0,5);
  }
- for(let l=1;l<=5;l++){const list=d.mineOff&&Array.isArray(d.mineOff[l])?d.mineOff[l]:[];MINE_OFF[l]=list.slice(0,5)}
+ for(let l=1;l<=5;l++){const list=d.mineOn&&Array.isArray(d.mineOn[l])?d.mineOn[l]:[];MINE_ON[l]=list.slice(0,5)}
  EXTL(d);progressReady=true;
 }
 function normId(id){return String(id||'').trim().slice(0,16).toLowerCase()}

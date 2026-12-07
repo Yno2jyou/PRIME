@@ -45,11 +45,12 @@ const penOf=(n,L)=>{let m=n,c=0,s=0;for(const p of P){if(p*p>m)break;while(m%p==
 const GAUGE_SEG=3,GAUGE_N=9,GAUGE_CAP=Infinity; // 時間加算ゲージ: 3分解ごとに区切り線。1本目+1秒/2本目+2秒/3本目+3秒(満タン)で空に戻る。ミスで空。加算の上限なし
 const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const k=g.n/GAUGE_SEG;g.dur=Math.min(DUR+GAUGE_CAP,g.dur+k*1000);if(k>=3)g.n=0}return g};
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
-// 記録コードの分解: code = level + (フィーバー?10:0) + (ゲージOFF?20:0)
+// 記録コードの分解: code = level + (フィーバー?10:0) + (ゲージON?20:0)
+// 既存の記録(1〜15)はゲージOFF扱い。ゲージONの記録は 21〜35 で別のボードになる
 const decodeCode = code => ({
   level: code % 10,
   fever: Math.floor(code / 10) % 2 === 1,
-  gaugeOff: code >= 20,
+  gauge: code >= 20,
 });
 function replay(seed,level,ops,gauge=true){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
@@ -414,11 +415,11 @@ export default {
       if (url.pathname === '/api/ver' && req.method === 'GET') return json({ ver: VER }, 200, { 'Cache-Control': 'no-store' });
 
       // ---- ゲーム開始: セッションとseedを発行 ----
-      // 記録コード = level + (フィーバー?10:0) + (ゲージOFF?20:0)。gauge===0 のとき時間延長ゲージOFF
+      // 記録コード = level + (フィーバー?10:0) + (ゲージON?20:0)。gauge===1 のときだけゲージONとして保存する(指定なしは既存の記録と同じくOFF扱い)
       if (url.pathname === '/api/start' && req.method === 'POST') {
         const { level, fever, gauge } = await req.json();
         if (!Number.isInteger(level) || level < 1 || level > 5) return json({ error: 'level' }, 400);
-        const code = level + (fever ? 10 : 0) + (gauge === 0 ? 20 : 0);
+        const code = level + (fever ? 10 : 0) + (gauge === 1 ? 20 : 0);
         const id = crypto.randomUUID();
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
         await env.DB.prepare('INSERT INTO sessions (id,level,seed,created) VALUES (?,?,?,?)')
@@ -432,8 +433,7 @@ export default {
         const s = await env.DB.prepare('SELECT level,seed,created,used FROM sessions WHERE id=?').bind(String(id)).first();
         if (!s || s.used) return json({ error: 'session' }, 400);
 
-        const { level: lv, fever, gaugeOff } = decodeCode(s.level);
-        const gauge = !gaugeOff;
+        const { level: lv, fever, gauge } = decodeCode(s.level);
         const r = fever ? replayN(s.seed >>> 0, lv, ops, gauge) : replay(s.seed >>> 0, lv, ops, gauge);
         if (!r || r.score <= 0) return json({ error: 'invalid' }, 400);
         const now = Date.now();
@@ -444,7 +444,7 @@ export default {
         const u = await env.DB.prepare('UPDATE sessions SET used=1 WHERE id=? AND used=0').bind(String(id)).run();
         if (!u.meta.changes) return json({ error: 'session' }, 400);
 
-        // scores.level には記録コード(1〜35)を保存する。ON/OFFのボードは自動的に分かれる
+        // scores.level には記録コード(1〜35)を保存する。ゲージON/OFFのボードは自動的に分かれる
         const ins = await env.DB.prepare('INSERT INTO scores (sid,level,name,score,ts) VALUES (?,?,?,?,?)')
           .bind(String(id), s.level, cleanName(name), r.score, now).run();
         const rk = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE level=? AND score>?')
@@ -494,11 +494,11 @@ export default {
       }
 
       // ---- WORLD TOP 100 ----
-      // g=off のとき、時間延長ゲージOFFの記録(コード 21〜25)を返す。それ以外はゲージONの記録(1〜5)
+      // g=off は既存の記録(コード 1〜5 = ゲージOFF)、それ以外はゲージONの記録(コード 21〜25)を返す
       if (url.pathname === '/api/top' && req.method === 'GET') {
         const level = parseInt(url.searchParams.get('level'), 10);
         if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);
-        const code = level + (url.searchParams.get('g') === 'off' ? 20 : 0);
+        const code = level + (url.searchParams.get('g') === 'off' ? 0 : 20);
         const { results } = await env.DB.prepare(
           'SELECT id,name,score,ts FROM scores WHERE level=? ORDER BY score DESC, ts ASC LIMIT 100'
         ).bind(code).all();

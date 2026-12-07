@@ -525,11 +525,11 @@ function tone(f,d,v,at=0,ty='sine',f2){try{const A=ac(),t=A.currentTime+at,o=A.c
 // フィーバー中の素因数分解音(マリンバ): 分解は低め短め、素数は高め長め
 function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
-// ゲージ延長音: +1=案15(チャイム) / +2=案19(ベル) / +3=案20(木琴寄り)+案Cの余韻
+// ゲージ延長音: 段階共通。ベル型(整数倍音)・短め(余韻0.35秒)に統一し、他の効果音と音色を揃える
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
 // 時間延長音（全段階共通）: ノーミス分解音と同じ音域の「高みへ」original（案の高みへ原曲）
 const GSFX_NOTES=[[8,0],[11,.12],[9,.24],[12,.36]];
-function gaugeSfx(){try{ac();GSFX_NOTES.forEach(([i,at])=>GV('c',i,at,.35,.07))}catch(e){}}
+function gaugeSfx(){try{ac();GSFX_NOTES.forEach(([i,at])=>GV('b',i,at,.1,.07))}catch(e){}}
 function gaugeAdd(){const nxt=gA.n+1;gA=gaugeFill(gA);if(nxt%GAUGE_SEG===0)gaugeSfx()}
 function swish(dir,v=.03){try{const A=ac(),t=A.currentTime,n=Math.floor(A.sampleRate*.1),b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);

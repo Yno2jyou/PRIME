@@ -2432,7 +2432,7 @@ const U=(x,y)=>[...new Set([...(Array.isArray(x)?x:[]),...(Array.isArray(y)?y:[]
 const EN=()=>({1:[],2:[],3:[],4:[],5:[]});
 let MODE='c',NRUN=false,FX=false; // ノーマルモードは非表示(コードは残す)
 let DEX=new Set(),ACH=new Set(),P2=new Set(),NRM=EN();
-const N=9999999,sv=new Uint8Array(N+1);sv[0]=sv[1]=1;for(let i=2;i*i<=N;i++)if(!sv[i])for(let j=i*i;j<=N;j+=i)sv[j]=1;
+const N=999999,sv=new Uint8Array(N+1);sv[0]=sv[1]=1;for(let i=2;i*i<=N;i++)if(!sv[i])for(let j=i*i;j<=N;j+=i)sv[j]=1;
 const pi=new Int32Array(N+1);let PT=0;for(let i=2;i<=N;i++)if(!sv[i])pi[i]=++PT;
 // ウラムの螺旋: 中心1、右→下→左→上の順に外へ。座標は式で求めるので配列を持たない
 const DK=Math.ceil((Math.sqrt(N)-1)/2); // 螺旋の半径(マス)。格子は (2DK+1)^2

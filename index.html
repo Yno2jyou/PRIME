@@ -378,6 +378,16 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 @media (min-width:1200px){
  #anaBody{column-count:3}
 }
+
+/* 分析画面: 常に画面の横幅いっぱい(インラインの幅指定は使わない) */
+#ana>#anaBd{width:100%;max-width:none;margin:0;box-sizing:border-box}
+@media (min-width:900px){
+ #ana>#anaBd{padding:calc(env(safe-area-inset-top,0px) + 64px) 3vw calc(env(safe-area-inset-bottom,0px) + 64px)}
+ #anaBody{width:100%;max-width:none;column-count:2;column-gap:3vw;column-fill:auto}
+}
+@media (min-width:1200px){
+ #anaBody{column-count:3}
+}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -443,7 +453,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div style="text-align:center;margin-top:16px"><span class="link" id="recAna">ANALYSIS</span></div>
  <div class="link" id="recBack" style="margin-top:14px;opacity:.5;font-size:10px;text-align:center">BACK</div>
 </div></div>
-<div class="screen" id="ana"><div class="bd" style="text-align:left;max-width:520px;margin:0 auto"><div id="anaBody"></div>
+<div class="screen" id="ana"><div class="bd" id="anaBd" style="text-align:left"><div id="anaBody"></div>
  <div class="link" id="anaBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">BACK</div>
 </div></div>
 <div class="screen" id="tower"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
@@ -1075,7 +1085,16 @@ const bgmVol=()=>{const v=parseInt(bgmGet('prime_bgm_vol'),10);return Number.isF
 function bgmApply(){BGM.neon.volume=BGM.open.volume=bgmVol()/100}
 function bgmSync(){
   bgmApply();
+  // 「starting」に入った時点(スタート・再プレイ)で、音楽を先頭から掛け直す
+  const enter=state==='starting'&&BGM.prev!=='starting';
+  BGM.prev=state;
   if(!bgmOn()){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
+  if(enter){
+    if(BGM.cur)BGM[BGM.cur].pause();
+    BGM.neon.currentTime=0;BGM.cur='neon';
+    BGM.neon.play().catch(e=>{console.warn('BGM: Neon_Rumble.mp3 を再生できません:',e&&e.name,e&&e.message);BGM.cur=null});
+    return;
+  }
   // 起動アニメーション・ログイン画面では鳴らさない
   const want=BGM_NEON_STATES.includes(state)?'neon':(state==='intro'||state==='name')?null:'open';
   if(want===BGM.cur)return;

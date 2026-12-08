@@ -252,6 +252,28 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #tg.gxG{animation:gxG .6s ease-out}
 @keyframes gxG{0%{transform:translateX(-50%) scale(1)}30%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.gxFl,#tm.gxT,#tg.gxG{animation:none}.gxLbl{animation:none;opacity:1}}
+
+/* 設定・記録・分析 */
+#gear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:60px;width:40px;height:40px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--fg);cursor:pointer;z-index:3}
+#gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.set-row b{font-weight:300;letter-spacing:.14em;font-size:11px}
+.rec-row{display:grid;grid-template-columns:1.7fr .8fr .7fr 1.2fr;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px;cursor:pointer}
+.rec-row b{font-weight:400}
+.an-sec{font-size:9px;letter-spacing:.2em;opacity:.5;margin:20px 0 6px}
+.an-row{display:flex;align-items:center;gap:8px;font-size:11px;margin:4px 0}
+.an-l{width:70px;overflow:hidden;white-space:nowrap}
+.an-bar{flex:1;height:6px;background:var(--line);position:relative}
+.an-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--fg)}
+.an-v{width:90px;text-align:right;font-variant-numeric:tabular-nums}
+.an-n{opacity:.5;font-size:10px}
+.an-cols{display:flex;align-items:flex-end;gap:2px;height:70px}
+.an-cols div{flex:1;background:var(--fg);opacity:.85;min-height:1px}
+.an-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.5;margin-top:2px}
+.heat{display:grid;grid-template-columns:repeat(24,1fr);gap:1px}
+.heat i{display:block;aspect-ratio:1;background:var(--fg)}
+.an-card{display:inline-block;margin:4px 14px 4px 0;font-size:9px;letter-spacing:.12em;opacity:.8}
+.an-card b{display:block;font-weight:300;font-size:18px;letter-spacing:0}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -273,7 +295,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 <div class="screen" id="top">
  <div class="link" id="who" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;margin:0"></div>
  <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;margin-top:30px;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
- <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button>
+ <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button><button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" stroke-dasharray="2.4 2.2"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2"/></svg></button>
  <h1 id="titleH1" class="logo"><span class="wm">PRIME</span></h1><div class="sub" style="margin:12px 0 28px .3em">47 SECONDS</div>
  <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:28px"></div>
  <div class="link" id="start">START</div>
@@ -294,6 +316,29 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div id="dxRow"><div id="dxL"><canvas id="dxC"></canvas><div class="lab" id="dxInfo" style="min-height:14px;margin:4px 0 0">&nbsp;</div><div style="display:flex;justify-content:center;gap:6px;margin-top:2px"><span class="link" id="zi" style="padding:4px 10px;margin:0">+</span><span class="link" id="zo" style="padding:4px 10px;margin:0">−</span><span class="link" id="zr" style="padding:4px 10px;margin:0">1×</span></div></div><div id="dxR"><div class="lab" style="margin:0 0 8px">TITLES</div><div id="dxA"></div></div></div>
  <div class="lab" style="margin:16px 0 6px">FONT</div><div id="dxF"></div>
  <div class="link" id="dxBack" style="margin-top:14px;opacity:.5;font-size:10px">TOP</div>
+</div></div>
+<div class="screen" id="set"><div class="bd" style="text-align:left;max-width:420px;margin:0 auto">
+ <div class="lab" style="margin:0 0 14px;text-align:center">SETTINGS</div>
+ <div class="set-row"><b>THEME</b><span class="link" id="setThm">LIGHT</span></div>
+ <div class="set-row"><b>FX</b><span class="link" id="setFx">ON</span></div>
+ <div class="set-row"><b>TIME GAUGE</b><span class="link" id="setGauge">ON</span></div>
+ <div class="set-row"><b>FONT</b><span class="link" id="setFont">選ぶ</span></div>
+ <div class="set-row"><b>RECORDS</b><span class="link" id="setRec">見る</span></div>
+ <div class="set-row"><b>ANALYSIS</b><span class="link" id="setAna">見る</span></div>
+ <div class="set-row"><b>ACCOUNT</b><span id="setAcc" class="lab" style="margin:0;text-align:right"></span></div>
+ <div class="set-row"><b>DEVICE</b><span class="link" id="setClear">端末の記録を消去</span></div>
+ <div class="link" id="setBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">TOP</div>
+</div></div>
+<div class="screen" id="rec"><div class="bd" style="text-align:left;max-width:460px;margin:0 auto">
+ <div class="lab" style="text-align:center">RECORDS</div>
+ <div class="lab" id="recSrc" style="text-align:center;font-size:9px"></div>
+ <div id="recList"></div>
+ <div id="recDetail" style="display:none"></div>
+ <div style="text-align:center;margin-top:16px"><span class="link" id="recAna">ANALYSIS</span></div>
+ <div class="link" id="recBack" style="margin-top:14px;opacity:.5;font-size:10px;text-align:center">BACK</div>
+</div></div>
+<div class="screen" id="ana"><div class="bd" style="text-align:left;max-width:520px;margin:0 auto"><div id="anaBody"></div>
+ <div class="link" id="anaBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">BACK</div>
 </div></div>
 <div class="screen" id="tower"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">CPU 47</div>
@@ -543,7 +588,7 @@ function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
 function gaugeSfx(st){try{ac();const b=2+st*2,v=.1+.03*st;[0,4,7,12].forEach((d,k)=>GV('t',b+d,k*.055,.22+.04*st,v))}catch(e){}}
 // 延長の演出: 数字の拡大フラッシュ・+N秒ラベル・画面の一瞬の明滅・タイマーとゲージの弾み・振動
-function gaugeBurst(st){
+function gaugeBurst(st){recExt(st);
  const add=GAUGE_ADD[st-1]/1000,tm=$('tm'),tg=$('tg');
  const l=document.createElement('div');l.className='gxLbl';l.textContent='+'+add+'S';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
  const f=document.createElement('div');f.className='gxFl';document.body.appendChild(f);setTimeout(()=>f.remove(),450);
@@ -677,7 +722,7 @@ function nofan(i=NOTHEME){try{const F=NOFANS[i-1],A=ac();A.resume&&A.resume();co
 let toks=[],state='name',score=0,done=0,t0=0,cur=0,busy=false;
 function mk(n,d,x,y){
  const el=document.createElement('div');el.className='tok';el.style.transition='none';const i=document.createElement('i');i.textContent=n;el.appendChild(i);
- field.appendChild(el);requestAnimationFrame(()=>{el.style.transition=''});const t={n,d,el,i,x,y};toks.push(t);return t;
+ field.appendChild(el);requestAnimationFrame(()=>{el.style.transition=''});const t={n,d,el,i,x,y,born:performance.now()};toks.push(t);return t;
 }
 function layout(){if(state==='intro')return;
  const W=field.clientWidth,H=field.clientHeight;if(!toks.length)return;
@@ -734,14 +779,14 @@ function bad(t){st.mi++;
 }
 function hudSc(){$('sc').textContent=nmoMode?'COUNT '+nmoCount+' / '+nmoReq:'SCORE '+score;if(roomCtx&&roomCtx.rk)rkSendScore()}
 function cbBase(){return nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
-function miss(t,dir,T){if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);pop(t,pp,1)}
+function miss(t,dir,T){recJudge(t,false);if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);pop(t,pp,1)}
 function act(t,dir){
  if(state!=='play'||busy||!t||t.gone)return;
  const T=Math.round(performance.now()-t0);if(T>=playDur||T-lastOp<PLAY_GAP)return;
  const prime=isP(t.n);
  if(dir>0){
   if(prime)return miss(t,dir,T);
-  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
+  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;recJudge(t,true);if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
   t.el.remove();toks.splice(idx,1);
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
@@ -752,7 +797,7 @@ function act(t,dir){
   t.gone=1;{const ix=toks.indexOf(t);ops.push([ix,-1,T]);lastOp=T;toks.splice(ix,1)}
   t.i.style.transition='transform .2s ease-in,opacity .2s';t.i.style.transform='translateX(-45vw)';t.i.style.opacity=0;
   setTimeout(()=>t.el.remove(),230);
-  st.pr++;if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
+  st.pr++;recJudge(t,true);if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
   swish(-1,.03);bell(pit(ch,2),.075);ch++;vib(10);layout();
   if(!toks.length){
    done++;busy=true;
@@ -811,7 +856,7 @@ addEventListener('keydown',e=>{
 });
 (function(){let raf=0,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const w=innerWidth,h=innerHeight;if(w===lw&&h===lh)return;lw=w;lh=h;layout()})})})();
 // ---------- flow ----------
-function show(id,q){['name','top','game','end','board','rule','rankt','vs','room','tower','twres','delconf','twmode','nmsel','nmres','rk','dex'].forEach(s=>{const e=$(s),on=s===id;
+function show(id,q){['name','top','game','end','board','rule','rankt','vs','room','tower','twres','delconf','twmode','nmsel','nmres','rk','dex','set','rec','ana'].forEach(s=>{const e=$(s),on=s===id;
  if(q&&!on&&e.classList.contains('on')){e.style.transition='none';e.classList.remove('on');void e.offsetWidth;e.style.transition=''}else e.classList.toggle('on',on)});showHook(id)}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 let playDur=DUR;
@@ -833,7 +878,7 @@ async function begin(rm){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();
  ac();AC.resume&&AC.resume();
  roomCtx=rm||null;rkHud(!!(rm&&rm.rk));if(rm){if(!LVkeep)LVkeep=LV;LV=rm.level}else if(LVkeep){LV=LVkeep;LVkeep=0}
- playDur=DUR;towerMode=0;nmoMode=0;gA={n:0,s:0,dur:DUR};gaugeSync();
+ playDur=DUR;towerMode=0;nmoMode=0;gA={n:0,s:0,dur:DUR};gaugeSync();if(!rm)recStart();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  $('sc').textContent='SCORE 0';$('tm').textContent=fmt(playDur);toast.classList.remove('s');show('game');
  if(rm){sid=rm.id;seed=rm.seed>>>0}else try{const r=await call('start',{level:LV});sid=r.id;seed=r.seed>>>0}catch(e){seed=(Math.random()*4294967296)>>>0}
@@ -870,6 +915,7 @@ function finish(){
   setTimeout(()=>{cd.textContent='';cd.style.cssText='';stopCpuVis();towerFinish(score)},1500);
   return;
  }
+ recEnd();
  submit();
  setTimeout(()=>{cd.textContent='';cd.style.cssText='';$('rs').textContent=score;showStats();state='end';show('end');revealEnd();rkEndUI();if(score>0)scorefan(SCTHEME,st.mi===0)},1500);
 }
@@ -907,7 +953,231 @@ $('cy').onclick=toTop;
 const API='https://prime.yno2jyou.workers.dev';
 async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
  if(!r.ok){const e=new Error('http');e.code=r.status;throw e}return r.json()}
-// ---- 記録はアカウントにのみ保持する（ブラウザ(localStorage)には保存・合算しない）----
+// ===================== プレイ記録・分析(クライアント) =====================
+// ゲスト: 記録は端末内(localStorage: prime_rec_guest)に保存。ログイン中: サーバー(/api/rec/*)に保存。
+// 1問ごとの詳細は recJudge で端末内に集計し、1プレイ分のサマリーだけを送る。
+let rec=null;
+const REC_GUEST_KEY='prime_rec_guest',REC_Q_KEY='prime_rec_q',REC_GUEST_MAX=300,REC_Q_MAX=100;
+const REC_F=[2,3,5,7,11,13],REC_P=['prime','composite','twin','palin','mers','pow2','sq','cube','rep','even','odd'];
+const recLogged=()=>!!authToken&&!String(authToken).startsWith('local_');
+const recId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+const isDark=()=>document.documentElement.getAttribute('data-theme')==='dark';
+const recCnt=()=>({shown:0,solved:0,missed:0});
+function recEmpty(){
+  const digits={},props={},factors={};
+  for(let d=1;d<=5;d++)digits[d]={shown:0,solved:0,missed:0,ms:0};
+  for(const k of REC_P)props[k]=recCnt();
+  for(const f of REC_F)factors[f]=recCnt();
+  return{shown:0,solved:0,misses:0,solveMs:0,run:0,streakMax:0,ext:{count:0,tiers:[0,0,0]},digits,props,factors,missBy:{first:Array(10).fill(0),last:Array(10).fill(0)}};
+}
+function recStart(){rec=Object.assign(recEmpty(),{start:Date.now(),level:LV,gauge:GAUGE_ON?1:0})}
+// 数の性質(1問ごとに該当するものを返す)
+function recProps(n){
+  const k=[],s=String(n),pr=isP(n);
+  if(pr){k.push('prime');if(isP(n-2)||isP(n+2))k.push('twin');if(n>1&&((n+1)&n)===0)k.push('mers')}else k.push('composite');
+  if(s===s.split('').reverse().join(''))k.push('palin');
+  k.push(n%2===0?'even':'odd');
+  if(Number.isInteger(Math.sqrt(n)))k.push('sq');
+  if(Math.round(Math.cbrt(n))**3===n)k.push('cube');
+  if(n>1&&(n&(n-1))===0)k.push('pow2');
+  if(s.length>1&&/^(\d)\1+$/.test(s))k.push('rep');
+  return k;
+}
+// 1つの判定(成功/ミス)を記録。成功 = 分解成功 or 素数の回収
+function recJudge(t,ok){
+  if(!rec||towerMode||nmoMode)return;
+  const n=t.n,s=String(n),D=rec.digits[Math.min(5,s.length)],ms=ok?Math.round(performance.now()-t.born):0;
+  rec.shown++;D.shown++;
+  if(ok){rec.solved++;rec.run++;rec.streakMax=Math.max(rec.streakMax,rec.run);rec.solveMs+=ms;D.solved++;D.ms+=ms}
+  else{rec.misses++;rec.run=0;D.missed++;rec.missBy.first[+s[0]]++;rec.missBy.last[+s[s.length-1]]++}
+  for(const k of recProps(n)){const P=rec.props[k];P.shown++;ok?P.solved++:P.missed++}
+  if(!isP(n))for(const f of REC_F)if(n%f===0){const F=rec.factors[f];F.shown++;ok?F.solved++:F.missed++}
+}
+function recExt(sg){if(rec&&!towerMode&&!nmoMode){rec.ext.count++;rec.ext.tiers[sg-1]++}}
+function recEnd(){
+  if(!rec)return;const r=rec;rec=null;
+  if(r.shown<=0)return;
+  const play={id:recId(),level:r.level,gauge:r.gauge,score:Math.max(0,Math.round(score)),dur:Math.min(600000,Math.max(0,Date.now()-r.start)),playedAt:Date.now(),
+    summary:{v:1,shown:r.shown,solved:r.solved,misses:r.misses,maxCombo:st.mc|0,bestSingle:st.bn|0,streakMax:r.streakMax,solveMs:Math.round(r.solveMs),ext:r.ext,digits:r.digits,props:r.props,factors:r.factors,missBy:r.missBy}};
+  if(recLogged())recRemote(play);else recGuestSave(play);
+}
+function recGuestSave(play){
+  let a=[];try{a=JSON.parse(LS(REC_GUEST_KEY)||'[]')}catch(e){}
+  a.unshift(Object.assign({ts:play.playedAt},play));LS(REC_GUEST_KEY,JSON.stringify(a.slice(0,REC_GUEST_MAX)));
+}
+async function recRemote(play){
+  try{await call('rec/add',{token:authToken,play})}catch(e){if(!e.code)recQueuePush(play)} // 通信失敗のみ再送キューへ。サーバーが拒否したものは捨てる
+}
+function recQueuePush(play){let q=[];try{q=JSON.parse(LS(REC_Q_KEY)||'[]')}catch(e){}q.push(play);LS(REC_Q_KEY,JSON.stringify(q.slice(-REC_Q_MAX)))}
+async function recFlush(){
+  if(!recLogged())return;let q=[];try{q=JSON.parse(LS(REC_Q_KEY)||'[]')}catch(e){}
+  if(!q.length)return;const keep=[];
+  for(const p of q){try{await call('rec/add',{token:authToken,play:p})}catch(e){if(!e.code)keep.push(p)}}
+  LS(REC_Q_KEY,JSON.stringify(keep));
+}
+// 一覧・詳細・分析の取得(ログイン中はサーバー、ゲストは端末内)
+function recLocal(){try{return JSON.parse(LS(REC_GUEST_KEY)||'[]')}catch(e){return[]}}
+async function recLoadList(){
+  if(recLogged()){await recFlush();try{const r=await call('rec/list',{token:authToken,limit:50});return{src:'account',plays:r.plays}}catch(e){return{src:'account',plays:[],err:1}}}
+  return{src:'device',plays:recLocal().map(p=>({id:p.id,ts:p.ts,level:p.level,gauge:p.gauge,score:p.score,dur:p.dur,shown:p.summary.shown,solved:p.summary.solved,misses:p.summary.misses,maxCombo:p.summary.maxCombo,bestSingle:p.summary.bestSingle,ext:p.summary.ext.count}))};
+}
+async function recLoadDetail(id){
+  if(recLogged()){try{return await call('rec/detail',{token:authToken,id})}catch(e){return null}}
+  const p=recLocal().find(x=>x.id===id);return p?{id:p.id,ts:p.ts,level:p.level,gauge:p.gauge,score:p.score,dur:p.dur,summary:p.summary}:null;
+}
+async function recLoadAna(){
+  if(recLogged()){try{return await call('rec/analysis',{token:authToken})}catch(e){return null}}
+  return localAnalysis(recLocal());
+}
+// 端末内の記録を、サーバーの /api/rec/analysis と同じ形で集計する
+function localAnalysis(plays){
+  const rows=plays.slice(0,1000).slice().reverse();
+  const ov={plays:rows.length,totalMs:0,totalScore:0,bestScore:0,shown:0,solved:0,misses:0,maxCombo:0,noMissPlays:0,extTotal:0,solveMs:0,bestSingle:0};
+  const byLevel=[1,2,3,4,5].map(level=>({level,plays:0,best:0,sum:0,shown:0,solved:0,misses:0,noMiss:0}));
+  const G={on:{plays:0,sum:0,shown:0,solved:0,noMiss:0,ext:0},off:{plays:0,sum:0,shown:0,solved:0,noMiss:0,ext:0}};
+  const tm=new Map(),hc=Array.from({length:7},()=>Array(24).fill(0)),hs=Array.from({length:7},()=>Array(24).fill(0));
+  const dg={};for(let d=1;d<=5;d++)dg[d]={shown:0,solved:0,missed:0,ms:0};
+  const pr={};for(const k of REC_P)pr[k]=recCnt();
+  const fc={};for(const f of REC_F)fc[f]=recCnt();
+  const mf=Array(10).fill(0),ml=Array(10).fill(0),tiers=[0,0,0],sh=Array(10).fill(0),ch=Array(8).fill(0),growth=[];
+  let streakMax=0,cumBest=0;
+  for(const r of rows){
+    const s=r.summary,lv=byLevel[r.level-1],g=r.gauge?G.on:G.off,nm=s.misses===0?1:0;
+    ov.totalMs+=r.dur;ov.totalScore+=r.score;ov.bestScore=Math.max(ov.bestScore,r.score);
+    ov.shown+=s.shown;ov.solved+=s.solved;ov.misses+=s.misses;ov.maxCombo=Math.max(ov.maxCombo,s.maxCombo);
+    ov.noMissPlays+=nm;ov.extTotal+=s.ext.count;ov.solveMs+=s.solveMs;ov.bestSingle=Math.max(ov.bestSingle,s.bestSingle);
+    lv.plays++;lv.best=Math.max(lv.best,r.score);lv.sum+=r.score;lv.shown+=s.shown;lv.solved+=s.solved;lv.misses+=s.misses;lv.noMiss+=nm;
+    g.plays++;g.sum+=r.score;g.shown+=s.shown;g.solved+=s.solved;g.noMiss+=nm;g.ext+=s.ext.count;
+    const d=new Date(r.ts+9*3600e3),day=d.toISOString().slice(0,10);
+    const t=tm.get(day)||{day,plays:0,sum:0,shown:0,solved:0};t.plays++;t.sum+=r.score;t.shown+=s.shown;t.solved+=s.solved;tm.set(day,t);
+    hc[d.getUTCDay()][d.getUTCHours()]++;hs[d.getUTCDay()][d.getUTCHours()]+=r.score;
+    for(let k=1;k<=5;k++){const a=s.digits[k],b=dg[k];b.shown+=a.shown;b.solved+=a.solved;b.missed+=a.missed;b.ms+=a.ms}
+    for(const k of REC_P){pr[k].shown+=s.props[k].shown;pr[k].solved+=s.props[k].solved;pr[k].missed+=s.props[k].missed}
+    for(const f of REC_F){fc[f].shown+=s.factors[f].shown;fc[f].solved+=s.factors[f].solved;fc[f].missed+=s.factors[f].missed}
+    for(let i=0;i<10;i++){mf[i]+=s.missBy.first[i];ml[i]+=s.missBy.last[i]}
+    for(let i=0;i<3;i++)tiers[i]+=s.ext.tiers[i];
+    sh[Math.min(9,Math.floor(r.score/10000))]++;ch[Math.min(7,Math.floor(s.maxCombo/5))]++;
+    streakMax=Math.max(streakMax,s.streakMax);cumBest=Math.max(cumBest,r.score);
+    growth.push({ts:r.ts,cumPlays:growth.length+1,bestSoFar:cumBest});
+  }
+  const rate=(a,b)=>(b>0?Math.round(a/b*1000)/10:null),avg=(a,n)=>(n>0?Math.round(a/n):null);
+  const gs=x=>({plays:x.plays,avgScore:avg(x.sum,x.plays),accuracy:rate(x.solved,x.shown),noMissRate:rate(x.noMiss,x.plays),extPerPlay:x.plays?Math.round(x.ext/x.plays*10)/10:null});
+  return{
+    overview:{plays:ov.plays,totalMs:ov.totalMs,totalScore:ov.totalScore,avgScore:avg(ov.totalScore,ov.plays),bestScore:ov.bestScore,bestSingle:ov.bestSingle,shown:ov.shown,solved:ov.solved,misses:ov.misses,accuracy:rate(ov.solved,ov.shown),avgSolveMs:avg(ov.solveMs,ov.solved),maxCombo:ov.maxCombo,maxNoMissRun:streakMax,noMissRate:rate(ov.noMissPlays,ov.plays),extTotal:ov.extTotal},
+    byLevel:byLevel.map(l=>({level:l.level,plays:l.plays,best:l.best,avgScore:avg(l.sum,l.plays),accuracy:rate(l.solved,l.shown),noMissRate:rate(l.noMiss,l.plays)})),
+    gauge:{on:gs(G.on),off:gs(G.off)},
+    trend:[...tm.values()].map(t=>({day:t.day,plays:t.plays,avgScore:avg(t.sum,t.plays),accuracy:rate(t.solved,t.shown)})),
+    heat:hc.map((row,w)=>row.map((n,h)=>({n,avg:n?Math.round(hs[w][h]/n):null}))),
+    digits:[1,2,3,4,5].map(k=>({digit:k,shown:dg[k].shown,solved:dg[k].solved,missed:dg[k].missed,accuracy:rate(dg[k].solved,dg[k].shown),avgSolveMs:avg(dg[k].ms,dg[k].solved)})),
+    props:REC_P.map(k=>({name:k,shown:pr[k].shown,solved:pr[k].solved,missed:pr[k].missed,accuracy:rate(pr[k].solved,pr[k].shown)})),
+    factors:REC_F.map(f=>({factor:f,shown:fc[f].shown,solved:fc[f].solved,missed:fc[f].missed,accuracy:rate(fc[f].solved,fc[f].shown)})),
+    missBy:{first:mf,last:ml},
+    extension:{total:ov.extTotal,perPlay:ov.plays?Math.round(ov.extTotal/ov.plays*10)/10:null,tiers},
+    scoreHist:sh.map((n,i)=>({from:i*10000,to:i===9?null:(i+1)*10000-1,count:n})),
+    comboHist:ch.map((n,i)=>({from:i*5,to:i===7?null:i*5+4,count:n})),
+    growth
+  };
+}
+// ---- 表示(設定・記録・分析) ----
+const recDate=t=>fd(t);
+const recFmtMs=ms=>ms==null?'—':(ms/1000).toFixed(1)+'s';
+function renderSet(){
+  const put=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+  put('setThm',isDark()?'DARK':'LIGHT');
+  put('setFx',FX?'ON':'OFF');
+  put('setGauge',GAUGE_ON?'ON':'OFF');
+  $('setAcc').textContent=recLogged()?'ログイン中: '+(PN||''):'ゲスト（記録は端末内に保存）';
+}
+function setThemeShared(d){
+  const root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
+  if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+  if(tc)tc.setAttribute('content',d?'#000000':'#ffffff');
+  LS('prime_theme',d?'dark':'light');renderSet();
+}
+function anaBars(items){
+  return items.map(x=>'<div class="an-row"><span class="an-l">'+x.l+'</span><span class="an-bar"><i style="width:'+(x.v??0)+'%"></i></span><span class="an-v">'+(x.v==null?'—':x.v+'%')+(x.n!=null?' <span class="an-n">'+x.n+'</span>':'')+'</span></div>').join('');
+}
+function anaCols(vals,from,to){
+  const m=Math.max(1,...vals);
+  return '<div class="an-cols">'+vals.map((v,i)=>'<div title="'+v+'" style="height:'+(v/m*100)+'%"></div>').join('')+'</div><div class="an-axis"><span>'+from+'</span><span>'+to+'</span></div>';
+}
+function anaLine(pts){
+  if(pts.length<2)return'<div class="an-n">データが増えると表示されます</div>';
+  const W=300,H=90,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(...ys,1);
+  const X=x=>x1===x0?0:(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/((y1-y0)||1)*H;
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" points="'+pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')+'"/></svg>';
+}
+function anaHeat(h){
+  const max=Math.max(1,...h.flat().map(c=>c.n));
+  const cells=[];for(let w=0;w<7;w++)for(let t=0;t<24;t++){const c=h[w][t];cells.push('<i title="'+'日月火水木金土'[w]+' '+t+'時: '+c.n+'回'+(c.avg!=null?' 平均'+c.avg:'')+'" style="opacity:'+(c.n?0.15+0.85*c.n/max:0.06)+'"></i>')}
+  return '<div class="heat">'+cells.join('')+'</div><div class="an-axis"><span>0時</span><span>12時</span><span>23時</span></div>';
+}
+function renderAna(a){
+  const o=a.overview,$b=$('anaBody');
+  if(!o||!o.plays){$b.innerHTML='<div class="lab">まだ記録がありません</div>';return}
+  const card=(k,v)=>'<span class="an-card"><b>'+v+'</b>'+k+'</span>';
+  let h='<div class="an-sec">OVERVIEW</div><div>'+[
+    card('PLAYS',o.plays),card('AVG SCORE',o.avgScore??'—'),card('BEST',o.bestScore),card('BEST 1問',o.bestSingle),
+    card('ACCURACY',(o.accuracy??'—')+'%'),card('MAX COMBO',o.maxCombo),card('NO-MISS RUN',o.maxNoMissRun),
+    card('NO-MISS',(o.noMissRate??'—')+'%'),card('AVG SOLVE',recFmtMs(o.avgSolveMs)),card('EXT',o.extTotal),card('TIME',Math.round(o.totalMs/60000)+'分')].join('')+'</div>';
+  h+='<div class="an-sec">LEVEL</div>'+anaBars(a.byLevel.map(l=>({l:'Lv'+l.level,v:l.accuracy,n:l.plays?l.plays+'回 平均'+l.avgScore:null})));
+  h+='<div class="an-sec">GAUGE</div>'+anaBars([{l:'ON',v:a.gauge.on.accuracy,n:a.gauge.on.plays?a.gauge.on.plays+'回 平均'+a.gauge.on.avgScore:null},{l:'OFF',v:a.gauge.off.accuracy,n:a.gauge.off.plays?a.gauge.off.plays+'回 平均'+a.gauge.off.avgScore:null}]);
+  h+='<div class="an-sec">NO-MISS率(ゲージ別)</div>'+anaBars([{l:'ON',v:a.gauge.on.noMissRate},{l:'OFF',v:a.gauge.off.noMissRate}]);
+  h+='<div class="an-sec">SCORE TREND(平均点の推移)</div>'+anaLine(a.trend.map((t,i)=>({x:i,y:t.avgScore||0})));
+  h+='<div class="an-sec">BEST GROWTH(最高点の推移)</div>'+anaLine(a.growth.map((g,i)=>({x:i,y:g.bestSoFar})));
+  h+='<div class="an-sec">DAILY(日別の正答率)</div>'+anaBars(a.trend.slice(-14).map(t=>({l:t.day.slice(5),v:t.accuracy,n:t.plays+'回'})));
+  h+='<div class="an-sec">DIGITS(桁別)</div>'+anaBars(a.digits.map(d=>({l:d.digit+'桁',v:d.accuracy,n:d.shown?'平均'+recFmtMs(d.avgSolveMs):null})));
+  h+='<div class="an-sec">PROPERTIES(数の性質別)</div>'+anaBars(a.props.filter(p=>p.shown>0).map(p=>({l:p.name,v:p.accuracy,n:p.shown+'問'})));
+  h+='<div class="an-sec">FACTORS(素因数を含む数)</div>'+anaBars(a.factors.filter(f=>f.shown>0).map(f=>({l:'×'+f.factor,v:f.accuracy,n:f.shown+'問'})));
+  h+='<div class="an-sec">MISS(ミスした数の最初の桁)</div>'+anaCols(a.missBy.first,'0','9');
+  h+='<div class="an-sec">MISS(ミスした数の最後の桁)</div>'+anaCols(a.missBy.last,'0','9');
+  h+='<div class="an-sec">HEATMAP(曜日×時間帯のプレイ回数)</div>'+anaHeat(a.heat);
+  h+='<div class="an-sec">SCORE DISTRIBUTION</div>'+anaCols(a.scoreHist.map(x=>x.count),'0','10万~');
+  h+='<div class="an-sec">COMBO DISTRIBUTION</div>'+anaCols(a.comboHist.map(x=>x.count),'0','35~');
+  h+='<div class="an-sec">EXTENSION</div>'+anaBars([{l:'+1S',v:null,n:a.extension.tiers[0]+'回'},{l:'+2S',v:null,n:a.extension.tiers[1]+'回'},{l:'+3S',v:null,n:a.extension.tiers[2]+'回'}]);
+  $b.innerHTML=h;
+}
+function renderRecList(d){
+  $('recSrc').textContent=d.src==='account'?'アカウントに保存された記録':'この端末に保存された記録（ゲスト）';
+  const L=$('recList');
+  if(!d.plays.length){L.innerHTML='<div class="lab">まだ記録がありません</div>';return}
+  L.innerHTML=d.plays.map(p=>'<div class="rec-row" data-id="'+p.id+'"><span>'+recDate(p.ts)+'</span><span>Lv'+p.level+(p.gauge?' G':'')+'</span><b>'+p.score+'</b><span>'+p.solved+'/'+p.shown+' ✕'+p.misses+'</span></div>').join('');
+  L.querySelectorAll('.rec-row').forEach(e=>e.onclick=()=>openRecDetail(e.dataset.id));
+}
+async function openRecDetail(id){
+  const p=await recLoadDetail(id);if(!p)return;const s=p.summary;
+  $('recList').style.display='none';$('recDetail').style.display='';
+  let h='<div class="lab">'+recDate(p.ts)+' · Lv'+p.level+(p.gauge?' · GAUGE ON':'')+'</div><div class="big" style="font-size:36px">'+p.score+'</div>';
+  h+='<div class="an-sec">SUMMARY</div>'+anaBars([{l:'正答率',v:s.shown?Math.round(s.solved/s.shown*1000)/10:null,n:s.solved+'/'+s.shown},{l:'最大コンボ',v:null,n:s.maxCombo},{l:'最高1問',v:null,n:s.bestSingle},{l:'延長',v:null,n:s.ext.count+'回'}]);
+  h+='<div class="an-sec">DIGITS</div>'+anaBars([1,2,3,4,5].map(k=>{const d=s.digits[k];return{l:k+'桁',v:d.shown?Math.round(d.solved/d.shown*1000)/10:null,n:d.shown+'問'}}));
+  h+='<div class="an-sec">MISS(最初の桁)</div>'+anaCols(s.missBy.first,'0','9');
+  $('recDetail').innerHTML=h+'<div class="link" id="recDetBack" style="margin-top:14px;opacity:.5;font-size:10px">BACK</div>';
+  $('recDetBack').onclick=()=>{$('recDetail').style.display='none';$('recList').style.display=''};
+}
+async function openRecords(){
+  state='rec';show('rec');$('recDetail').style.display='none';$('recList').style.display='';
+  renderRecList(await recLoadList());
+}
+async function openAna(){
+  state='ana';show('ana');$('anaBody').innerHTML='<div class="lab">読み込み中…</div>';
+  renderAna(await recLoadAna()||{});
+}
+// ---- 配線 ----
+$('gear').onclick=()=>{state='set';show('set');renderSet()};
+$('setBack').onclick=()=>{state='top';show('top')};
+$('recBack').onclick=()=>{state='set';show('set');renderSet()};
+$('anaBack').onclick=()=>{state='set';show('set');renderSet()};
+$('setThm').onclick=()=>{setThemeShared(!isDark())};
+$('setFx').onclick=()=>{FX=!FX;LS('prime_fx',FX?'1':'0');fxL();renderSet()};
+$('setGauge').onclick=()=>{gT();renderSet()};
+$('setFont').onclick=()=>{$('dexBtn').click()};
+$('setRec').onclick=openRecords;
+$('setAna').onclick=openAna;
+$('recAna').onclick=openAna;
+$('setClear').onclick=()=>{if(recLogged())return;if(confirm('この端末の記録をすべて消しますか？'))LS(REC_GUEST_KEY,'[]')};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(state==='set')$('setBack').click();else if(state==='rec')$('recBack').click();else if(state==='ana')$('anaBack').click()});
+
+// ---- 記録: ログイン中はアカウント(サーバー)、ゲストは端末内(localStorage)。ローカルの記録は合算しない ----
 let MINE={1:[],2:[],3:[],4:[],5:[]};   // 自分のTOP5（TIME GAUGE ON の記録）
 let MINE_ON={1:[],2:[],3:[],4:[],5:[]}; // 自分のTOP5（TIME GAUGE ON の記録。新しいボード）
 const mineOf=l=>GAUGE_ON?(MINE_ON[l]||[]):(MINE[l]||[]); // MINE = TIME GAUGE OFF(既存の記録)
@@ -1699,8 +1969,8 @@ $('rSc').onclick=()=>{$('rMenu').style.display='none';$('rScP').style.display=''
  let dark=root.getAttribute('data-theme')==='dark';
  const setTheme=d=>{dark=d;if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
   tc.setAttribute('content',d?'#000000':'#ffffff');try{localStorage.setItem('prime_theme',d?'dark':'light')}catch(e){}};
- thm.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();setTheme(!dark)});
- thm.addEventListener('click',e=>{if(e.detail===0)setTheme(!dark)});
+ thm.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();setTheme(!isDark())});
+ thm.addEventListener('click',e=>{if(e.detail===0)setTheme(!isDark())});
  thm.addEventListener('keydown',e=>e.stopPropagation());
 }
 // ---------- FRIENDS: 同じ数字で対戦 ----------

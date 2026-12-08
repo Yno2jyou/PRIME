@@ -254,9 +254,10 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 @media (prefers-reduced-motion:reduce){.gxFl,#tm.gxT,#tg.gxG{animation:none}.gxLbl{animation:none;opacity:1}}
 
 /* 設定・記録・分析 */
-#gear{position:absolute;top:env(safe-area-inset-top,0px);left:10px;width:40px;height:40px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--fg);cursor:pointer;z-index:3}
+#gear{position:absolute;top:env(safe-area-inset-top,0px);left:14px;width:40px;height:40px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--fg);cursor:pointer;z-index:3}
 #gear svg{width:22px;height:22px;fill:currentColor;stroke:none}
-.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.set-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.set-row b{white-space:nowrap}
 .set-row b{font-weight:300;letter-spacing:.14em;font-size:11px}
 .rec-row{display:grid;grid-template-columns:1.7fr .8fr .7fr 1.2fr;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px;cursor:pointer}
 .rec-row b{font-weight:400}
@@ -278,8 +279,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 /* モバイル調整: 設定・記録・分析は縦スクロール可能、上下の安全領域を避ける */
 #set,#rec,#ana{overflow-y:auto;-webkit-overflow-scrolling:touch;height:100%}
 #set .bd,#rec .bd,#ana .bd{width:100%;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 64px) 22px calc(env(safe-area-inset-bottom,0px) + 40px)}
-.set-row{flex-wrap:wrap}
-.set-row span.link{text-align:right;overflow-wrap:anywhere}
+.set-row span.link,.set-row #setAcc{text-align:right;white-space:nowrap}
+#setAcc{white-space:normal!important}
 @media (max-width:640px){
  #dxR{text-align:center}
  #dxR .dxa{text-align:center}
@@ -294,6 +295,12 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  #anaBody .an-sec{break-after:avoid}
  #anaBody .an-row,#anaBody .an-axis,#anaBody .heat{break-inside:avoid}
 }
+
+/* 歯車とプレイヤー名を同じ高さの行に揃える */
+#who{padding:0!important;display:flex;align-items:center;height:40px;line-height:1}
+#gear{width:40px;height:40px}
+/* 設定・記録・分析: 内容が長くても上端が切れないように、上から並べて縦スクロール */
+#set,#rec,#ana{justify-content:flex-start!important;align-items:stretch!important}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -313,8 +320,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 <div class="screen" id="delconf"><div style="font-size:13px;letter-spacing:.15em;font-weight:300;text-align:center;padding:0 24px">アカウントを削除しますか？<br><span style="display:block;font-size:10px;opacity:.45;letter-spacing:.12em;margin-top:12px">進捗・スコアは復元できません</span></div>
  <div class="row" style="margin-top:36px"><div class="link" id="delYes" style="color:var(--neg)">削除する</div><div class="link" id="delNo" style="opacity:.5">キャンセル</div></div></div>
 <div class="screen" id="top">
- <div class="link" id="who" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:60px;margin:0"></div>
- <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:60px;margin-top:30px;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
+ <div class="link" id="who" style="position:absolute;top:env(safe-area-inset-top,0px);left:62px;margin:0"></div>
+ <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:62px;margin-top:30px;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
  <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button><button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.16 4.01 L10.28 1.14 L13.72 1.14 L13.84 4.01 L16.35 5.05 L18.47 3.10 L20.90 5.53 L18.95 7.65 L19.99 10.16 L22.86 10.28 L22.86 13.72 L19.99 13.84 L18.95 16.35 L20.90 18.47 L18.47 20.90 L16.35 18.95 L13.84 19.99 L13.72 22.86 L10.28 22.86 L10.16 19.99 L7.65 18.95 L5.53 20.90 L3.10 18.47 L5.05 16.35 L4.01 13.84 L1.14 13.72 L1.14 10.28 L4.01 10.16 L5.05 7.65 L3.10 5.53 L5.53 3.10 L7.65 5.05 Z M15.57 11.53 L15.48 11.07 L15.33 10.62 L15.12 10.20 L14.86 9.81 L14.55 9.45 L14.19 9.14 L13.80 8.88 L13.38 8.67 L12.93 8.52 L12.47 8.43 L12.00 8.40 L11.53 8.43 L11.07 8.52 L10.62 8.67 L10.20 8.88 L9.81 9.14 L9.45 9.45 L9.14 9.81 L8.88 10.20 L8.67 10.62 L8.52 11.07 L8.43 11.53 L8.40 12.00 L8.43 12.47 L8.52 12.93 L8.67 13.38 L8.88 13.80 L9.14 14.19 L9.45 14.55 L9.81 14.86 L10.20 15.12 L10.62 15.33 L11.07 15.48 L11.53 15.57 L12.00 15.60 L12.47 15.57 L12.93 15.48 L13.38 15.33 L13.80 15.12 L14.19 14.86 L14.55 14.55 L14.86 14.19 L15.12 13.80 L15.33 13.38 L15.48 12.93 L15.57 12.47 L15.60 12.00 Z"/></svg></button>
  <h1 id="titleH1" class="logo"><span class="wm">PRIME</span></h1><div class="sub" style="margin:12px 0 28px .3em">47 SECONDS</div>
  <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:28px"></div>
@@ -342,11 +349,11 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="set-row"><b>THEME</b><span class="link" id="setThm">LIGHT</span></div>
  <div class="set-row"><b>FX</b><span class="link" id="setFx">ON</span></div>
  <div class="set-row"><b>TIME GAUGE</b><span class="link" id="setGauge">ON</span></div>
- <div class="set-row"><b>FONT</b><span class="link" id="setFont">SELECT</span></div>
+ <div class="set-row"><b>PLAY FONT</b><span class="link" id="setFont">SELECT</span></div>
  <div class="set-row"><b>RECORDS</b><span class="link" id="setRec">VIEW</span></div>
  <div class="set-row"><b>ANALYSIS</b><span class="link" id="setAna">VIEW</span></div>
  <div class="set-row"><b>ACCOUNT</b><span id="setAcc" style="font-size:11px;opacity:.7;text-align:right;max-width:70%;overflow-wrap:anywhere"></span></div>
- <div class="set-row"><b>DEVICE</b><span class="link" id="setClear">端末の記録を消去</span></div>
+ <div class="set-row"><b>DEVICE</b><span class="link" id="setClear">CLEAR DEVICE DATA</span></div>
  <div class="link" id="setBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">TOP</div>
 </div></div>
 <div class="screen" id="rec"><div class="bd" style="text-align:left;max-width:460px;margin:0 auto">
@@ -1108,7 +1115,7 @@ function renderSet(){
   put('setThm',isDark()?'DARK':'LIGHT');
   put('setFx',fxOnNow()?'ON':'OFF');
   put('setGauge',$('gaugeTog').textContent);
-  $('setAcc').textContent=recLogged()?'ログイン中: '+(PN||''):'ゲスト（記録は端末内に保存）';
+  $('setAcc').textContent=recLogged()?'LOGGED IN: '+(PN||''):'ゲスト（記録は端末内に保存）';
 }
 function setThemeShared(d){
   const root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
@@ -1196,7 +1203,7 @@ $('setFont').onclick=()=>{$('dexBtn').click()};
 $('setRec').onclick=openRecords;
 $('setAna').onclick=openAna;
 $('recAna').onclick=openAna;
-$('setClear').onclick=()=>{if(recLogged())return;if(confirm('この端末の記録をすべて消しますか？'))LS(REC_GUEST_KEY,'[]')};
+$('setClear').onclick=()=>{if(recLogged())return;if(confirm('Delete all records saved on this device?'))LS(REC_GUEST_KEY,'[]')};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(state==='set')$('setBack').click();else if(state==='rec')$('recBack').click();else if(state==='ana')$('anaBack').click()});
 
 // ---- 記録: ログイン中はアカウント(サーバー)、ゲストは端末内(localStorage)。ローカルの記録は合算しない ----

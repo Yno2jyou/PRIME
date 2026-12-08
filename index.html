@@ -1044,6 +1044,7 @@ async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',hea
 const BGM_NEON_STATES=['starting','count','play','pause','over','end','twres','nmres'];
 const BGM={neon:new Audio('Neon_Rumble.mp3'),open:new Audio('Open_Sequence.mp3'),cur:null};
 BGM.neon.loop=true;BGM.open.loop=true;BGM.neon.volume=0.6;BGM.open.volume=0.6;
+BGM.neon.preload='auto';BGM.open.preload='auto';
 const LSX=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const bgmGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const bgmPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1058,9 +1059,15 @@ function bgmSync(){
   if(want===BGM.cur)return;
   if(BGM.cur)BGM[BGM.cur].pause();
   BGM.cur=want;
-  if(want)BGM[want].play().catch(()=>{BGM.cur=null}); // 自動再生が止められた場合は次回の同期で再試行
+  if(want)BGM[want].play().catch(e=>{
+    // 自動再生が止められた場合(操作前)や、ファイルが見つからない場合。次回の同期で再試行し、原因をコンソールに出す
+    console.warn('BGM: '+BGM[want].src.split('/').pop()+' を再生できません:',e&&e.name,e&&e.message);
+    BGM.cur=null;
+  });
 }
 setInterval(bgmSync,250);
+// ブラウザは「ページ上での最初の操作」の後でないと音を出せないため、最初の操作で再同期する
+['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{if(BGM.cur===null)bgmSync()},{passive:true}));
 // ===================== プレイ記録・分析(クライアント) =====================
 // ゲスト: 記録は端末内(localStorage: prime_rec_guest)に保存。ログイン中: サーバー(/api/rec/*)に保存。
 // 1問ごとの詳細は recJudge で端末内に集計し、1プレイ分のサマリーだけを送る。

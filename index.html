@@ -287,15 +287,6 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  .rec-row{grid-template-columns:1.4fr .8fr .6fr 1.1fr;font-size:10px}
 }
 
-/* 分析画面のPC表示: 左右2段組でスクロールを減らす */
-@media (min-width:900px){
- #ana .bd{max-width:1180px;padding:calc(env(safe-area-inset-top,0px) + 72px) 40px calc(env(safe-area-inset-bottom,0px) + 72px)}
- #anaBody{column-count:2;column-gap:56px}
- #anaBody>div{break-inside:avoid}
- #anaBody .an-sec{break-after:avoid}
- #anaBody .an-row,#anaBody .an-axis,#anaBody .heat{break-inside:avoid}
-}
-
 /* 歯車とプレイヤー名を同じ高さの行に揃える */
 #who{padding:0!important;display:flex;align-items:center;height:40px;line-height:1}
 #gear{width:40px;height:40px}
@@ -307,35 +298,6 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #gear svg{width:26px;height:26px}
 #who{height:46px;font-size:14px;line-height:1}
 #who .pn.ul,#who .nl.ul{padding-bottom:3px}
-
-/* 分析画面(PC): 画面を広く使い、文字を大きく。項目は段をまたいで切れない */
-@media (min-width:900px){
- #ana .bd{max-width:1640px;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 56px)}
- #anaBody{column-count:2;column-gap:36px}
- .an-blk{break-inside:avoid;margin-bottom:26px}
- #anaBody .an-blk>.an-sec{break-after:avoid;font-size:12px;margin:0 0 10px}
- .an-row{font-size:15px;white-space:nowrap;margin:7px 0}
- .an-l{width:120px}
- .an-v{width:150px}
- .an-n{font-size:13px}
- .an-bar{height:9px}
- .an-cols{height:150px}
- .an-axis{font-size:12px}
- .an-card{font-size:12px;margin:6px 22px 6px 0}
- .an-card b{font-size:30px}
- #anaBody .heat i{min-height:14px}
-}
-
-/* 分析画面(PC): 画面幅いっぱいに使い、列数を画面幅に応じて増やす */
-@media (min-width:900px){
- #ana>.bd{width:100%;max-width:none;align-self:stretch;padding:calc(env(safe-area-inset-top,0px) + 56px) 4vw calc(env(safe-area-inset-bottom,0px) + 56px)}
- #anaBody{column-count:2;column-gap:4vw}
- .an-blk{margin-bottom:34px}
- .an-card{margin:10px 28px 10px 0}
-}
-@media (min-width:1400px){
- #anaBody{column-count:3;column-gap:3vw}
-}
 
 /* 設定画面(モバイル): 項目名を左、値を右の二列に固定し、折り返さない */
 .set-row{display:grid!important;grid-template-columns:1fr auto!important;align-items:center;gap:12px}
@@ -357,33 +319,23 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #playFontSel>b,#gaugeSel>b{display:block!important;margin:0!important;white-space:nowrap}
 #playFontSel>.link,#gaugeSel>.link{padding:2px 0!important;margin:0!important}
 
-/* 分析画面(PC): 画面の横幅いっぱいに広げ、文字を大きくして読みやすく */
-@media (min-width:900px){
- #ana{left:0;right:0;width:100%}
- #ana>.bd{width:100%!important;max-width:none!important;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 64px) 3vw calc(env(safe-area-inset-bottom,0px) + 64px)!important;box-sizing:border-box}
- #anaBody{width:100%;max-width:none;column-count:2;column-gap:3vw;column-fill:auto}
- #anaBody .an-sec{font-size:13px;letter-spacing:.16em;margin:0 0 12px}
- .an-row{font-size:18px;margin:8px 0;gap:12px}
- .an-l{width:150px;font-size:18px}
- .an-v{width:180px;font-size:18px}
- .an-n{font-size:15px}
- .an-bar{height:10px}
- .an-cols{height:180px}
- .an-axis{font-size:14px}
- .an-card{font-size:14px;margin:12px 36px 12px 0}
- .an-card b{font-size:38px}
- .an-blk{margin-bottom:40px}
- #anaBody .heat i{min-height:20px}
-}
-@media (min-width:1200px){
- #anaBody{column-count:3}
-}
-
-/* 分析画面: 常に画面の横幅いっぱい(インラインの幅指定は使わない) */
+/* 分析画面(PC): 中央揃え。OVERVIEWは上段に横一列、残りは2〜3列に均等配分 */
 #ana>#anaBd{width:100%;max-width:none;margin:0;box-sizing:border-box}
 @media (min-width:900px){
- #ana>#anaBd{padding:calc(env(safe-area-inset-top,0px) + 64px) 3vw calc(env(safe-area-inset-bottom,0px) + 64px)}
- #anaBody{width:100%;max-width:none;column-count:2;column-gap:3vw;column-fill:auto}
+ #ana>#anaBd{max-width:1440px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 32px calc(env(safe-area-inset-bottom,0px) + 32px)}
+ #anaBody{column-count:2;column-gap:40px;column-fill:balance}
+ .an-blk{break-inside:avoid;display:inline-block;width:100%;margin:0 0 22px;vertical-align:top}
+ .an-blk:first-child{column-span:all;display:block;text-align:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+ #anaBody .an-sec{font-size:12px;letter-spacing:.14em;margin:0 0 8px}
+ .an-card{font-size:11px;margin:4px 14px;text-align:center}
+ .an-card b{font-size:26px}
+ .an-row{font-size:13px;margin:4px 0;gap:8px;white-space:nowrap}
+ .an-l{width:76px;flex:none;text-overflow:ellipsis}
+ .an-bar{height:8px;min-width:40px}
+ .an-v{width:176px;flex:none}
+ .an-n{font-size:11px}
+ .an-cols{height:100px}
+ .an-axis{font-size:11px}
 }
 @media (min-width:1200px){
  #anaBody{column-count:3}

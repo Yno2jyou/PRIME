@@ -1,4 +1,4 @@
-// PRIME — Cloudflare Worker (API: /api/start, /api/submit, /api/top, /api/ranks, /api/room/create, /api/room/join, /api/room/info, /api/room/submit, /api/room/hb, /api/room/start, /api/room/level, /api/rk/*)
+// PRIME — Cloudflare Worker (API: /api/rec/add, /api/rec/list, /api/rec/detail, /api/rec/analysis, /api/rec/delete, /api/start, /api/submit, /api/top, /api/ranks, /api/room/create, /api/room/join, /api/room/info, /api/room/submit, /api/room/hb, /api/room/start, /api/room/level, /api/rk/*)
 // ※ 下の core ブロックは index.html の core ブロックと同一にすること(ルールを変えたら両方更新)。HTMLは別の場所(GitHub等)に置く構成。
 
 // ===== core (shared by client and server: keep identical) =====
@@ -209,6 +209,7 @@ async function remove(body, env) {
   } catch (e) {}
   await env.DB.batch([
     env.DB.prepare('DELETE FROM auth_sessions WHERE uid = ?').bind(uid),
+    env.DB.prepare('DELETE FROM play_records WHERE uid = ?').bind(uid),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(uid),
   ]);
   return [200, { ok: true }];
@@ -229,6 +230,208 @@ async function handleAuth(path, body, env) {
 }
 
 // ===================== PRIME 認証API（ここまで）=====================
+// ===================== プレイ記録 / 分析 API =====================
+// ログインアカウント(uid)のみ保存する。ゲストの記録は端末内(クライアント側)のみ。
+// クライアントは1問ごとの詳細を端末内で要約し、1プレイ分の summary(JSON・上限 REC_SUMMARY_BYTES)を送る。
+// 分析(/api/rec/analysis)は、そのサマリーを集計して返す。
+// テーブル(初回のみ実行):
+//   CREATE TABLE IF NOT EXISTS play_records (uid TEXT NOT NULL, id TEXT NOT NULL, ts INTEGER NOT NULL,
+//     level INTEGER NOT NULL, gauge INTEGER NOT NULL, score INTEGER NOT NULL, dur INTEGER NOT NULL,
+//     summary TEXT NOT NULL, PRIMARY KEY (uid, id));
+//   CREATE INDEX IF NOT EXISTS play_records_uid_ts ON play_records (uid, ts);
+const REC_SUMMARY_BYTES = 6000;      // 1プレイのサマリー上限(バイト)
+const REC_PER_MIN = 30;              // 1アカウントが1分間に送れる件数
+const REC_ANALYSIS_N = 1000;         // 分析に使う直近プレイ数
+const REC_LIST_MAX = 50;
+const REC_DAY_MS = 24 * 3600 * 1000;
+const REC_DIG = ['1', '2', '3', '4', '5'];                       // 桁(1桁〜5桁)
+const REC_PROPS = ['prime', 'composite', 'twin', 'palin', 'mers', 'pow2', 'sq', 'cube', 'rep', 'even', 'odd'];
+const REC_FACT = ['2', '3', '5', '7', '11', '13'];               // 分解で出てきた小さな素因数
+const REC_UUID = /^[A-Za-z0-9-]{8,64}$/;
+
+const recInt = (v, lo, hi) => { const n = Math.trunc(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const recIntOr0 = (v, hi) => recInt(v, 0, hi) ?? 0;
+const recArr = (v, len, hi) => Array.from({ length: len }, (_, i) => recIntOr0(Array.isArray(v) ? v[i] : 0, hi));
+
+// クライアントの summary を、既知のキーだけに絞って作り直す(余計なキーや不正な値は落とす)
+function recSanitize(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {
+    v: 1,
+    shown: recIntOr0(raw.shown, 1e5), solved: recIntOr0(raw.solved, 1e5), misses: recIntOr0(raw.misses, 1e5),
+    maxCombo: recIntOr0(raw.maxCombo, 1e5), bestSingle: recIntOr0(raw.bestSingle, 1e8),
+    streakMax: recIntOr0(raw.streakMax, 1e5), solveMs: recIntOr0(raw.solveMs, 1e10),
+    ext: { count: recIntOr0(raw.ext?.count, 1e4), tiers: recArr(raw.ext?.tiers, 3, 1e4) },
+    digits: {}, props: {}, factors: {},
+    missBy: { first: recArr(raw.missBy?.first, 10, 1e5), last: recArr(raw.missBy?.last, 10, 1e5) },
+  };
+  for (const k of REC_DIG) {
+    const s = raw.digits?.[k] || {};
+    out.digits[k] = { shown: recIntOr0(s.shown, 1e5), solved: recIntOr0(s.solved, 1e5), missed: recIntOr0(s.missed, 1e5), ms: recIntOr0(s.ms, 1e10) };
+  }
+  for (const k of REC_PROPS) {
+    const s = raw.props?.[k] || {};
+    out.props[k] = { shown: recIntOr0(s.shown, 1e5), solved: recIntOr0(s.solved, 1e5), missed: recIntOr0(s.missed, 1e5) };
+  }
+  for (const k of REC_FACT) {
+    const s = raw.factors?.[k] || {};
+    out.factors[k] = { shown: recIntOr0(s.shown, 1e5), solved: recIntOr0(s.solved, 1e5), missed: recIntOr0(s.missed, 1e5) };
+  }
+  const str = JSON.stringify(out);
+  return enc.encode(str).length <= REC_SUMMARY_BYTES ? out : null;
+}
+
+// 分析で使う割合(分母0は null)
+const recRate = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
+const recAcc = (acc, s) => {
+  for (const k of ['shown', 'solved', 'missed']) acc[k] = (acc[k] || 0) + (s[k] || 0);
+  return acc;
+};
+
+// ---- 記録の追加 ----
+async function recAdd(body, env, uid) {
+  const id = String(body?.play?.id ?? '');
+  const level = recInt(body?.play?.level, 1, 5);
+  const gauge = recInt(body?.play?.gauge, 0, 1);
+  const score = recInt(body?.play?.score, 0, 5e6);
+  const dur = recInt(body?.play?.dur, 0, 600000);
+  if (!REC_UUID.test(id) || level === null || gauge === null || score === null || dur === null) return [400, { error: 'bad_request' }];
+
+  const summary = recSanitize(body?.play?.summary);
+  if (!summary) return [400, { error: 'bad_summary' }];
+
+  // 件数制限(連打・自動送信のやりすぎ対策)
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS c FROM play_records WHERE uid=? AND ts>?').bind(uid, Date.now() - 60000).first();
+  if (recent.c >= REC_PER_MIN) return [429, { error: 'rate' }];
+
+  // 端末の時刻は信用しすぎない: 未来・7日より前は受付時刻にする
+  const now = Date.now();
+  const given = recInt(body?.play?.playedAt, 0, 8.64e15);
+  const ts = given && given <= now + 60000 && given >= now - 7 * REC_DAY_MS ? given : now;
+
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO play_records (uid,id,ts,level,gauge,score,dur,summary) VALUES (?,?,?,?,?,?,?,?)')
+    .bind(uid, id, ts, level, gauge, score, dur, JSON.stringify(summary)).run();
+  return [200, { ok: true, duplicate: r.meta.changes === 0 }];
+}
+
+// ---- 記録の一覧(新しい順) ----
+async function recList(body, env, uid) {
+  const limit = recInt(body?.limit, 1, REC_LIST_MAX) ?? 20;
+  const before = recInt(body?.before, 0, 8.64e15) ?? Number.MAX_SAFE_INTEGER;
+  const { results } = await env.DB.prepare(
+    'SELECT id,ts,level,gauge,score,dur,summary FROM play_records WHERE uid=? AND ts<? ORDER BY ts DESC LIMIT ?'
+  ).bind(uid, before, limit).all();
+  const plays = results.map((r) => {
+    const s = JSON.parse(r.summary);
+    return { id: r.id, ts: r.ts, level: r.level, gauge: r.gauge, score: r.score, dur: r.dur,
+      shown: s.shown, solved: s.solved, misses: s.misses, maxCombo: s.maxCombo, bestSingle: s.bestSingle, ext: s.ext?.count ?? 0 };
+  });
+  return [200, { plays, next: plays.length === limit ? plays[plays.length - 1].ts : null }];
+}
+
+// ---- 1プレイの詳細(サマリーそのまま) ----
+async function recDetail(body, env, uid) {
+  const id = String(body?.id ?? '');
+  if (!REC_UUID.test(id)) return [400, { error: 'bad_request' }];
+  const r = await env.DB.prepare('SELECT id,ts,level,gauge,score,dur,summary FROM play_records WHERE uid=? AND id=?').bind(uid, id).first();
+  if (!r) return [404, { error: 'not_found' }];
+  return [200, { id: r.id, ts: r.ts, level: r.level, gauge: r.gauge, score: r.score, dur: r.dur, summary: JSON.parse(r.summary) }];
+}
+
+// ---- 削除(1件 / 全件) ----
+async function recDelete(body, env, uid) {
+  if (body?.all === true) {
+    await env.DB.prepare('DELETE FROM play_records WHERE uid=?').bind(uid).run();
+    return [200, { ok: true }];
+  }
+  const id = String(body?.id ?? '');
+  if (!REC_UUID.test(id)) return [400, { error: 'bad_request' }];
+  await env.DB.prepare('DELETE FROM play_records WHERE uid=? AND id=?').bind(uid, id).run();
+  return [200, { ok: true }];
+}
+
+// ---- 分析: 直近 REC_ANALYSIS_N 件のサマリーを集計 ----
+async function recAnalysis(env, uid) {
+  const { results } = await env.DB.prepare(
+    'SELECT ts,level,gauge,score,dur,summary FROM play_records WHERE uid=? ORDER BY ts DESC LIMIT ?'
+  ).bind(uid, REC_ANALYSIS_N).all();
+  const rows = results.slice().reverse(); // 古い順に
+
+  const ov = { plays: rows.length, totalMs: 0, totalScore: 0, bestScore: 0, shown: 0, solved: 0, misses: 0, maxCombo: 0, noMissPlays: 0, extTotal: 0, solveMs: 0, bestSingle: 0 };
+  const byLevel = [1, 2, 3, 4, 5].map((level) => ({ level, plays: 0, best: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0 }));
+  const gauge = { on: { plays: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0, ext: 0 }, off: { plays: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0, ext: 0 } };
+  const trendMap = new Map(), heatCount = Array.from({ length: 7 }, () => Array(24).fill(0)), heatSum = Array.from({ length: 7 }, () => Array(24).fill(0));
+  const digits = Object.fromEntries(REC_DIG.map((k) => [k, { shown: 0, solved: 0, missed: 0, ms: 0 }]));
+  const props = Object.fromEntries(REC_PROPS.map((k) => [k, { shown: 0, solved: 0, missed: 0 }]));
+  const factors = Object.fromEntries(REC_FACT.map((k) => [k, { shown: 0, solved: 0, missed: 0 }]));
+  const missFirst = Array(10).fill(0), missLast = Array(10).fill(0);
+  const extTiers = [0, 0, 0], scoreHist = Array(10).fill(0), comboHist = Array(8).fill(0);
+  const growth = [];
+  let streakMax = 0, cumBest = 0;
+
+  for (const r of rows) {
+    const s = recSanitize(JSON.parse(r.summary)); // 保存時に検証済みだが、念のため通す
+    if (!s) continue;
+    const lv = byLevel[r.level - 1];
+    const g = r.gauge ? gauge.on : gauge.off;
+    const noMiss = s.misses === 0 ? 1 : 0;
+
+    ov.totalMs += r.dur; ov.totalScore += r.score; ov.bestScore = Math.max(ov.bestScore, r.score);
+    ov.shown += s.shown; ov.solved += s.solved; ov.misses += s.misses; ov.maxCombo = Math.max(ov.maxCombo, s.maxCombo);
+    ov.noMissPlays += noMiss; ov.extTotal += s.ext.count; ov.solveMs += s.solveMs; ov.bestSingle = Math.max(ov.bestSingle, s.bestSingle);
+
+    lv.plays++; lv.best = Math.max(lv.best, r.score); lv.sumScore += r.score;
+    lv.shown += s.shown; lv.solved += s.solved; lv.misses += s.misses; lv.noMiss += noMiss;
+
+    g.plays++; g.sumScore += r.score; g.shown += s.shown; g.solved += s.solved; g.misses += s.misses; g.noMiss += noMiss; g.ext += s.ext.count;
+
+    const d = new Date(r.ts + 9 * 3600 * 1000); // 日本時間
+    const day = d.toISOString().slice(0, 10);
+    const t = trendMap.get(day) || { day, plays: 0, sumScore: 0, shown: 0, solved: 0, misses: 0 };
+    t.plays++; t.sumScore += r.score; t.shown += s.shown; t.solved += s.solved; t.misses += s.misses;
+    trendMap.set(day, t);
+    heatCount[d.getUTCDay()][d.getUTCHours()]++; heatSum[d.getUTCDay()][d.getUTCHours()] += r.score;
+
+    for (const k of REC_DIG) recAcc(digits[k], { shown: s.digits[k].shown, solved: s.digits[k].solved, missed: s.digits[k].missed }), digits[k].ms += s.digits[k].ms;
+    for (const k of REC_PROPS) recAcc(props[k], s.props[k]);
+    for (const k of REC_FACT) recAcc(factors[k], s.factors[k]);
+    for (let i = 0; i < 10; i++) { missFirst[i] += s.missBy.first[i]; missLast[i] += s.missBy.last[i]; }
+    for (let i = 0; i < 3; i++) extTiers[i] += s.ext.tiers[i];
+    scoreHist[Math.min(9, Math.floor(r.score / 10000))]++;
+    comboHist[Math.min(7, Math.floor(s.maxCombo / 5))]++;
+    streakMax = Math.max(streakMax, s.streakMax);
+    cumBest = Math.max(cumBest, r.score);
+    growth.push({ ts: r.ts, cumPlays: growth.length + 1, bestSoFar: cumBest });
+  }
+
+  const acc = (a) => recRate(a.solved, a.shown);
+  const avg = (sum, n) => (n > 0 ? Math.round(sum / n) : null);
+  const trend = [...trendMap.values()].map((t) => ({ day: t.day, plays: t.plays, avgScore: avg(t.sumScore, t.plays), accuracy: recRate(t.solved, t.shown) }));
+  const heat = heatCount.map((row, dow) => row.map((n, h) => ({ n, avg: n ? Math.round(heatSum[dow][h] / n) : null })));
+  const gStat = (x) => ({ plays: x.plays, avgScore: avg(x.sumScore, x.plays), accuracy: recRate(x.solved, x.shown), noMissRate: recRate(x.noMiss, x.plays), extPerPlay: x.plays ? Math.round((x.ext / x.plays) * 10) / 10 : null });
+
+  return [200, {
+    overview: {
+      plays: ov.plays, totalMs: ov.totalMs, totalScore: ov.totalScore, avgScore: avg(ov.totalScore, ov.plays), bestScore: ov.bestScore, bestSingle: ov.bestSingle,
+      shown: ov.shown, solved: ov.solved, misses: ov.misses, accuracy: recRate(ov.solved, ov.shown),
+      avgSolveMs: avg(ov.solveMs, ov.solved), maxCombo: ov.maxCombo, maxNoMissRun: streakMax,
+      noMissRate: recRate(ov.noMissPlays, ov.plays), extTotal: ov.extTotal,
+    },
+    byLevel: byLevel.map((l) => ({ level: l.level, plays: l.plays, best: l.best, avgScore: avg(l.sumScore, l.plays), accuracy: recRate(l.solved, l.shown), noMissRate: recRate(l.noMiss, l.plays) })),
+    gauge: { on: gStat(gauge.on), off: gStat(gauge.off) },
+    trend,
+    heat,
+    digits: REC_DIG.map((k) => ({ digit: Number(k), shown: digits[k].shown, solved: digits[k].solved, missed: digits[k].missed, accuracy: acc(digits[k]), avgSolveMs: avg(digits[k].ms, digits[k].solved) })),
+    props: REC_PROPS.map((k) => ({ name: k, shown: props[k].shown, solved: props[k].solved, missed: props[k].missed, accuracy: acc(props[k]) })),
+    factors: REC_FACT.map((k) => ({ factor: Number(k), shown: factors[k].shown, solved: factors[k].solved, missed: factors[k].missed, accuracy: acc(factors[k]) })),
+    missBy: { first: missFirst, last: missLast },
+    extension: { total: ov.extTotal, perPlay: ov.plays ? Math.round((ov.extTotal / ov.plays) * 10) / 10 : null, tiers: extTiers },
+    scoreHist: scoreHist.map((n, i) => ({ from: i * 10000, to: i === 9 ? null : (i + 1) * 10000 - 1, count: n })),
+    comboHist: comboHist.map((n, i) => ({ from: i * 5, to: i === 7 ? null : i * 5 + 4, count: n })),
+    growth,
+  }];
+}
+
 // ===================== RANKED BATTLE(ランクマッチ) 共通処理 =====================
 // ランク: 0 EUCLID / 1 FERMAT / 2 EULER / 3 GAUSS / 4 RIEMANN。降格なし。閾値を超えたら繰り越して昇格。
 // ランク情報はログインアカウント(uid)に紐づく。ラウンドの進行・採点・切断判定はすべてサーバーが決める。
@@ -720,6 +923,19 @@ export default {
         if (!g || (uid !== g.a && uid !== g.b)) return json({ error: 'game' }, 404);
         if (!g.finalized) await rkFinalize(env, g, uid === g.a ? g.b : g.a, 'forfeit');
         return json({ ok: true });
+      }
+
+      // ---- プレイ記録(ログイン必須。ゲストは端末内のみ) ----
+      if (url.pathname.startsWith('/api/rec/') && req.method === 'POST') {
+        const b = await req.json().catch(() => null);
+        const uid = await uidFromToken(env, b?.token);
+        if (!uid) return json({ error: 'auth' }, 401, { 'Cache-Control': 'no-store' });
+        const op = url.pathname.slice('/api/rec/'.length);
+        const fn = { add: recAdd, list: recList, detail: recDetail, delete: recDelete }[op];
+        if (op === 'analysis') { const [st, obj] = await recAnalysis(env, uid); return json(obj, st, { 'Cache-Control': 'no-store' }); }
+        if (!fn) return json({ error: 'not found' }, 404);
+        const [st, obj] = await fn(b, env, uid);
+        return json(obj, st, { 'Cache-Control': 'no-store' });
       }
 
       return json({ error: 'not found' }, 404);

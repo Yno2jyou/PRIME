@@ -117,7 +117,7 @@ transition:transform .17s cubic-bezier(.2,.8,.2,1),font-size .17s cubic-bezier(.
 @media (prefers-reduced-motion:reduce){.rd>*{animation:none!important}.rd .n{opacity:1}}
 .row{display:flex;gap:28px;margin-top:56px}
 /* ---- THEME BUTTON (TOPのみ) ---- */
-#thm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:14px;width:40px;height:40px;padding:0;display:grid;place-items:center;
+#thm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:14px;width:40px;height:40px;padding:0;display:grid;place-items:center;
 background:transparent;color:inherit;border:1px solid var(--line);border-radius:9px;cursor:pointer;opacity:.5;font:inherit;outline:0;touch-action:manipulation}
 #thm:active{opacity:1}
 
@@ -305,7 +305,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 /* 歯車とプレイヤー名を少し大きく(同じ高さの行で揃える) */
 #gear{width:46px;height:46px}
 #gear svg{width:26px;height:26px}
-#who{height:46px;font-size:14px;line-height:46px}
+#who{height:46px;font-size:14px;line-height:1}
+#who .pn.ul,#who .nl.ul{padding-bottom:3px}
 
 /* 分析画面(PC): 画面を広く使い、文字を大きく。項目は段をまたいで切れない */
 @media (min-width:900px){
@@ -323,6 +324,17 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  .an-card{font-size:12px;margin:6px 22px 6px 0}
  .an-card b{font-size:30px}
  #anaBody .heat i{min-height:14px}
+}
+
+/* 分析画面(PC): 画面幅いっぱいに使い、列数を画面幅に応じて増やす */
+@media (min-width:900px){
+ #ana>.bd{width:100%;max-width:none;align-self:stretch;padding:calc(env(safe-area-inset-top,0px) + 56px) 4vw calc(env(safe-area-inset-bottom,0px) + 56px)}
+ #anaBody{column-count:2;column-gap:4vw}
+ .an-blk{margin-bottom:34px}
+ .an-card{margin:10px 28px 10px 0}
+}
+@media (min-width:1400px){
+ #anaBody{column-count:3;column-gap:3vw}
 }
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">

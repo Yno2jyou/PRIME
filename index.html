@@ -393,6 +393,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="set-row"><b>PLAY FONT</b><span class="link" id="setFont">SELECT</span></div>
  <div class="set-row"><b>RECORDS</b><span class="link" id="setRec">VIEW</span></div>
  <div class="set-row"><b>ANALYSIS</b><span class="link" id="setAna">VIEW</span></div>
+ <div class="set-row"><b>BGM</b><span class="link" id="setBgm">ON</span></div>
+ <div class="set-row"><b>BGM VOLUME</b><span><span class="link" id="setVolDn">−</span> <span id="setVol">60%</span> <span class="link" id="setVolUp">+</span></span></div>
  <div class="set-row"><b>ACCOUNT</b><span id="setAcc" style="font-size:11px;opacity:.7;text-align:right;max-width:70%;overflow-wrap:anywhere"></span></div>
  <div class="set-row"><b>DEVICE</b><span class="link" id="setClear" style="color:var(--neg)">CLEAR DEVICE DATA</span></div>
  <div class="link" id="setBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">TOP</div>
@@ -1021,6 +1023,30 @@ $('cy').onclick=toTop;
 const API='https://prime.yno2jyou.workers.dev';
 async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
  if(!r.ok){const e=new Error('http');e.code=r.status;throw e}return r.json()}
+// ===================== BGM =====================
+// 同じフォルダ(GitHub上でHTMLと同じ場所)に置いた音楽を再生する。ファイルはHTMLに埋め込まない。
+//  Neon_Rumble.mp3  : スタート〜プレイ〜結果表示(ループ)
+//  Open_Sequence.mp3: 起動アニメーション後の、プレイ以外の全画面(ループ)
+const BGM_NEON_STATES=['starting','count','play','pause','over','end','twres','nmres'];
+const BGM={neon:new Audio('Neon_Rumble.mp3'),open:new Audio('Open_Sequence.mp3'),cur:null};
+BGM.neon.loop=true;BGM.open.loop=true;BGM.neon.volume=0.6;BGM.open.volume=0.6;
+const LSX=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const bgmGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const bgmPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const bgmOn=()=>bgmGet('prime_bgm')!=='0';
+const bgmVol=()=>{const v=parseInt(bgmGet('prime_bgm_vol'),10);return Number.isFinite(v)?Math.min(100,Math.max(0,v)):60};
+function bgmApply(){BGM.neon.volume=BGM.open.volume=bgmVol()/100}
+function bgmSync(){
+  bgmApply();
+  if(!bgmOn()){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
+  // 起動アニメーション・ログイン画面では鳴らさない
+  const want=BGM_NEON_STATES.includes(state)?'neon':(state==='intro'||state==='name')?null:'open';
+  if(want===BGM.cur)return;
+  if(BGM.cur)BGM[BGM.cur].pause();
+  BGM.cur=want;
+  if(want)BGM[want].play().catch(()=>{BGM.cur=null}); // 自動再生が止められた場合は次回の同期で再試行
+}
+setInterval(bgmSync,250);
 // ===================== プレイ記録・分析(クライアント) =====================
 // ゲスト: 記録は端末内(localStorage: prime_rec_guest)に保存。ログイン中: サーバー(/api/rec/*)に保存。
 // 1問ごとの詳細は recJudge で端末内に集計し、1プレイ分のサマリーだけを送る。
@@ -1070,21 +1096,21 @@ function recEnd(){
   if(recLogged())recRemote(play);else recGuestSave(play);
 }
 function recGuestSave(play){
-  let a=[];try{a=JSON.parse(LS(REC_GUEST_KEY)||'[]')}catch(e){}
-  a.unshift(Object.assign({ts:play.playedAt},play));LS(REC_GUEST_KEY,JSON.stringify(a.slice(0,REC_GUEST_MAX)));
+  let a=[];try{a=JSON.parse(LSX(REC_GUEST_KEY)||'[]')}catch(e){}
+  a.unshift(Object.assign({ts:play.playedAt},play));LSX(REC_GUEST_KEY,JSON.stringify(a.slice(0,REC_GUEST_MAX)));
 }
 async function recRemote(play){
   try{await call('rec/add',{token:authToken,play})}catch(e){if(!e.code)recQueuePush(play)} // 通信失敗のみ再送キューへ。サーバーが拒否したものは捨てる
 }
-function recQueuePush(play){let q=[];try{q=JSON.parse(LS(REC_Q_KEY)||'[]')}catch(e){}q.push(play);LS(REC_Q_KEY,JSON.stringify(q.slice(-REC_Q_MAX)))}
+function recQueuePush(play){let q=[];try{q=JSON.parse(LSX(REC_Q_KEY)||'[]')}catch(e){}q.push(play);LSX(REC_Q_KEY,JSON.stringify(q.slice(-REC_Q_MAX)))}
 async function recFlush(){
-  if(!recLogged())return;let q=[];try{q=JSON.parse(LS(REC_Q_KEY)||'[]')}catch(e){}
+  if(!recLogged())return;let q=[];try{q=JSON.parse(LSX(REC_Q_KEY)||'[]')}catch(e){}
   if(!q.length)return;const keep=[];
   for(const p of q){try{await call('rec/add',{token:authToken,play:p})}catch(e){if(!e.code)keep.push(p)}}
-  LS(REC_Q_KEY,JSON.stringify(keep));
+  LSX(REC_Q_KEY,JSON.stringify(keep));
 }
 // 一覧・詳細・分析の取得(ログイン中はサーバー、ゲストは端末内)
-function recLocal(){try{return JSON.parse(LS(REC_GUEST_KEY)||'[]')}catch(e){return[]}}
+function recLocal(){try{return JSON.parse(LSX(REC_GUEST_KEY)||'[]')}catch(e){return[]}}
 async function recLoadList(){
   if(recLogged()){await recFlush();try{const r=await call('rec/list',{token:authToken,limit:50});return{src:'account',plays:r.plays}}catch(e){return{src:'account',plays:[],err:1}}}
   return{src:'device',plays:recLocal().map(p=>({id:p.id,ts:p.ts,level:p.level,gauge:p.gauge,score:p.score,dur:p.dur,shown:p.summary.shown,solved:p.summary.solved,misses:p.summary.misses,maxCombo:p.summary.maxCombo,bestSingle:p.summary.bestSingle,ext:p.summary.ext.count}))};
@@ -1156,13 +1182,15 @@ function renderSet(){
   put('setThm',isDark()?'DARK':'LIGHT');
   put('setFx',fxOnNow()?'ON':'OFF');
   put('setGauge',$('gaugeTog').textContent);
+  put('setBgm',bgmOn()?'ON':'OFF');
+  put('setVol',bgmVol()+'%');
   $('setAcc').textContent=recLogged()?'LOGGED IN: '+(PN||''):'ゲスト（記録は端末内に保存）';
 }
 function setThemeShared(d){
   const root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
   if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
   if(tc)tc.setAttribute('content',d?'#000000':'#ffffff');
-  LS('prime_theme',d?'dark':'light');renderSet();
+  LSX('prime_theme',d?'dark':'light');renderSet();
 }
 function anaBars(items){
   return items.map(x=>'<div class="an-row"><span class="an-l">'+x.l+'</span><span class="an-bar"><i style="width:'+(x.v??0)+'%"></i></span><span class="an-v">'+(x.v==null?'—':x.v+'%')+(x.n!=null?' <span class="an-n">'+x.n+'</span>':'')+'</span></div>').join('');
@@ -1242,11 +1270,14 @@ $('anaBack').onclick=()=>{state='set';show('set');renderSet()};
 $('setThm').onclick=()=>{setThemeShared(!isDark())};
 $('setFx').onclick=()=>{const on=fxOnNow();$('fxSel').querySelector(on?'.fs[data-v="0"]':'.fs[data-v="1"]').click();renderSet()};
 $('setGauge').onclick=()=>{$('gaugeTog').click();renderSet()};
+$('setBgm').onclick=()=>{bgmPut('prime_bgm',bgmOn()?'0':'1');bgmSync();renderSet()};
+$('setVolDn').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.max(0,bgmVol()-10)));bgmSync();renderSet()};
+$('setVolUp').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.min(100,bgmVol()+10)));bgmSync();renderSet()};
 $('setFont').onclick=()=>{$('dexBtn').click()};
 $('setRec').onclick=openRecords;
 $('setAna').onclick=openAna;
 $('recAna').onclick=openAna;
-$('setClear').onclick=()=>{if(recLogged())return;if(confirm('Delete all records saved on this device?'))LS(REC_GUEST_KEY,'[]')};
+$('setClear').onclick=()=>{if(recLogged())return;if(confirm('Delete all records saved on this device?'))LSX(REC_GUEST_KEY,'[]')};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(state==='set')$('setBack').click();else if(state==='rec')$('recBack').click();else if(state==='ana')$('anaBack').click()});
 
 // ---- 記録: ログイン中はアカウント(サーバー)、ゲストは端末内(localStorage)。ローカルの記録は合算しない ----

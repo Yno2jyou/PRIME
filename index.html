@@ -301,6 +301,29 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #gear{width:40px;height:40px}
 /* 設定・記録・分析: 内容が長くても上端が切れないように、上から並べて縦スクロール */
 #set,#rec,#ana{justify-content:flex-start!important;align-items:stretch!important}
+
+/* 歯車とプレイヤー名を少し大きく(同じ高さの行で揃える) */
+#gear{width:46px;height:46px}
+#gear svg{width:26px;height:26px}
+#who{height:46px;font-size:14px;line-height:46px}
+
+/* 分析画面(PC): 画面を広く使い、文字を大きく。項目は段をまたいで切れない */
+@media (min-width:900px){
+ #ana .bd{max-width:1640px;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 56px)}
+ #anaBody{column-count:2;column-gap:36px}
+ .an-blk{break-inside:avoid;margin-bottom:26px}
+ #anaBody .an-blk>.an-sec{break-after:avoid;font-size:12px;margin:0 0 10px}
+ .an-row{font-size:15px;white-space:nowrap;margin:7px 0}
+ .an-l{width:120px}
+ .an-v{width:150px}
+ .an-n{font-size:13px}
+ .an-bar{height:9px}
+ .an-cols{height:150px}
+ .an-axis{font-size:12px}
+ .an-card{font-size:12px;margin:6px 22px 6px 0}
+ .an-card b{font-size:30px}
+ #anaBody .heat i{min-height:14px}
+}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -320,8 +343,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 <div class="screen" id="delconf"><div style="font-size:13px;letter-spacing:.15em;font-weight:300;text-align:center;padding:0 24px">アカウントを削除しますか？<br><span style="display:block;font-size:10px;opacity:.45;letter-spacing:.12em;margin-top:12px">進捗・スコアは復元できません</span></div>
  <div class="row" style="margin-top:36px"><div class="link" id="delYes" style="color:var(--neg)">削除する</div><div class="link" id="delNo" style="opacity:.5">キャンセル</div></div></div>
 <div class="screen" id="top">
- <div class="link" id="who" style="position:absolute;top:env(safe-area-inset-top,0px);left:62px;margin:0"></div>
- <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:62px;margin-top:30px;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
+ <div class="link" id="who" style="position:absolute;top:env(safe-area-inset-top,0px);left:68px;margin:0"></div>
+ <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 46px);left:68px;margin:0;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
  <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button><button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.16 4.01 L10.28 1.14 L13.72 1.14 L13.84 4.01 L16.35 5.05 L18.47 3.10 L20.90 5.53 L18.95 7.65 L19.99 10.16 L22.86 10.28 L22.86 13.72 L19.99 13.84 L18.95 16.35 L20.90 18.47 L18.47 20.90 L16.35 18.95 L13.84 19.99 L13.72 22.86 L10.28 22.86 L10.16 19.99 L7.65 18.95 L5.53 20.90 L3.10 18.47 L5.05 16.35 L4.01 13.84 L1.14 13.72 L1.14 10.28 L4.01 10.16 L5.05 7.65 L3.10 5.53 L5.53 3.10 L7.65 5.05 Z M15.57 11.53 L15.48 11.07 L15.33 10.62 L15.12 10.20 L14.86 9.81 L14.55 9.45 L14.19 9.14 L13.80 8.88 L13.38 8.67 L12.93 8.52 L12.47 8.43 L12.00 8.40 L11.53 8.43 L11.07 8.52 L10.62 8.67 L10.20 8.88 L9.81 9.14 L9.45 9.45 L9.14 9.81 L8.88 10.20 L8.67 10.62 L8.52 11.07 L8.43 11.53 L8.40 12.00 L8.43 12.47 L8.52 12.93 L8.67 13.38 L8.88 13.80 L9.14 14.19 L9.45 14.55 L9.81 14.86 L10.20 15.12 L10.62 15.33 L11.07 15.48 L11.53 15.57 L12.00 15.60 L12.47 15.57 L12.93 15.48 L13.38 15.33 L13.80 15.12 L14.19 14.86 L14.55 14.55 L14.86 14.19 L15.12 13.80 L15.33 13.38 L15.48 12.93 L15.57 12.47 L15.60 12.00 Z"/></svg></button>
  <h1 id="titleH1" class="logo"><span class="wm">PRIME</span></h1><div class="sub" style="margin:12px 0 28px .3em">47 SECONDS</div>
  <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:28px"></div>
@@ -353,7 +376,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="set-row"><b>RECORDS</b><span class="link" id="setRec">VIEW</span></div>
  <div class="set-row"><b>ANALYSIS</b><span class="link" id="setAna">VIEW</span></div>
  <div class="set-row"><b>ACCOUNT</b><span id="setAcc" style="font-size:11px;opacity:.7;text-align:right;max-width:70%;overflow-wrap:anywhere"></span></div>
- <div class="set-row"><b>DEVICE</b><span class="link" id="setClear">CLEAR DEVICE DATA</span></div>
+ <div class="set-row"><b>DEVICE</b><span class="link" id="setClear" style="color:var(--neg)">CLEAR DEVICE DATA</span></div>
  <div class="link" id="setBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">TOP</div>
 </div></div>
 <div class="screen" id="rec"><div class="bd" style="text-align:left;max-width:460px;margin:0 auto">
@@ -1164,6 +1187,8 @@ function renderAna(a){
   h+='<div class="an-sec">SCORE DISTRIBUTION</div>'+anaCols(a.scoreHist.map(x=>x.count),'0','10万~');
   h+='<div class="an-sec">COMBO DISTRIBUTION</div>'+anaCols(a.comboHist.map(x=>x.count),'0','35~');
   h+='<div class="an-sec">EXTENSION</div>'+anaBars([{l:'+1S',v:null,n:a.extension.tiers[0]+'回'},{l:'+2S',v:null,n:a.extension.tiers[1]+'回'},{l:'+3S',v:null,n:a.extension.tiers[2]+'回'}]);
+  const secs=h.split('<div class="an-sec">');secs.shift();
+  h=secs.map(p=>'<div class="an-blk"><div class="an-sec">'+p+'</div>').join('');
   $b.innerHTML=h;
 }
 function renderRecList(d){

@@ -340,6 +340,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 @media (min-width:1200px){
  #anaBody{column-count:3}
 }
+/* 結果スコア: 改行させず、装飾の多いフォントの上下左右が欠けないよう余白を確保 */
+#rs{white-space:nowrap;flex-shrink:0;line-height:1.2;padding:0 .08em}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -3115,6 +3117,29 @@ $('dexBtn').onclick=()=>{selN=0;$('dxInfo').textContent='\u00a0';state='dex';sho
 $('dxBack').onclick=()=>{state='top';show('top')};
 addEventListener('keydown',e=>{if(state==='dex'&&e.key==='Escape')$('dxBack').click()});
 applyFont(LS('prime_font')||'def',1);
+})();
+</script>
+<script>
+// スコア表示: フォントの字幅が広くても画面内に収まるよう、はみ出す分だけ文字を縮小する
+(function(){
+ const rs=document.getElementById('rs'),sc=document.getElementById('sc'),tm=document.getElementById('tm');
+ const width=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
+ function fit(e,max){
+  e.style.fontSize='';
+  for(let i=0;i<3;i++){const w=width(e);if(!w||max<=0||w<=max)return;e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*max/w*.98)+'px'}
+ }
+ function all(){
+  const W=document.documentElement.clientWidth;
+  fit(rs,W*.86);
+  fit(sc,(W-width(tm))/2-30); // 中央のタイマーに重ならない幅
+ }
+ let q=0;const run=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all()})};
+ const mo=new MutationObserver(run);
+ [rs,sc].forEach(e=>mo.observe(e,{childList:true,characterData:true,subtree:true}));
+ mo.observe(document.documentElement,{attributes:true,attributeFilter:['style']}); // フォント切替
+ ['end','game'].forEach(id=>mo.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']}));
+ addEventListener('resize',run);
+ if(document.fonts){document.fonts.ready.then(run);document.fonts.addEventListener('loadingdone',run)}
 })();
 </script>
 </body></html>

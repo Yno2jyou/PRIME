@@ -356,6 +356,28 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #gaugeSel{align-items:flex-end!important}
 #playFontSel>b,#gaugeSel>b{display:block!important;margin:0!important;white-space:nowrap}
 #playFontSel>.link,#gaugeSel>.link{padding:2px 0!important;margin:0!important}
+
+/* 分析画面(PC): 画面の横幅いっぱいに広げ、文字を大きくして読みやすく */
+@media (min-width:900px){
+ #ana{left:0;right:0;width:100%}
+ #ana>.bd{width:100%!important;max-width:none!important;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 64px) 3vw calc(env(safe-area-inset-bottom,0px) + 64px)!important;box-sizing:border-box}
+ #anaBody{width:100%;max-width:none;column-count:2;column-gap:3vw;column-fill:auto}
+ #anaBody .an-sec{font-size:13px;letter-spacing:.16em;margin:0 0 12px}
+ .an-row{font-size:18px;margin:8px 0;gap:12px}
+ .an-l{width:150px;font-size:18px}
+ .an-v{width:180px;font-size:18px}
+ .an-n{font-size:15px}
+ .an-bar{height:10px}
+ .an-cols{height:180px}
+ .an-axis{font-size:14px}
+ .an-card{font-size:14px;margin:12px 36px 12px 0}
+ .an-card b{font-size:38px}
+ .an-blk{margin-bottom:40px}
+ #anaBody .heat i{min-height:20px}
+}
+@media (min-width:1200px){
+ #anaBody{column-count:3}
+}
 </style></head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>

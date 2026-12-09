@@ -656,14 +656,10 @@ function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
 // ゲージ延長音: スケール内5度上行の2音（操作SFXと同系ベル・中域・短め）
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
-function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();const t0=A.currentTime+.02,k=.9+.1*st;
- // 時間延長音: 低中域の温かい2音(A3→E4・上行5度)を、柔らかいシンセ質感で。高音ベル/金属音なし・約0.7秒
- const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;lp.Q.value=.4;lp.connect(SG||A.destination);
- const nt=(f,at,len,v)=>{const t=t0+at,g=A.createGain();
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.035);g.gain.setTargetAtTime(v*.55,t+.05,.09);g.gain.setTargetAtTime(.0001,t+len*.5,len*.22);
-  g.connect(lp);
-  [['sine',f,0,1],['triangle',f,5,.45],['sine',f*2,-4,.12]].forEach(([ty,fr,dt,a])=>{const o=A.createOscillator(),og=A.createGain();o.type=ty;o.frequency.value=fr;o.detune.value=dt;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+len+.05)})};
- nt(220,0,.4,.075*k);nt(329.63,.2,.5,.085*k)}catch(e){}}
+function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();
+ // 時間延長音: 起動アニメーションの効果音の最後の一音(余韻のある和音)を、起動時と同じ長さで鳴らす
+ const F=FANS[THEME-1],L=F.s[F.s.length-1],t=A.currentTime+.02,sp=60/F.bpm*1.5,k=.9+.1*st,a=[].concat(L[1]),g=L[3]==null?1:L[3];
+ a.forEach(x=>voice(x,t,L[2]*sp,F.v*k*g/Math.sqrt(a.length),F.w,F.sus,F.bell))}catch(e){}}
 // 延長の演出: 数字の拡大フラッシュ・+N秒ラベル・画面の一瞬の明滅・タイマーとゲージの弾み・振動
 function gaugeBurst(st){recExt(st);
  const add=GAUGE_ADD[st-1]/1000,tm=$('tm'),tg=$('tg');
@@ -713,7 +709,24 @@ function intro(){
  const N=pr.reduce((a,b)=>a*b),q=[N];pr.forEach((p,i)=>q.push(q[i]/p));
  field.innerHTML='';toks=[];cd.textContent='';state='intro';gameEl.classList.add('intro');show('game');
  const W=field.clientWidth,H=field.clientHeight,rn=nP+1;
- const s=Math.min(H*.11,W*.12),rh=s*1.5,dw=s*.58,pw=dw*Math.max(...pr.map(p=>String(p).length))+s*.6,nw=dw*String(N).length+s*.8,bw=pw+nw,bh=rh*rn;
+ // フォントごとの字幅・字高を実測し、線が数字・素数に被らないよう配置する
+ const ff=getComputedStyle(document.body).fontFamily;
+ const meas=(t,z,wt,ls)=>{const e=document.createElement('span');e.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0;font-size:'+z+'px;font-weight:'+wt+';letter-spacing:'+ls;e.textContent=String(t);document.body.appendChild(e);const w=e.getBoundingClientRect().width;e.remove();return w};
+ let s=Math.min(H*.11,W*.12),rh,pw,nw,bw,bh,cTop,cH,lY;
+ for(let g=0;g<4;g++){
+  const nW=Math.max(...q.map(x=>meas(x,s,200,'-.02em')))*1.04,pW=Math.max(...pr.map(p=>meas(p,s*.78,300,'0')))*1.18;
+  let fa=s*.9,fd=s*.25,ia=s*.75,idn=0;
+  try{const c=intro.cv||(intro.cv=document.createElement('canvas').getContext('2d'));c.font='200 '+s+'px '+ff;const m=c.measureText('0123456789');
+   if(m.fontBoundingBoxAscent!=null){fa=m.fontBoundingBoxAscent;fd=m.fontBoundingBoxDescent}else{fa=m.actualBoundingBoxAscent;fd=m.actualBoundingBoxDescent}
+   ia=m.actualBoundingBoxAscent;idn=m.actualBoundingBoxDescent}catch(e){}
+  const bl=(fa-fd)/2,inkT=bl-ia,inkB=bl+idn,ih=inkB-inkT; // 行の中心を基準にした数字の上端・下端
+  rh=Math.max(s*1.5,ih+s*.55);
+  lY=rh/2+inkB+(rh-ih)*.22;
+  cTop=Math.max(0,rh/2+inkT-s*.04);cH=Math.max(s*.4,lY-cTop);
+  pw=pW+s*.32+s*.06;nw=nW+s*.35+s*.34+s*.14;bw=pw+nw;bh=rh*rn;
+  if(bw<=W*.94&&bh<=H*.94)break;
+  s*=Math.min(W*.94/bw,H*.94/bh)*.98;
+ }
  const box=document.createElement('div');
  box.style.cssText='position:absolute;left:'+(W-bw)/2+'px;top:'+(H-bh)/2+'px;width:'+bw+'px;height:'+bh+'px;color:var(--fg)';
  field.appendChild(box);
@@ -724,9 +737,9 @@ function intro(){
   num.push(add(flex+'left:'+pw+'px;top:'+i*rh+'px;width:'+nw+'px;height:'+rh+'px;padding-right:'+s*.35+'px;font-size:'+s+'px;font-weight:200;letter-spacing:-.02em;opacity:0;transform:translateY(10px);transition:opacity .22s ease-out,transform .22s ease-out',q[i]));
   if(i<nP){
    pri.push(add(flex+'left:0;top:'+i*rh+'px;width:'+pw+'px;height:'+rh+'px;padding-right:'+s*.32+'px;font-size:'+s*.78+'px;font-weight:300;opacity:0;transform:scale(.55);transform-origin:right center;transition:opacity .12s,transform .2s cubic-bezier(.2,1.4,.4,1)',pr[i]));
-   {const ch=rh*.8,cw=s*.34,e=add('left:'+pw+'px;top:'+(i*rh+rh*.08)+'px;width:'+cw+'px;height:'+ch+'px;opacity:.6;transform:scaleY(0);transform-origin:top;transition:transform .12s ease-out,opacity .4s');
+   {const ch=cH,cw=s*.34,e=add('left:'+pw+'px;top:'+(i*rh+cTop)+'px;width:'+cw+'px;height:'+ch+'px;opacity:.6;transform:scaleY(0);transform-origin:top;transition:transform .12s ease-out,opacity .4s');
     e.innerHTML='<svg width="'+cw+'" height="'+ch+'" viewBox="0 0 '+cw+' '+ch+'" style="overflow:visible;display:block"><path d="M0 0C'+cw*1.33+' '+ch*.22+' '+cw*1.33+' '+ch*.78+' 0 '+ch+'" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';vl.push(e)}
-   hl.push(add('left:'+pw+'px;top:'+(i*rh+rh*.88)+'px;width:'+nw+'px;height:1px;background:currentColor;opacity:.6;transform:scaleX(0);transform-origin:left;transition:transform .14s ease-out,opacity .4s'))}
+   hl.push(add('left:'+pw+'px;top:'+(i*rh+lY)+'px;width:'+nw+'px;height:1px;background:currentColor;opacity:.6;transform:scaleX(0);transform-origin:left;transition:transform .14s ease-out,opacity .4s'))}
  }
  const showNum=i=>{num[i].style.opacity='1';num[i].style.transform='none'};
  requestAnimationFrame(()=>requestAnimationFrame(()=>{num[0].style.transition='opacity .45s ease-out,transform .45s ease-out';showNum(0)}));

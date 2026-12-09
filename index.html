@@ -715,11 +715,14 @@ function intro(){
  let s=Math.min(H*.11,W*.12),rh,pw,nw,bw,bh,cTop,cH,lY;
  for(let g=0;g<4;g++){
   const nW=Math.max(...q.map(x=>meas(x,s,200,'-.02em')))*1.04,pW=Math.max(...pr.map(p=>meas(p,s*.78,300,'0')))*1.18;
-  let fa=s*.9,fd=s*.25,ia=s*.75,idn=0;
-  try{const c=intro.cv||(intro.cv=document.createElement('canvas').getContext('2d'));c.font='200 '+s+'px '+ff;const m=c.measureText('0123456789');
-   if(m.fontBoundingBoxAscent!=null){fa=m.fontBoundingBoxAscent;fd=m.fontBoundingBoxDescent}else{fa=m.actualBoundingBoxAscent;fd=m.actualBoundingBoxDescent}
+  let ia=s*.8,idn=s*.2,bl=s*.3;
+  try{const c=intro.cv||(intro.cv=document.createElement('canvas').getContext('2d'));c.font='200 '+s+'px '+ff;const m=c.measureText('0123456789'+q.join(''));
    ia=m.actualBoundingBoxAscent;idn=m.actualBoundingBoxDescent}catch(e){}
-  const bl=(fa-fd)/2,inkT=bl-ia,inkB=bl+idn,ih=inkB-inkT; // 行の中心を基準にした数字の上端・下端
+  try{ // 実際の行と同じ並びで、ベースラインの位置(行の中心から下へ)を測る
+   const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;display:flex;align-items:center;height:'+s*3+'px;font-size:'+s+'px;font-weight:200';
+   const t=document.createElement('div');t.style.cssText='white-space:nowrap';t.textContent='0';const mk=document.createElement('span');mk.style.cssText='display:inline-block;width:0;height:0';t.appendChild(mk);d.appendChild(t);document.body.appendChild(d);
+   bl=mk.getBoundingClientRect().bottom-(d.getBoundingClientRect().top+s*1.5);d.remove()}catch(e){}
+  const pad=s*.06,inkT=bl-ia-pad,inkB=bl+idn+pad,ih=inkB-inkT; // 行の中心を基準にした数字の上端・下端
   rh=Math.max(s*1.5,ih+s*.55);
   lY=rh/2+inkB+(rh-ih)*.22;
   cTop=Math.max(0,rh/2+inkT-s*.04);cH=Math.max(s*.4,lY-cTop);

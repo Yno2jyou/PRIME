@@ -656,7 +656,14 @@ function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
 // ゲージ延長音: スケール内5度上行の2音（操作SFXと同系ベル・中域・短め）
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
-function gaugeSfx(st){try{ac();const b=2+st*2,v=.1+.03*st;[0,4,7,12].forEach((d,k)=>GV('t',b+d,k*.055,.22+.04*st,v))}catch(e){}}
+function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();const t0=A.currentTime+.02,k=.9+.1*st;
+ // 時間延長音: 低中域の温かい2音(A3→E4・上行5度)を、柔らかいシンセ質感で。高音ベル/金属音なし・約0.7秒
+ const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;lp.Q.value=.4;lp.connect(SG||A.destination);
+ const nt=(f,at,len,v)=>{const t=t0+at,g=A.createGain();
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.035);g.gain.setTargetAtTime(v*.55,t+.05,.09);g.gain.setTargetAtTime(.0001,t+len*.5,len*.22);
+  g.connect(lp);
+  [['sine',f,0,1],['triangle',f,5,.45],['sine',f*2,-4,.12]].forEach(([ty,fr,dt,a])=>{const o=A.createOscillator(),og=A.createGain();o.type=ty;o.frequency.value=fr;o.detune.value=dt;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+len+.05)})};
+ nt(220,0,.4,.075*k);nt(329.63,.2,.5,.085*k)}catch(e){}}
 // 延長の演出: 数字の拡大フラッシュ・+N秒ラベル・画面の一瞬の明滅・タイマーとゲージの弾み・振動
 function gaugeBurst(st){recExt(st);
  const add=GAUGE_ADD[st-1]/1000,tm=$('tm'),tg=$('tg');
@@ -1025,10 +1032,10 @@ async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',hea
  if(!r.ok){const e=new Error('http');e.code=r.status;throw e}return r.json()}
 // ===================== BGM =====================
 // 同じフォルダ(GitHub上でHTMLと同じ場所)に置いた音楽を再生する。ファイルはHTMLに埋め込まない。
-//  Neon_Rumble.mp3  : スタート〜プレイ〜結果表示(ループ)
+//  Precision_Pulse.mp3: スタート〜プレイ〜結果表示(ループ)。スコア画面を閉じて再プレイするたびに先頭から再生
 //  Open_Sequence.mp3: 起動アニメーション後の、プレイ以外の全画面(ループ)
 const BGM_NEON_STATES=['starting','count','play','pause','over','end','twres','nmres'];
-const BGM={neon:new Audio('Neon_Rumble.mp3'),open:new Audio('Open_Sequence.mp3'),cur:null};
+const BGM={neon:new Audio('Precision_Pulse.mp3'),open:new Audio('Open_Sequence.mp3'),cur:null};
 BGM.neon.loop=true;BGM.open.loop=true;BGM.neon.volume=0.6;BGM.open.volume=0.6;
 BGM.neon.preload='auto';BGM.open.preload='auto';
 const LSX=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
@@ -1040,13 +1047,13 @@ function bgmApply(){BGM.neon.volume=BGM.open.volume=bgmVol()/100}
 function bgmSync(){
   bgmApply();
   // 「starting」に入った時点(スタート・再プレイ)で、音楽を先頭から掛け直す
-  const enter=state==='starting'&&BGM.prev!=='starting';
+  const enter=(state==='starting'&&BGM.prev!=='starting')||(BGM_NEON_STATES.includes(state)&&state!=='end'&&state!=='twres'&&state!=='nmres'&&state!=='over'&&BGM.run!==runId);BGM.run=runId;
   BGM.prev=state;
   if(!bgmOn()){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
   if(enter){
     if(BGM.cur)BGM[BGM.cur].pause();
     BGM.neon.currentTime=0;BGM.cur='neon';
-    BGM.neon.play().catch(e=>{console.warn('BGM: Neon_Rumble.mp3 を再生できません:',e&&e.name,e&&e.message);BGM.cur=null});
+    BGM.neon.play().catch(e=>{console.warn('BGM: Precision_Pulse.mp3 を再生できません:',e&&e.name,e&&e.message);BGM.cur=null});
     return;
   }
   // 起動アニメーション・ログイン画面では鳴らさない

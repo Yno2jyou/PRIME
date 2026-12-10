@@ -109,7 +109,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-10.1';
+const VER = '2026-12-10.2';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================
@@ -703,7 +703,7 @@ export default {
         for (let i = 0; i < 30; i++) {
           const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
           const r = await env.DB.prepare('INSERT OR IGNORE INTO rooms (code,level,seed,created,host,started) VALUES (?,?,?,?,?,0)')
-            .bind(code, level, seed, now, String(cid)).run();
+            .bind(code, 50 + level, seed, now, String(cid)).run();
           if (r.meta.changes) return json({ code, level });
         }
         return json({ error: 'busy' }, 503);
@@ -749,7 +749,7 @@ export default {
           'INSERT INTO room_runs (sid,room,cid,name,seed,round,created,used) SELECT ?,?,?,?,?,?,?,0 WHERE NOT EXISTS (SELECT 1 FROM room_runs WHERE room=? AND cid=? AND round=?)'
         ).bind(sid, c, d, cleanName(name), rm.seed >>> 0, rm.started, now, c, d, rm.started).run();
         if (!ins.meta.changes) return json({ error: 'played' }, 409);
-        return json({ id: sid, level: rm.level, seed: rm.seed >>> 0 });
+        return json({ id: sid, level: rm.level >= 50 ? rm.level - 50 : rm.level, seed: rm.seed >>> 0 });
       }
 
       // ---- 部屋の状況(結果一覧 = 1人1行のベスト)。cid は他人に見せない ----
@@ -766,7 +766,7 @@ export default {
         let here = null; // テーブルが無い場合でも他の機能を止めない
         try { here = (await env.DB.prepare('SELECT COUNT(*) AS c FROM room_presence WHERE room=? AND seen>?').bind(c, Date.now() - 10000).first()).c; } catch (e) {}
         return json({
-          here, ver: VER, level: rm.level, now: Date.now(), startAt: rm.started || 0, host: okCid(d) && rm.host === d, inRound: !!inround, joined: joined.c,
+          here, ver: VER, level: rm.level >= 50 ? rm.level - 50 : rm.level, now: Date.now(), startAt: rm.started || 0, host: okCid(d) && rm.host === d, inRound: !!inround, joined: joined.c,
           list: results.map(x => ({ n: x.name, s: x.score, t: x.ts, me: x.cid === d, k: x.n }))
         }, 200, { 'Cache-Control': 'no-store' });
       }
@@ -778,12 +778,13 @@ export default {
           'SELECT p.room AS room,p.created AS created,p.used AS used,p.seed AS seed,r.level AS level FROM room_runs p JOIN rooms r ON r.code=p.room WHERE p.sid=?'
         ).bind(String(id)).first();
         if (!p || p.used) return json({ error: 'session' }, 400);
-        const r = replay(p.seed >>> 0, p.level, ops);
+        const { level: rlv, surv, hp } = decodeCode(p.level);
+        const r = surv ? replaySurv(p.seed >>> 0, ops, hp) : replay(p.seed >>> 0, rlv, ops);
         if (!r) return json({ error: 'invalid' }, 400);
         const now = Date.now();
         if (r.lastT > now - p.created + 1000) return json({ error: 'time' }, 400);
-        if (now - p.created > 15 * 60 * 1000) return json({ error: 'expired' }, 400);
-        const score = Math.max(0, r.score);
+        if (now - p.created > (surv ? 2 * 60 * 60 * 1000 : 15 * 60 * 1000)) return json({ error: 'expired' }, 400);
+        const score = surv ? r.total : Math.max(0, r.score);
         const u = await env.DB.prepare('UPDATE room_runs SET used=1,name=?,score=?,done=?,ts=? WHERE sid=? AND used=0')
           .bind(cleanName(name), score, r.done, now, String(id)).run();
         if (!u.meta.changes) return json({ error: 'session' }, 400);
@@ -800,7 +801,7 @@ export default {
         const rm = await env.DB.prepare('SELECT started FROM rooms WHERE code=? AND host=?').bind(c, d).first();
         if (!rm) return json({ error: 'host' }, 403);
         if (rm.started && Date.now() < rm.started + 60000 + DUR) return json({ error: 'round' }, 409);
-        await env.DB.prepare('UPDATE rooms SET level=? WHERE code=? AND host=?').bind(level, c, d).run();
+        await env.DB.prepare('UPDATE rooms SET level=? WHERE code=? AND host=?').bind(50 + level, c, d).run();
         return json({ ok: true, level });
       }
 

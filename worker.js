@@ -86,10 +86,10 @@ function replaySurv(seed,ops){
   const k=toks[idx];if(!k)return null;
   const L=lvOf();
   if(dir===1){
-   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k.n)){hp-=1;ms.add(k.n)}g.n=0}
+   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){hp-=1;ms.add(k)}g.n=0}
    else{const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;fill()}
   }else if(dir===-1){
-   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k.n)){hp-=1;ms.add(k.n)}g.n=0}
+   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){hp-=1;ms.add(k)}g.n=0}
    else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   }else return null;
   if(hp<=0){endT=t;break}

@@ -50,7 +50,7 @@ const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
 // サバイバル: 51〜55 = レベル1〜5(ハート 5/4/3/2/1)。41 は旧サバイバル(ハート3)
 const SURV_HP = [5, 4, 3, 2, 1];
-const SURV_BONUS_TBL=[[100,5],[500,10],[1000,25],[5000,50],[10000,75],[50000,150],[100000,300]]; // スコア以上 → 加算秒
+const SURV_BONUS_TBL=[[1000,5],[5000,10],[10000,25],[50000,50],[100000,75],[500000,150],[1000000,300]]; // スコア以上 → 加算秒
 const survBonus=sc=>{let b=0;for(const [s,t] of SURV_BONUS_TBL)if(sc>=s)b=t;return b};
 const decodeCode = code => (code >= 50
   ? { level: code - 50, gauge: false, surv: true, hp: SURV_HP[code - 51] }

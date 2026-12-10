@@ -294,6 +294,8 @@ function recSanitize(raw) {
     ext: { count: recIntOr0(raw.ext?.count, 1e4), tiers: recArr(raw.ext?.tiers, 3, 1e4) },
     digits: {}, props: {}, factors: {},
     missBy: { first: recArr(raw.missBy?.first, 10, 1e5), last: recArr(raw.missBy?.last, 10, 1e5) },
+    missN: Array.isArray(raw.missN) ? raw.missN.slice(0, 60).filter((x) => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[0] <= 1e7 && Number.isInteger(x[1]) && x[1] >= 0 && x[1] <= 1e5).map((x) => [x[0], x[1]]) : [],
+    missT: recArr(raw.missT, 12, 1e5),
   };
   for (const k of REC_DIG) {
     const s = raw.digits?.[k] || {};
@@ -395,6 +397,7 @@ async function recAnalysis(env, uid) {
   const props = Object.fromEntries(REC_PROPS.map((k) => [k, { shown: 0, solved: 0, missed: 0 }]));
   const factors = Object.fromEntries(REC_FACT.map((k) => [k, { shown: 0, solved: 0, missed: 0 }]));
   const missFirst = Array(10).fill(0), missLast = Array(10).fill(0);
+  const missN = new Map(), missT = Array(12).fill(0);
   const extTiers = [0, 0, 0], scoreHist = Array(10).fill(0), comboHist = Array(8).fill(0);
   const growth = [];
   let streakMax = 0, cumBest = 0;
@@ -426,6 +429,8 @@ async function recAnalysis(env, uid) {
     for (const k of REC_PROPS) recAcc(props[k], s.props[k]);
     for (const k of REC_FACT) recAcc(factors[k], s.factors[k]);
     for (let i = 0; i < 10; i++) { missFirst[i] += s.missBy.first[i]; missLast[i] += s.missBy.last[i]; }
+    for (const [n, c] of s.missN) missN.set(n, (missN.get(n) || 0) + c);
+    for (let i = 0; i < 12; i++) missT[i] += s.missT[i] || 0;
     for (let i = 0; i < 3; i++) extTiers[i] += s.ext.tiers[i];
     scoreHist[Math.min(9, Math.floor(r.score / 10000))]++;
     comboHist[Math.min(7, Math.floor(s.maxCombo / 5))]++;
@@ -455,6 +460,8 @@ async function recAnalysis(env, uid) {
     props: REC_PROPS.map((k) => ({ name: k, shown: props[k].shown, solved: props[k].solved, missed: props[k].missed, accuracy: acc(props[k]) })),
     factors: REC_FACT.map((k) => ({ factor: Number(k), shown: factors[k].shown, solved: factors[k].solved, missed: factors[k].missed, accuracy: acc(factors[k]) })),
     missBy: { first: missFirst, last: missLast },
+    missTop: [...missN].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([n, c]) => ({ n, c })),
+    missTime: missT,
     extension: { total: ov.extTotal, perPlay: ov.plays ? Math.round((ov.extTotal / ov.plays) * 10) / 10 : null, tiers: extTiers },
     scoreHist: scoreHist.map((n, i) => ({ from: i * 10000, to: i === 9 ? null : (i + 1) * 10000 - 1, count: n })),
     comboHist: comboHist.map((n, i) => ({ from: i * 5, to: i === 7 ? null : i * 5 + 4, count: n })),

@@ -21,8 +21,9 @@ function split(n,rnd){
  while(i<d.length-1&&(r-=w[i])>0)i++;
  const a=d[i],b=n/a;return rnd()<.5?[a,b]:[b,a];
 }
-function gen(L,rnd,last){
+function gen(L,rnd,last,mx){
  const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+ if(mx){for(let g=0;g<60;g++){const n=R(4,9999999);if(n!==last)return n}return last===97?89:97} // サバイバル5分経過後(LEVEL MAX): 4〜9,999,999 のランダム。下位範囲の混在なし
  const PPR=[.15,.12,.10,.05,.03];  // レベル別の素数だけを出す確率(出題範囲ごと)
  for(let g=0;g<60;g++){
   // 出題ごとに出題範囲を選ぶ: 現在のレベル寄りだが、高レベルほど下位混在率を上げる（例3）
@@ -78,7 +79,7 @@ function replaySurv(seed,ops,maxHp=3){
  const SURV_HEAL=[1,2,3];
  const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
- const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
+ const spawn=()=>{last=gen(lvOf(),rnd,last,lastT>=300000);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(maxHp,hp+(sg>=3?maxHp:SURV_HEAL[sg-1]));heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
@@ -109,7 +110,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-10.2';
+const VER = '2026-12-11.1';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================

@@ -657,12 +657,13 @@ function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,
 // ゲージ延長音: スケール内5度上行の2音（操作SFXと同系ベル・中域・短め）
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
 function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();
- // 時間延長音: 起動音の最後の和音(余韻あり)の直前に、起動音の終わりの数音を短く上行させてから和音を鳴らす
+ // 時間延長音: ノーミス音(高めの正弦波ベル)と区別するため、一オクターブ下の三角波・倍音なしの音色にする。
+ // 起動音の終わりの数音を下行の短いアルペジオで鳴らし、最後に余韻のある和音を重ねる
  const F=FANS[THEME-1],sp=60/F.bpm*1.5,k=.9+.1*st,L=F.s[F.s.length-1],pre=F.s.slice(-4,-1);
- const t0=A.currentTime+.02,tc=t0+pre.length*.13; // 和音の開始時刻
- pre.forEach(([b,m],i)=>voice(m,t0+i*.13,.32,F.v*k*.55,F.w,F.sus,F.bell));
+ const GW='triangle',GO=-12,t0=A.currentTime+.02,step=.11,tc=t0+pre.length*step;
+ pre.forEach(([b,m],i)=>voice(m+GO,t0+i*step,.26,F.v*k*.5,GW,.3,0));
  const a=[].concat(L[1]);
- a.forEach(x=>voice(x,tc,L[2]*sp,F.v*k/Math.sqrt(a.length),F.w,F.sus,F.bell))}catch(e){}}
+ a.forEach(x=>voice(x+GO,tc,L[2]*sp*.8,F.v*k*.9/Math.sqrt(a.length),GW,.5,0))}catch(e){}}
 function gaugeBurst(st){recExt(st);
  const add=GAUGE_ADD[st-1]/1000,tm=$('tm'),tg=$('tg');
  const l=document.createElement('div');l.className='gxLbl';l.textContent='+'+add+'S';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);

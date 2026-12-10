@@ -638,9 +638,14 @@ export default {
       // ---- WORLD TOP 100 ----
       // g=off は既存の記録(コード 1〜5 = ゲージOFF)、それ以外はゲージONの記録(コード 21〜25)を返す
       if (url.pathname === '/api/top' && req.method === 'GET') {
-        const level = parseInt(url.searchParams.get('level'), 10);
-        if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);
-        const code = level + (url.searchParams.get('g') === 'off' ? 0 : 20);
+        let code;
+        if (url.searchParams.get('mode') === 'surv') {
+          code = 41; // サバイバル(スコア順)
+        } else {
+          const level = parseInt(url.searchParams.get('level'), 10);
+          if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);
+          code = level + (url.searchParams.get('g') === 'off' ? 0 : 20);
+        }
         const { results } = await env.DB.prepare(
           'SELECT id,name,score,ts FROM scores WHERE level=? ORDER BY score DESC, ts ASC LIMIT 100'
         ).bind(code).all();

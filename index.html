@@ -117,6 +117,7 @@ transition:transform .17s cubic-bezier(.2,.8,.2,1),font-size .17s cubic-bezier(.
 @media (prefers-reduced-motion:reduce){.rd>*{animation:none!important}.rd .n{opacity:1}}
 .row{display:flex;gap:28px;margin-top:56px}
 /* ---- THEME BUTTON (TOPのみ) ---- */
+#gkfStyle{}.gkf{font-family:var(--df,sans-serif)!important}
 #thm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:58px;width:40px;height:40px;padding:0;display:grid;place-items:center;
 background:transparent;color:inherit;border:1px solid var(--line);border-radius:9px;cursor:pointer;opacity:.5;font:inherit;outline:0;touch-action:manipulation}
 #thm:active{opacity:1}
@@ -2678,7 +2679,7 @@ function endSurvival(){
   $('rs').textContent=fmtLong(tot);
   const box=$('stats');box.textContent='';
   const row=(k,v)=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=k;const b=document.createElement('b');b.style.fontSize='15px';b.textContent=v;r.append(a,b);box.appendChild(r);return b};
-  row('PLAY TIME',fmtLong(el));row('SCORE',sc);row('SCORE BONUS','+'+bonus+'s');row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
+  row('PLAY TIME',fmtLong(el));row('SCORE',sc);row('TIME BONUS (FROM SCORE)','+'+bonus+' SEC');row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
   row('HEALS  1 / 2 / 3',survHeals.join(' / '));row('ACCURACY',acc+'%');
   row('PAST PLAYS',rank+' / '+cnt);
   const wb=row('WORLD RANK',useSid?'…':'—');
@@ -3141,6 +3142,15 @@ const SMALL_N=9999;let PT_S=0;for(let i=2;i<=SMALL_N;i++)if(!sv[i])PT_S++;
 const smallDex=()=>{let c=0;DEX.forEach(n=>{if(n<=SMALL_N&&!sv[n])c++});return c};
 const rate=()=>Math.min(100,smallDex()/PT_S*100);
 const DEF_FF='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Segoe UI",system-ui,sans-serif';
+// ギリシャ文字を含む表示(名前・ランク等)は、選択中フォントに字形がないため初期フォントで表示する
+document.documentElement.style.setProperty('--df',DEF_FF);
+const GK_RE=/[\u0370-\u03ff]/;
+const gkFix=el=>{if(!el||el.nodeType!==1)return;const has=[...el.childNodes].some(n=>n.nodeType===3&&GK_RE.test(n.nodeValue));el.classList.toggle('gkf',has)};
+document.querySelectorAll('body *').forEach(gkFix);
+new MutationObserver(ms=>{for(const m of ms){
+ if(m.type==='characterData')gkFix(m.target.parentElement);
+ else m.addedNodes.forEach(n=>{if(n.nodeType===3)gkFix(n.parentElement);else if(n.nodeType===1){gkFix(n);n.querySelectorAll('*').forEach(gkFix)}})}
+}).observe(document.body,{subtree:true,childList:true,characterData:true});
 let PLAY_FONT_ON=true;try{PLAY_FONT_ON=localStorage.getItem('prime_play_font')!=='0'}catch(e){}
 let SEL_NW=.6;
 function syncPlayFont(){

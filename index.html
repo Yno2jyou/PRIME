@@ -422,6 +422,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="lab">PRIME TOWER</div>
  <div style="display:flex;gap:40px;margin:30px 0 6px">
   <div><div class="link" id="twYou" style="font-size:16px;margin:0">YOU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">NO MISS</div></div>
+  <div><div class="link" id="twSurv" style="font-size:16px;margin:0">SURVIVAL</div><div class="lab" style="margin:0;text-align:center;opacity:.4">HP MODE</div></div>
   <div><div class="link" id="twCpu" style="font-size:16px;margin:0">CPU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">CPU 47</div></div>
  </div>
  <div class="link" id="rktbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:30px;padding:4px 1.2em;border-bottom:1px solid var(--line)">RANK TABLE</div>
@@ -636,8 +637,34 @@ function genF(L,rnd,last){const T=FV_MAX[L-1];
 function autoSplit(n,seed,done,T){const out=[];let spl=0;
  const go=x=>{if(x<=T||isP(x)){out.push(x);return}const [a,b]=split(x,sr(seed,x,done));spl++;go(a);go(b)};
  go(n);return{pieces:out,spl}}
+// サバイバル(HP mode)の判定。時間制限なし。ハート3個。ミス1回で0.25減少、0で終了。ゲージ段階で回復(1段=0.5, 2段=1, 3段=全回復)
+function replaySurv(seed,ops){
+ if(!Array.isArray(ops)||ops.length>20000)return null;
+ const SURV_HEAL=[.5,1,3];
+ const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];
+ const lvOf=()=>Math.min(5,1+Math.floor(done/5));
+ const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1};
+ const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
+ spawn();
+ for(const o of ops){
+  if(!Array.isArray(o))return null;const [idx,dir,t]=o;
+  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
+  prev=lastT=t;const k=toks[idx];if(!k)return null;
+  const L=lvOf();
+  if(dir===1){
+   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=.25;g.n=0}
+   else{const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;fill()}
+  }else if(dir===-1){
+   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=.25;g.n=0}
+   else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
+  }else return null;
+  if(hp<=0)break;
+ }
+ return{score:Math.max(0,score),done,lastT,hp,heals,mi};
+}
 // ===== core end =====
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
+let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;const SURV_HEAL=[.5,1,3];
 let LV=1,bLV=1,roomT=0,LVkeep=0,roomCtx=null,urlRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4),rankP=null,spl=0,rnd=Math.random,seed=0,sid=null,ops=[],lastOp=-1e9,last=0,pen=0;
 // ---------- audio ----------
 let AC,MB;var SG;
@@ -687,7 +714,7 @@ function gaugeBurst(st){recExt(st);
  for(const [el,c] of [[tm,'gxT'],[tg,'gxG']]){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
  try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}
 }
-function gaugeAdd(){const nxt=gA.n+1;gA=gaugeFill(gA);if(nxt%GAUGE_SEG===0){const sg=nxt/GAUGE_SEG;gaugeSfx(sg);gaugeBurst(sg)}}
+function gaugeAdd(){const nxt=gA.n+1;gA=gaugeFill(gA);if(nxt%GAUGE_SEG===0){const sg=nxt/GAUGE_SEG;gaugeSfx(sg);if(survMode)survHeal(sg);else gaugeBurst(sg)}}
 function swish(dir,v=.03){try{const A=ac(),t=A.currentTime,n=Math.floor(A.sampleRate*.1),b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  const s=A.createBufferSource();s.buffer=b;const f=A.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;
@@ -808,12 +835,12 @@ const FANS=[
 {n:'素数ブラス',d:'2・3・5・7半音の跳躍で駆け上がる金管。最後にDの和音',w:'sawtooth',v:.045,bpm:170,sus:.7,s:[[0,[62,66],.4],[.4,[64,68],.4],[.8,[67,71],.4],[1.2,[72,76],.4],[1.7,[50,62,66,69,74,78],3]]}
 ];
 const mf=m=>440*Math.pow(2,(m-69)/12);
-function voice(m,t,d,v,w,sus,bell,pan){const A=ac();const out=pan==null?MB:(()=>{const p=A.createStereoPanner();p.pan.value=pan;p.connect(MB);return p})();
+function voice(m,t,d,v,w,sus,bell){const A=ac();
  [[1,1,w],...(bell?[[2,.3,'sine'],[3,.1,'sine']]:[])].forEach(([k,r,ty])=>{
   const o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.value=mf(m)*k;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*r,t+.006);
   g.gain.exponentialRampToValueAtTime(Math.max(v*r*sus,.0001),t+d*.4);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}
+  o.connect(g);g.connect(MB);o.start(t);o.stop(t+d+.05)})}
 function fan(i=THEME,dl=0,sc=1,abs){try{const F=FANS[i-1],A=ac();A.resume&&A.resume();const t=abs??A.currentTime+.02+dl,s=60/F.bpm*sc;
  F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell))})}catch(e){}}
 const SCTHEME=1; // スコア表示の効果音(1〜15)
@@ -828,9 +855,8 @@ const NOTHEME=1;
 const NOFANS=[
 {n:'4:5:6アルペジオ',d:'純正律の長三和音(4:5:6)を駆け上がる',w:'sine',v:.09,bpm:300,sus:.2,bell:1,s:[[0,62,2],[.5,65.86,2],[1,69.02,2],[1.5,[62,74,81.02],5]]}
 ];
-const NOFAN_PAN=.6; // ノーミス音は右寄りに定位(延長音は中央)
 function nofan(i=NOTHEME){try{const F=NOFANS[i-1],A=ac();A.resume&&A.resume();const t=A.currentTime+.02,s=60/F.bpm;
- F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell,NOFAN_PAN))})}catch(e){}}
+ F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell))})}catch(e){}}
 // ---------- state ----------
 let toks=[],state='name',score=0,done=0,t0=0,cur=0,busy=false;
 function mk(n,d,x,y){
@@ -854,7 +880,7 @@ function layout(){if(state==='intro')return;
   e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
 }
 function spawn(tt){
- qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):LV;
+ qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor(done/5)):LV;survMaxLv=Math.max(survMaxLv,qLV);
  const fev=!!(window.feverNext&&window.feverNext(tt||0));
  let n=fev?genF(qLV,rnd,last):gen(qLV,rnd,last);
  if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}
@@ -891,15 +917,15 @@ function bad(t){st.mi++;
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)gameEl.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,2px)'},{transform:'translate(5px,-2px)'},{transform:'translate(-3px,1px)'},{transform:'translate(2px,0)'},{transform:'translate(0,0)'}],{duration:220,easing:'ease-out'});
 }
 function hudSc(){$('sc').textContent=nmoMode?'COUNT '+nmoCount+' / '+nmoReq:'SCORE '+score;if(roomCtx&&roomCtx.rk)rkSendScore()}
-function cbBase(){return nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
-function miss(t,dir,T){recJudge(t,false);if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);pop(t,pp,1)}
+function cbBase(){return survMode?'SURVIVAL  LV '+qLV:nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
+function miss(t,dir,T){recJudge(t,false);if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);if(survMode)survHit();pop(t,pp,1)}
 function act(t,dir){
  if(state!=='play'||busy||!t||t.gone)return;
  const T=Math.round(performance.now()-t0);if(T>=playDur||T-lastOp<PLAY_GAP)return;
  const prime=isP(t.n);
  if(dir>0){
   if(prime)return miss(t,dir,T);
-  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;recJudge(t,true);if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
+  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;recJudge(t,true);if(gaugeUse()){gaugeAdd();gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
   t.el.remove();toks.splice(idx,1);
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
@@ -910,7 +936,7 @@ function act(t,dir){
   t.gone=1;{const ix=toks.indexOf(t);ops.push([ix,-1,T]);lastOp=T;toks.splice(ix,1)}
   t.i.style.transition='transform .2s ease-in,opacity .2s';t.i.style.transform='translateX(-45vw)';t.i.style.opacity=0;
   setTimeout(()=>t.el.remove(),230);
-  st.pr++;recJudge(t,true);if(!towerMode&&!nmoMode&&gaugeOn()){gaugeAdd();gaugeSync()}if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
+  st.pr++;recJudge(t,true);if(gaugeUse()){gaugeAdd();gaugeSync()}if(nmoMode&&!NM_SPLIT_ONLY)nmoCount++;cur+=pv(t.n,qLV);if(toks.length)pop(t,pv(t.n,qLV));
   swish(-1,.03);bell(pit(ch,2),.075);ch++;vib(10);layout();
   if(!toks.length){
    done++;busy=true;
@@ -976,7 +1002,8 @@ let playDur=DUR;
 let gA={n:0,s:0,dur:DUR};
 let GAUGE_ON=true;try{GAUGE_ON=localStorage.getItem('prime_gauge')!=='0'}catch(e){} // 時間延長ゲージのON/OFF(ルーム/ランク戦は公平のため常にON)
 const gaugeOn=()=>GAUGE_ON||!!roomCtx;
-function gaugeSync(){const on=!towerMode&&!nmoMode&&gaugeOn();$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';if(on)playDur=gA.dur}
+const gaugeUse=()=>survMode||(!towerMode&&!nmoMode&&gaugeOn());
+function gaugeSync(){const on=!towerMode&&!nmoMode&&!survMode&&gaugeOn();$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';if(on)playDur=gA.dur}
 // 残り7秒の警告(制限時間25秒は残り5秒)。全モード共通。プレイ中以外は自動で消える
 const WARN_MS=7000;
 setInterval(()=>{$('warn').classList.toggle('on',state==='play'&&playDur-(performance.now()-t0)<=(playDur<=25000?5000:WARN_MS))},100);
@@ -988,7 +1015,7 @@ function towerDur(b){
  return 47000;
 }
 async function begin(rm){
- if(state==='starting'||state==='count')return;const my=++runId;introStop();
+ if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;
  ac();AC.resume&&AC.resume();
  roomCtx=rm||null;rkHud(!!(rm&&rm.rk));if(rm){if(!LVkeep)LVkeep=LV;LV=rm.level}else if(LVkeep){LV=LVkeep;LVkeep=0}
  playDur=DUR;towerMode=0;nmoMode=0;gA={n:0,s:0,dur:DUR};gaugeSync();if(!rm)recStart();
@@ -1005,7 +1032,9 @@ async function begin(rm){
  cd.textContent='';cd.style.cssText='';t0=performance.now();state='play';spawn(0);requestAnimationFrame(tick);
 }
 function tick(){
- if(state!=='play')return;const left=playDur-(performance.now()-t0);
+ if(state!=='play')return;
+ if(survMode){$('tm').textContent=fmtLong(performance.now()-t0);requestAnimationFrame(tick);return}
+ const left=playDur-(performance.now()-t0);
  $('tm').textContent=fmt(left);
  if(left<=0)return finish();requestAnimationFrame(tick);
 }
@@ -1058,7 +1087,7 @@ async function hold(ms,my){let left=ms,l=performance.now();while(left>0){await s
 function pause(){if(roomCtx&&roomCtx.rk){if(state==='starting'||state==='count'||state==='play')$('conf').classList.add('on');return}if(state==='starting'||state==='count'||state==='play'){pState=state;state='pause';pAt=performance.now();drag=null;$('conf').classList.add('on')}}
 function resume(){if(roomCtx&&roomCtx.rk){$('conf').classList.remove('on');return}if(state!=='pause')return;$('conf').classList.remove('on');
  if(pState==='play'){t0+=performance.now()-pAt;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState}
-function toTop(){rkLeave();runId++;const c=$('conf');c.style.transition='none';c.classList.remove('on');void c.offsetWidth;c.style.transition='';
+function toTop(){rkLeave();runId++;survMode=0;updHp();const c=$('conf');c.style.transition='none';c.classList.remove('on');void c.offsetWidth;c.style.transition='';
  field.innerHTML='';toks=[];drag=null;cd.textContent='';cd.style.cssText='';stopCpuVis();towerMode=0;nmoMode=0;state='top';show('top',true)}
 $('quit').onclick=pause;$('cn').onclick=resume;
 $('cy').onclick=toTop;
@@ -1138,7 +1167,7 @@ function recProps(n){
 }
 // 1つの判定(成功/ミス)を記録。成功 = 分解成功 or 素数の回収
 function recJudge(t,ok){
-  if(!rec||towerMode||nmoMode)return;
+  if(!rec||towerMode||nmoMode||survMode)return;
   const n=t.n,s=String(n),D=rec.digits[Math.min(5,s.length)],ms=ok?Math.round(performance.now()-t.born):0;
   rec.shown++;D.shown++;
   if(ok){rec.solved++;rec.run++;rec.streakMax=Math.max(rec.streakMax,rec.run);rec.solveMs+=ms;D.solved++;D.ms+=ms}
@@ -2179,7 +2208,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-08.1';
+const VER='2026-12-10.1';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','nmsel','nmres'].includes(state)}
@@ -2525,7 +2554,84 @@ $('rkbtn').onclick=rkOpenLobby;
 $('rkFind').onclick=rkFind;$('rkCancel').onclick=rkStopSearch;
 $('rkBack').onclick=async()=>{await rkLeave();state='top';show('top');refreshWho()};
 $('rkAgain').onclick=async()=>{await rkLeave();rkOpenLobby();rkFind()};
-$('start').onclick=()=>begin();$('retry').onclick=()=>roomCtx?backToRoom():begin();$('home').onclick=()=>{rkLeave();state='top';show('top')};
+$('start').onclick=()=>begin();$('retry').onclick=()=>survMode?beginSurvival():(roomCtx?backToRoom():begin());$('home').onclick=()=>{rkLeave();state='top';show('top')};
+// ========== SURVIVAL (PRIME TOWER / HP MODE) ==========
+// 時間制限なし。ハート3個。ミスで0.25減少、0で終了。ゲージ(6分解ごと)の段階で回復: 1段=1/2, 2段=1, 3段=全回復
+function updHp(){
+ let e=document.getElementById('hp');
+ if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);text-align:center;font-size:20px;letter-spacing:.2em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
+ if(!survMode){e.style.display='none';return}
+ e.style.display='';
+ const full=Math.floor(survHP+1e-9),frac=(survHP-full)>=.2?1:0;
+ e.textContent='♥'.repeat(full)+(frac?'◐':'')+'♡'.repeat(Math.max(0,3-full-frac))+'  '+survHP.toFixed(2);
+}
+function survHit(){
+ survHP=Math.max(0,survHP-.25);updHp();
+ if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
+}
+function survHeal(sg){survHP=Math.min(3,survHP+SURV_HEAL[sg-1]);survHeals[sg-1]++;updHp()}
+function fmtLong(ms){const m=Math.floor(ms/60000),s=((ms%60000)/1000).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+s}
+async function beginSurvival(){
+ if(state==='starting'||state==='count')return;const my=++runId;introStop();
+ ac();AC.resume&&AC.resume();
+ roomCtx=null;LVkeep=0;stopCpuVis();towerMode=0;nmoMode=0;survMode=1;
+ survHP=3;survHeals=[0,0,0];survMaxLv=1;
+ playDur=1e12;gA={n:0,s:0,dur:DUR};gaugeSync();
+ state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
+ $('sc').textContent='SCORE 0';$('tm').textContent='00:00';toast.classList.remove('s');show('game');updHp();
+ try{const r=await call('start',{level:1,gauge:0,survival:1});sid=r.id;seed=r.seed>>>0}catch(e){seed=(Math.random()*4294967296)>>>0}
+ if(runId!==my)return;rnd=mulberry32(seed);
+ if(state==='pause')pState='count';else state='count';
+ cd.style.cssText='font-size:clamp(28px,8vw,52px);letter-spacing:.18em;padding-left:.18em';cd.textContent='SURVIVAL';
+ if(!await hold(900,my))return;
+ cd.textContent='';cd.style.cssText='';
+ for(const c of ['3','2','1']){cd.textContent=c;cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4),.09);if(!await hold(700,my))return}
+ cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';cd.textContent='START';
+ cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4)*2,.11);
+ if(!await hold(700,my))return;
+ cd.textContent='';cd.style.cssText='';t0=performance.now();state='play';
+ spawn(0);requestAnimationFrame(tick);
+}
+function endSurvival(){
+ if(state!=='play')return;
+ const el=Math.round(performance.now()-t0);
+ state='over';busy=true;drag=null;
+ toks.forEach(t=>t.el.style.opacity=0);toast.classList.remove('s');$('cb').textContent='';
+ cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';cd.textContent='GAME OVER';
+ cd.animate([{opacity:0,transform:'scale(1.08)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+ [9,7,4].forEach((k,i)=>bell(note(k),.07,i*.12));
+ const sc=Math.max(0,score),pr=st.pr,sp=st.sp,mi=st.mi,h=sp+pr,acc=h+mi?Math.round(h/(h+mi)*100):0;
+ // 過去プレイとの比較(この端末に保存)
+ let hist=[];try{hist=JSON.parse(localStorage.getItem('prime_surv_hist')||'[]')||[]}catch(e){hist=[]}
+ const rank=1+hist.filter(x=>x.s>sc).length,total=hist.length+1;
+ hist.push({s:sc,ms:el,ts:Date.now()});hist.sort((a,b)=>b.s-a.s);hist=hist.slice(0,200);
+ try{localStorage.setItem('prime_surv_hist',JSON.stringify(hist))}catch(e){}
+ // 世界ランキング(サーバーが採点し、順位を返す)
+ const useSid=sid;sid=null;
+ const pending=useSid?call('submit',{id:useSid,name:displayName(),ops}).catch(()=>null):Promise.resolve(null);
+ setTimeout(()=>{
+  cd.textContent='';cd.style.cssText='';
+  $('rl').textContent='SURVIVAL  ·  LEVEL '+survMaxLv;
+  $('rs').textContent=sc;
+  const box=$('stats');box.textContent='';
+  const row=(k,v)=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=k;const b=document.createElement('b');b.style.fontSize='15px';b.textContent=v;r.append(a,b);box.appendChild(r);return b};
+  row('PLAY TIME',fmtLong(el));row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
+  row('HEALS  ½ / 1 / 3',survHeals.join(' / '));row('ACCURACY',acc+'%');row('MAX COMBO',st.mc);
+  row('PAST PLAYS',rank+' / '+total);
+  const wb=row('WORLD RANK',useSid?'…':'—');
+  $('rkWL').style.display='none';$('retry').textContent='RETRY';$('retry').style.display='';$('home').style.display='';
+  $('end').querySelector('.row').style.display='';
+  state='end';show('end');revealEnd();
+  if(sc>0)scorefan(SCTHEME,st.mi===0);
+  pending.then(x=>{
+   if(!x||!x.rank){wb.textContent='—';return}
+   wb.textContent=x.rank<=100?'#'+x.rank:'圏外（100位以内のみ表示）';
+   if(x.score!=null)$('rs').textContent=x.score;
+  });
+ },1500);
+}
+$('twSurv').onclick=()=>beginSurvival();
+
 // ========== PRIME TOWER 〜回廊〜 ==========
 let towerMode=0,towerBattle=1,towerBest=0,cpuScore=0,nmBest=0,nmoMode=0,nmoStage=0,nmoCount=0,nmoReq=0,qLV=1,nmoSel=0,nmoFirst=0;
 const TW_RANKS=[
@@ -2702,10 +2808,10 @@ function startCpuVis(seed,level,finalScore,skill){
  cpuVis.raf=requestAnimationFrame(tickCpuVis);
 }
 async function beginTower(){
- if(state==='starting'||state==='count')return;const my=++runId;introStop();
+ if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;
  ac();AC.resume&&AC.resume();
  roomCtx=null;LVkeep=0;stopCpuVis();
- playDur=towerDur(towerBattle);nmoMode=0;
+ playDur=towerDur(towerBattle);nmoMode=0;gaugeSync();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  $('sc').textContent='SCORE 0';$('tm').textContent=fmt(playDur);toast.classList.remove('s');show('game');
  // ローカルseed（対戦用、サーバー不要）
@@ -2793,10 +2899,10 @@ $('nmPrev').onclick=()=>{if(nmoSel>0){nmoSel--;renderNmSel()}};
 $('nmNext').onclick=()=>{if(nmoSel<25){nmoSel++;renderNmSel()}};
 $('nmEnter').onclick=()=>{if(nmoSel>nmBest)return;nmoStage=nmoSel;beginNoMiss()};
 async function beginNoMiss(){
- if(state==='starting'||state==='count')return;const my=++runId;introStop();
+ if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;
  ac();AC.resume&&AC.resume();
  roomCtx=null;LVkeep=0;stopCpuVis();towerMode=0;nmoMode=1;
- playDur=NM_DUR;nmoCount=0;nmoReq=nmReq(nmoStage);
+ playDur=NM_DUR;nmoCount=0;nmoReq=nmReq(nmoStage);gaugeSync();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  hudSc();$('cb').textContent='';$('tm').textContent=fmt(playDur);toast.classList.remove('s');show('game');
  seed=((Math.random()*4294967296)^(nmoStage*0x9E3779B1)^(Date.now()&0xFFFF))>>>0;rnd=mulberry32(seed);
@@ -3094,7 +3200,7 @@ const A0=window.act;window.act=function(t,dir){
   if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}
 };
 const B0=window.begin;window.begin=function(rm){NRUN=!rm&&FEVER;resetRun();return B0.apply(this,arguments)};
-const C0=window.call;window.call=function(p,d){if(p==='start')return C0.call(this,'start',{level:d.level,fever:NRUN?1:0,gauge:GAUGE_ON?1:0});return C0.apply(this,arguments)};
+const C0=window.call;window.call=function(p,d){if(p==='start')return C0.call(this,'start',{level:d.level,fever:NRUN?1:0,gauge:d.survival?0:(GAUGE_ON?1:0),survival:d.survival?1:0});return C0.apply(this,arguments)};
 const S0=window.submit;window.submit=function(){
  runTitles(1);
  if(isN()&&score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5)}

@@ -50,6 +50,8 @@ const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
 // サバイバル: 51〜55 = レベル1〜5(ハート 5/4/3/2/1)。41 は旧サバイバル(ハート3)
 const SURV_HP = [5, 4, 3, 2, 1];
+const SURV_BONUS_TBL=[[100,5],[500,10],[1000,25],[5000,50],[10000,75],[50000,150],[100000,300]]; // スコア以上 → 加算秒
+const survBonus=sc=>{let b=0;for(const [s,t] of SURV_BONUS_TBL)if(sc>=s)b=t;return b};
 const decodeCode = code => (code >= 50
   ? { level: code - 50, gauge: false, surv: true, hp: SURV_HP[code - 51] }
   : code >= 40
@@ -77,31 +79,31 @@ function replay(seed,level,ops,gauge=true){
 function replaySurv(seed,ops,maxHp=3){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();
+ const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();let stock2=0;const down=()=>{hp=Math.max(0,hp-1);if(hp<=0&&stock2>=2){stock2-=2;hp=1}};
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last,lastT>=300000);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
- const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(maxHp,hp+(sg>=3?maxHp:SURV_HEAL[sg-1]));heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
+ const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;const h=sg>=3?maxHp:SURV_HEAL[sg-1];stock2+=sg>=3?2:Math.max(0,hp+h-maxHp);hp=Math.min(maxHp,hp+h);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
   prev=lastT=t;
-  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0){endT=qS;break}}
+  while(t-qS>=IDLE){qS+=IDLE;down();if(hp<=0){endT=qS;break}}
   if(hp<=0)break;
   const k=toks[idx];if(!k)return null;
   const L=lvOf();
   if(dir===1){
-   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){hp-=1;ms.add(k)}g.n=0}
+   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){down();ms.add(k)}g.n=0}
    else{const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;fill()}
   }else if(dir===-1){
-   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){hp-=1;ms.add(k)}g.n=0}
+   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){down();ms.add(k)}g.n=0}
    else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   }else return null;
   if(hp<=0){endT=t;break}
  }
  if(!endT)endT=lastT;
  const sc=Math.max(0,score);
- return{score:sc,done,lastT,hp,heals,mi,total:endT+Math.round(SURV_K*Math.log10(sc+1))*1000};
+ return{score:sc,done,lastT,hp,heals,mi,total:endT+survBonus(sc)*1000};
 }
 
 // ---------- API ----------
@@ -110,7 +112,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-11.1';
+const VER = '2026-12-11.3';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================

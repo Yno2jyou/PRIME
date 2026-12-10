@@ -117,11 +117,11 @@ transition:transform .17s cubic-bezier(.2,.8,.2,1),font-size .17s cubic-bezier(.
 @media (prefers-reduced-motion:reduce){.rd>*{animation:none!important}.rd .n{opacity:1}}
 .row{display:flex;gap:28px;margin-top:56px}
 /* ---- THEME BUTTON (TOPのみ) ---- */
-#thm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:14px;width:40px;height:40px;padding:0;display:grid;place-items:center;
+#thm{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:58px;width:40px;height:40px;padding:0;display:grid;place-items:center;
 background:transparent;color:inherit;border:1px solid var(--line);border-radius:9px;cursor:pointer;opacity:.5;font:inherit;outline:0;touch-action:manipulation}
 #thm:active{opacity:1}
 
-#bgmT{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:54px;width:40px;height:40px;padding:0;display:grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer;opacity:.7}#bgmT svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#bgmT .x{display:none}#bgmT.off .x{display:block}#bgmT.off .on{display:none}
+#bgmT{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:14px;width:40px;height:40px;padding:0;display:grid;place-items:center;background:transparent;color:inherit;border:1px solid var(--line);border-radius:9px;cursor:pointer;opacity:.5;font:inherit;outline:0;touch-action:manipulation}#bgmT:active{opacity:1}#bgmT svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#bgmT .x{display:none}#bgmT.off .x{display:block}#bgmT.off .on{display:none}
 #thm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #thm .moon{display:none}:root[data-theme="dark"] #thm .sun{display:none}:root[data-theme="dark"] #thm .moon{display:block}
 /* ---- NO MISS / RANK UNDERLINE ---- */
@@ -3162,7 +3162,7 @@ const ACHS=[ // [id, 表示名, 難易度 1〜5]
 ['same7','同じ数を7回分解',1],['same15','同じ数を15回分解',3],
 ['p2','2の累乗を全種類分解',2],['big5','5桁以上の数を分解',1]
 ];
-function ach(id,silent){if(ACH.has(id))return;ACH.add(id);if(silent)return;const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
+function ach(id,silent){if(ACH.has(id))return;if(survMode&&id.startsWith('cb'))return;ACH.add(id);if(silent)return;const a=ACHS.find(x=>x[0]===id);say('TITLE  '+(a?a[1]:id));saveLocal()}
 const isPal=n=>{const t=''+n;return t===[...t].reverse().join('')};
 let TWc=0,PLc=0,MXc=0;
 function dexNote(n){if(n>MXc)MXc=n;if(n<=N&&!sv[n]){if(n-2>=2&&DEX.has(n-2)&&!sv[n-2])TWc++;if(n+2<=N&&DEX.has(n+2)&&!sv[n+2])TWc++;if(n>=11&&isPal(n))PLc++}}

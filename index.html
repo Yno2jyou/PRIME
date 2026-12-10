@@ -474,7 +474,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
   <table class="rt2" id="rkNm"></table>
  </div>
  <div id="rkSc" style="display:none">
-  <div class="lab" style="margin-top:14px">SCORE WORLD TOP 100 <span style="opacity:.7">/ LEVEL</span></div>
+  <div class="lab" style="margin-top:14px">SCORE WORLD TOP 100 <span style="opacity:.7">/ GAUGE · LEVEL</span></div>
+  <div class="lv" id="rkScG" style="margin:6px 0 4px"></div>
   <div class="lv" id="rkScLv" style="margin:6px 0 4px"></div>
   <table class="rt2" id="rkScT"></table>
  </div>
@@ -1426,8 +1427,8 @@ let progressReady=false;                // アカウントの進捗を読み込�
 function resetProgressState(){towerBest=0;nmBest=0;MINE={1:[],2:[],3:[],4:[],5:[]};MINE_ON={1:[],2:[],3:[],4:[],5:[]};MINE_IDS=new Set();progressReady=false;EXTR()}
 const mineSet=()=>MINE_IDS;
 const remember=id=>{if(id==null)return;MINE_IDS.add(id);if(MINE_IDS.size>300)MINE_IDS.delete(MINE_IDS.values().next().value)};
-async function remoteTop(l){
- const r=await fetch(API+'/api/top?level='+l+(GAUGE_ON?'':'&g=off'));if(!r.ok){const e=new Error('http');e.code=r.status;throw e}
+async function remoteTop(l,g=GAUGE_ON){
+ const r=await fetch(API+'/api/top?level='+l+(g?'':'&g=off'));if(!r.ok){const e=new Error('http');e.code=r.status;throw e}
  const m=mineSet();
  return (await r.json()).map(x=>{
   const n=String(x.name).slice(0,24);
@@ -3072,11 +3073,12 @@ function renderRankTable(){
   tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);nm.appendChild(tr);
  }
 }
-let RKSV_MODE=false,rkScL=3;
+let RKSV_MODE=false,rkScL=3,rkScG=true;
+function mkGauge(){const el=$('rkScG');el.textContent='';[['ON',true],['OFF',false]].forEach(([t,v])=>{const x=document.createElement('span');x.textContent='GAUGE '+t;if(v===rkScG)x.className='on';x.onclick=()=>{rkScG=v;[...el.children].forEach((c,j)=>c.className=(j===0)===v?'on':'');renderScoreTop(rkScL)};el.appendChild(x)})}
 async function renderScoreTop(l){
  const t=$('rkScT');t.innerHTML='<tr><td class="n">…</td></tr>';
  try{
-  const list=await remoteTop(l);
+  const list=await remoteTop(l,rkScG);
   t.textContent='';
   if(!list.length){t.innerHTML='<tr><td class="n">NO DATA</td></tr>';return}
   list.forEach((x,i)=>{
@@ -3097,6 +3099,7 @@ function setRkMode(sc){
 $('rkSwitch').onclick=()=>setRkMode(!RKSV_MODE);
 function openRankTable(){
  renderRankTable();
+ rkScG=GAUGE_ON;mkGauge();
  mkLv($('rkScLv'),()=>rkScL,l=>{rkScL=l;renderScoreTop(l)});
  setRkMode(false);state='rankt';show('rankt');$('rankt').scrollTop=0;
 }

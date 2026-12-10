@@ -953,7 +953,7 @@ function act(t,dir){
  const prime=isP(t.n);
  if(dir>0){
   if(prime)return miss(t,dir,T);
-  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;recJudge(t,true);if(gaugeUse()){gaugeAdd();gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
+  const idx=toks.indexOf(t);ops.push([idx,1,T]);lastOp=T;const [a,b]=split(t.n,sr(seed,t.n,done));spl++;st.sp++;recJudge(t,true);if(gaugeUse()){gaugeAdd();gaugeSync()}if(nmoMode)nmoCount++;st.mc=Math.max(st.mc,spl);if(!nmoMode&&!survMode){const m=mult(spl);$('cb').textContent='COMBO '+spl+'  ×'+m}t.gone=1;
   t.el.remove();toks.splice(idx,1);
   const A=mk(a,t.d+1,t.x,t.y),B=mk(b,t.d+1,t.x,t.y);toks.pop();toks.pop();toks.splice(idx,0,A,B);
   [A,B].forEach(z=>{z.el.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;z.el.style.fontSize=t.s+'px';z.el.style.width=t.w+'px'});
@@ -2605,7 +2605,7 @@ $('start').onclick=()=>begin();$('retry').onclick=()=>survMode?beginSurvival():(
 // 時間制限なし。ハート3個。ミスで0.25減少、0で終了。ゲージ(6分解ごと)の段階で回復: 1段=1/2, 2段=1, 3段=全回復
 function updHp(){
  let e=document.getElementById('hp');
- if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 34px);text-align:center;font-size:15px;line-height:18px;letter-spacing:.12em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
+ if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 32px);text-align:center;font-size:21px;line-height:22px;letter-spacing:.12em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
  if(!survMode){e.style.display='none';return}
  e.style.display='';
  e.innerHTML='<span style="color:#e53935">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(3-survHP)+'</span>';
@@ -2615,12 +2615,18 @@ function survAnn(t){
 }
 function survIdle(){
  if(survHP<=0)return;
- survHP-=1;updHp();if(survHP<=0)survDeathT=survQStart-t0;
+ survHP-=1;updHp();survLoss();if(survHP<=0)survDeathT=survQStart-t0;
  const l=document.createElement('div');l.className='gxLbl';l.textContent='−1 ♥';l.style.color='#e53935';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
 }
+// ハートが減った時: ハートを赤く点滅 + 画面を一瞬シェイク
+function survLoss(){
+ const e=document.getElementById('hp');
+ if(e)e.animate([{opacity:1},{opacity:.1},{opacity:1},{opacity:.1},{opacity:1}],{duration:520});
+ $('game').animate([{transform:'translate(0,0)'},{transform:'translate(-7px,3px)'},{transform:'translate(6px,-3px)'},{transform:'translate(-4px,2px)'},{transform:'translate(3px,-1px)'},{transform:'translate(0,0)'}],{duration:340,easing:'ease-out'});
+}
 function survHit(){
- survHP=Math.max(0,survHP-1);updHp();if(survHP<=0)survDeathT=performance.now()-t0;
+ survHP=Math.max(0,survHP-1);updHp();survLoss();if(survHP<=0)survDeathT=performance.now()-t0;
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
 }
 function survHeal(sg){

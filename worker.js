@@ -79,10 +79,10 @@ function replay(seed,level,ops,gauge=true){
 function replaySurv(seed,ops,maxHp=3){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();let stock2=0;const down=()=>{hp=Math.max(0,hp-1);if(hp<=0&&stock2>=2){stock2-=2;hp=1}};
+ const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();let stock2=0,yel=false;const down=()=>{hp=Math.max(0,hp-1);if(hp<=0&&stock2>=2){const n=Math.floor(stock2/2);stock2=0;hp=n;yel=true}};
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last,lastT>=300000);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
- const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;const h=sg>=3?maxHp:SURV_HEAL[sg-1];stock2+=sg>=3?2:Math.max(0,hp+h-maxHp);hp=Math.min(maxHp,hp+h);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
+ const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;const h=sg>=3?maxHp:SURV_HEAL[sg-1];stock2+=yel?0:(sg>=3?2:Math.max(0,hp+h-maxHp));hp=hp>=maxHp?hp:Math.min(maxHp,hp+h);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
@@ -112,7 +112,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-11.3';
+const VER = '2026-12-11.4';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================

@@ -430,10 +430,10 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="twmode"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">PRIME TOWER</div>
- <div style="display:flex;gap:40px;margin:30px 0 6px">
-  <div><div class="link" id="twYou" style="font-size:16px;margin:0;height:24px;line-height:24px">YOU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">NO MISS</div></div>
-  <div><div style="margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:24px;line-height:24px">HP</div><div class="lab" id="twSurv" style="margin:0;text-align:center;opacity:.4;cursor:pointer">survival</div></div>
-  <div><div class="link" id="twCpu" style="font-size:16px;margin:0;height:24px;line-height:24px">CPU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">CPU 47</div></div>
+ <div style="display:flex;gap:40px;margin:30px 0 6px;align-items:flex-start">
+  <div style="display:flex;flex-direction:column;align-items:center;min-width:90px"><div class="link" id="twYou" style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">YOU</div><div class="lab" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px">NO MISS</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;min-width:90px"><div style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">HP</div><div class="lab" id="twSurv" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px;cursor:pointer">survival</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;min-width:90px"><div class="link" id="twCpu" style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">CPU</div><div class="lab" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px">CPU 47</div></div>
  </div>
  <div class="link" id="rktbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:30px;padding:4px 1.2em;border-bottom:1px solid var(--line)">RANK TABLE</div>
  <div class="link" id="twmBack" style="opacity:.5;font-size:10px;margin-top:18px">TOP</div>
@@ -651,15 +651,18 @@ function autoSplit(n,seed,done,T){const out=[];let spl=0;
 function replaySurv(seed,ops){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];
+ const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0;const IDLE=5000;
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
- const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1};
+ const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
-  prev=lastT=t;const k=toks[idx];if(!k)return null;
+  prev=lastT=t;
+  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0)break}
+  if(hp<=0)break;
+  const k=toks[idx];if(!k)return null;
   const L=lvOf();
   if(dir===1){
    if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=1;g.n=0}
@@ -675,6 +678,7 @@ function replaySurv(seed,ops){
 // ===== core end =====
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
 let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;const SURV_HEAL=[1,2,3];
+const SURV_IDLE_MS=5000,SURV_BONUS_K=10;let survQStart=0;
 // サバイバルの記録(アカウント進捗に含めて同期)
 let SURVH=[];
 const mergeSurv=(a,b)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.ts!=null)m.set(x.ts,x)});return[...m.values()].sort((p,q)=>q.s-p.s).slice(0,200)};
@@ -893,6 +897,7 @@ function layout(){if(state==='intro')return;
   e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
 }
 function spawn(tt){
+ if(survMode)survQStart=performance.now();
  qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor((performance.now()-t0)/47000)):LV;survMaxLv=Math.max(survMaxLv,qLV);
  const fev=!!(window.feverNext&&window.feverNext(tt||0));
  let n=fev?genF(qLV,rnd,last):gen(qLV,rnd,last);
@@ -1048,7 +1053,7 @@ async function begin(rm){
 }
 function tick(){
  if(state!=='play')return;
- if(survMode){$('tm').textContent=fmtLong(performance.now()-t0);requestAnimationFrame(tick);return}
+ if(survMode){$('tm').textContent=fmtLong(performance.now()-t0);while(state==='play'&&performance.now()-survQStart>=SURV_IDLE_MS){survQStart+=SURV_IDLE_MS;survIdle()}if(state==='play')requestAnimationFrame(tick);return}
  const left=playDur-(performance.now()-t0);
  $('tm').textContent=fmt(left);
  if(left<=0)return finish();requestAnimationFrame(tick);
@@ -2582,6 +2587,12 @@ function updHp(){
 function survAnn(t){
  const l=document.createElement('div');l.className='gxLbl';l.textContent=t;l.style.color='#3ddc84';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
 }
+function survIdle(){
+ if(survHP<=0)return;
+ survHP-=1;updHp();
+ const l=document.createElement('div');l.className='gxLbl';l.textContent='−1 ♥';l.style.color='#e53935';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
+ if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
+}
 function survHit(){
  survHP=Math.max(0,survHP-1);updHp();
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
@@ -2622,8 +2633,9 @@ function endSurvival(){
  [9,7,4].forEach((k,i)=>bell(note(k),.07,i*.12));
  const sc=Math.max(0,score),pr=st.pr,sp=st.sp,mi=st.mi,h=sp+pr,acc=h+mi?Math.round(h/(h+mi)*100):0;
  // 過去プレイとの比較(アカウント進捗に保存し、アカウント間で同期)
- const rank=1+SURVH.filter(x=>x.s>sc).length,total=SURVH.length+1;
- SURVH=mergeSurv(SURVH,[{s:sc,ms:el,ts:Date.now()}]);
+ const bonus=Math.round(SURV_BONUS_K*Math.log10(sc+1)),tot=el+bonus*1000;
+ const rank=1+SURVH.filter(x=>(x.ms||0)>tot).length,cnt=SURVH.length+1;
+ SURVH=mergeSurv(SURVH,[{s:sc,ms:tot,ts:Date.now()}]);
  try{pushSync()}catch(e){}
  // 世界ランキング(サーバーが採点し、順位を返す)
  const useSid=sid;sid=null;
@@ -2634,9 +2646,9 @@ function endSurvival(){
   $('rs').textContent=sc;
   const box=$('stats');box.textContent='';
   const row=(k,v)=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=k;const b=document.createElement('b');b.style.fontSize='15px';b.textContent=v;r.append(a,b);box.appendChild(r);return b};
-  row('PLAY TIME',fmtLong(el));row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
+  row('PLAY TIME',fmtLong(el));row('SCORE BONUS','+'+bonus+'s');row('SURVIVAL TIME',fmtLong(tot));row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
   row('HEALS  1 / 2 / 3',survHeals.join(' / '));row('ACCURACY',acc+'%');
-  row('PAST PLAYS',rank+' / '+total);
+  row('PAST PLAYS',rank+' / '+cnt);
   const wb=row('WORLD RANK',useSid?'…':'—');
   $('rkWL').style.display='none';$('retry').textContent='RETRY';$('retry').style.display='';$('home').style.display='';
   $('end').querySelector('.row').style.display='';

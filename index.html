@@ -695,7 +695,7 @@ function replaySurv(seed,ops,maxHp=3){
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
 let survMaxed=0;let survStock2=0;let survYellow=0;let survMode=0,survHP=3,survMax=3,survHeals=[0,0,0],survMaxLv=1;let survMiss=new Set();const SURV_HEAL=[1,2,3];const SURV_HP=[5,4,3,2,1];
 const SURV_IDLE_MS=9400,SURV_BONUS_K=20;
-const SURV_BONUS_TBL=[[100,5],[500,10],[1000,25],[5000,50],[10000,75],[50000,150],[100000,300]]; // スコア以上 → 加算秒
+const SURV_BONUS_TBL=[[1000,5],[5000,10],[10000,25],[50000,50],[100000,75],[500000,150],[1000000,300]]; // スコア以上 → 加算秒
 const survBonus=sc=>{let b=0;for(const [s,t] of SURV_BONUS_TBL)if(sc>=s)b=t;return b};
 let survQStart=0,survDeathT=0;
 // サバイバルの記録(アカウント進捗に含めて同期)
@@ -2235,7 +2235,7 @@ function refreshLvT(){mkLv($('lvT'),()=>LV,l=>{LV=l})}refreshLvT();
 function closeRule(){navAt=performance.now();state='top';show('top')}
 $('rbtn').onclick=()=>{state='rule';show('rule')};
 function ruleShowMenu(){$('rMenu').style.display='';$('rOpP').style.display=$('rScP').style.display=$('rBP').style.display='none'}
-function ruleBonusTable(){const t=$('rBTbl');t.textContent='';[100,500,1000,5000,10000,50000,100000].forEach(sc=>{const r=document.createElement('div');r.className='r';r.style.justifyContent='center';const a=document.createElement('em');a.style.width='auto';a.style.flex='none';a.textContent=sc.toLocaleString('en-US');const b=document.createElement('b');b.style.fontSize='15px';b.style.flex='none';b.style.textAlign='left';b.textContent='+'+survBonus(sc)+' SEC';r.append(a,b);t.appendChild(r)})}
+function ruleBonusTable(){const t=$('rBTbl');t.textContent='';[1000,5000,10000,50000,100000,500000,1000000].forEach(sc=>{const r=document.createElement('div');r.className='r';r.style.justifyContent='center';const a=document.createElement('em');a.style.width='auto';a.style.flex='none';a.textContent=sc.toLocaleString('en-US');const b=document.createElement('b');b.style.fontSize='15px';b.style.flex='none';b.style.textAlign='left';b.textContent='+'+survBonus(sc)+' SEC';r.append(a,b);t.appendChild(r)})}
 $('rback').onclick=()=>{if($('rMenu').style.display==='none')ruleShowMenu();else closeRule()};
 $('rBt').onclick=()=>{$('rMenu').style.display='none';ruleBonusTable();$('rBP').style.display=''};
 $('sbtn').onclick=openSurvBoard;
@@ -2675,7 +2675,7 @@ function survHeal(sg){
   const before=survHP,h=sg>=3?survMax:SURV_HEAL[sg-1];
   const gain=survYellow?0:(sg>=3?2:Math.max(0,before+h-survMax)); // 予備は半分単位(2=1個)。区切り1・2は溢れた分の半分、MAXゲージは1個だけ
   survStock2+=gain;survHP=before>=survMax?before:Math.min(survMax,before+h);survHeals[sg-1]++;updHp();
-  const add=survHP-before;survAnn((add>0?'♥ +'+add:'♥ MAX')+(gain>0?'  黄 +'+(gain/2):''));
+  const add=survHP-before;survAnn((add>0?'♥ +'+add:'♥ MAX')+(gain>0?'  YELLOW +'+(gain/2):''));
 }
 function fmtLong(ms){const m=Math.floor(ms/60000),s=((ms%60000)/1000).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+s}
 async function beginSurvival(){

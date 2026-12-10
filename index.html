@@ -2647,7 +2647,7 @@ function updHp(){
  if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 32px);text-align:center;font-size:21px;line-height:22px;letter-spacing:.12em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
  if(!survMode){e.style.display='none';return}
  e.style.display='';
- const rc=survYellow?'#ffd400':'#e53935';e.innerHTML='<span style="color:'+rc+'">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(Math.max(0,survMax-survHP))+'</span>'+(!survYellow&&survStock2>=2?'<span style="color:#ffd400">'+'♥'.repeat(Math.floor(survStock2/2))+'</span>':'');opacity:.3">'+'♥'.repeat(survMax-survHP)+'</span>'+(survStock2>=2?'<span style="color:#ffd400">'+'♥'.repeat(Math.floor(survStock2/2))+'</span>':'');
+ const rc=survYellow?'#ffd400':'#e53935';e.innerHTML='<span style="color:'+rc+'">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(Math.max(0,survMax-survHP))+'</span>'+(!survYellow&&survStock2>=2?'<span style="color:#ffd400">'+'♥'.repeat(Math.floor(survStock2/2))+'</span>':'');
 }
 function survAnn(t){
  const l=document.createElement('div');l.className='gxLbl';l.textContent=t;l.style.color='#3ddc84';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);

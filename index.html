@@ -320,6 +320,9 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #gaugeSel{align-items:flex-end!important}
 #playFontSel>b,#gaugeSel>b{display:block!important;margin:0!important;white-space:nowrap}
 #playFontSel>.link,#gaugeSel>.link{padding:2px 0!important;margin:0!important}
+#volSel{display:flex!important;flex-direction:column!important;gap:4px!important;align-items:flex-end!important}
+#volSel>b{display:block!important;margin:0!important;white-space:nowrap}
+#volSel>.link{padding:2px 0!important;margin:0!important}
 
 /* 分析画面(PC): 中央揃え。OVERVIEWは上段に横一列、残りは2〜3列に均等配分 */
 #ana>#anaBd{width:100%;max-width:none;margin:0;box-sizing:border-box}
@@ -373,8 +376,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="twbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">PRIME TOWER</div>
  <div class="link" id="rkbtn" style="display:none;opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">RANKED BATTLE</div>
  <div class="link" id="dexBtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">COLLECTION</div>
-  <div class="link" id="rbtn" style="opacity:.5;font-size:10px;margin-top:0">RULE</div>
- <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SURVIVAL TIME</div>
+  <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SURVIVAL TIME</div>
+ <div class="link" id="rbtn" style="opacity:.5;font-size:10px;margin-top:0">RULE</div>
   <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
   <div id="feverSel" style="display:none"><b>FEVER</b><span class="link fv" id="fvTog">OFF</span></div>
@@ -1047,6 +1050,7 @@ function towerDur(b){
  return 47000;
 }
 async function begin(rm){
+ if(rm){return beginRoomSurvival(rm)}
  if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;updHp();
  ac();AC.resume&&AC.resume();
  roomCtx=rm||null;rkHud(!!(rm&&rm.rk));if(rm){if(!LVkeep)LVkeep=LV;LV=rm.level}else if(LVkeep){LV=LVkeep;LVkeep=0}
@@ -2254,7 +2258,7 @@ function showHook(id){
 function openVs(){state='vs';vsMsg('');mkLv($('vsLv'),()=>LV,l=>{LV=l});show('vs')}
 function openRoom(code,level){
  RM={code,level:level||0,played:false};state='room';show('room');
- $('rmCode').textContent=code;$('rmLv').textContent=level?'LEVEL '+level:'\u00a0';$('rmLvSel').style.display='none';$('rmList').innerHTML='';$('rmRes').textContent='RESULTS';
+ $('rmCode').textContent=code;$('rmLv').textContent=level?'SURVIVAL · LEVEL '+level:'\u00a0';$('rmLvSel').style.display='none';$('rmList').innerHTML='';$('rmRes').textContent='RESULTS';
  rmMsg('');$('rmPlay').style.display='none';$('rmStart').style.display='none';hb();loadRoom();clearInterval(roomT);roomT=setInterval(()=>{if(state==='room')loadRoom()},1500);
 }
 async function loadRoom(){
@@ -2262,14 +2266,14 @@ async function loadRoom(){
  try{
   const t1=Date.now(),d=await get('room/info?code='+r0.code+'&cid='+CID),t2=Date.now();checkVer(d.ver);if(RM!==r0||state!=='room')return;
   const at=d.startAt?d.startAt-(d.now-(t1+t2)/2):0; // 開始時刻を自分の端末の時計に換算
-  r0.level=d.level;r0.at=at;$('rmLv').textContent='LEVEL '+d.level;
+  r0.level=d.level;r0.at=at;$('rmLv').textContent='SURVIVAL · LEVEL '+d.level;
   // ホストのみ難易度を変更可能(ラウンド進行中は変更不可)
   $('rmLvSel').style.display=d.host?'flex':'none';
   $('rmLv').style.display=d.host?'none':'';
   if(d.host){const pk=$('rmLvPick'),key=d.level+'|'+(d.inRound?1:0);if(pk.dataset.k!==key){pk.dataset.k=key;mkLv(pk,()=>d.level,l=>setRoomLevel(l));pk.style.pointerEvents=d.inRound?'none':'';pk.style.opacity=d.inRound?'.3':''}}
   $('rmRes').textContent='RESULTS  '+d.list.length+' / '+d.joined;
   await Promise.race([fetchRanks(),new Promise(r=>setTimeout(r,800))]);if(RM!==r0||state!=='room')return;ensureMyRankSynced();
-  if(d.list.length)rows($('rmList'),d.list.map(x=>({me:x.me,n:String(x.n).slice(0,24),s:x.s,t:x.t})));else $('rmList').innerHTML='';
+  if(d.list.length)rows($('rmList'),d.list.map(x=>({me:x.me,n:String(x.n).slice(0,24),s:fmtLong(x.s),t:x.t})));else $('rmList').innerHTML='';
   if(!d.inRound&&at&&Date.now()<at+1500&&!rmBusy){joinRoom(at);return} // 新ラウンド開始直後 → 自動で参加してカウントダウンへ
   $('rmHere').style.display=d.host&&d.here!=null?'':'none';$('rmHere').textContent='IN ROOM  '+d.here;
   $('rmStart').style.display=d.host?'':'none';
@@ -2284,7 +2288,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-10.1';
+const VER='2026-12-10.2';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}
@@ -2630,7 +2634,7 @@ $('rkbtn').onclick=rkOpenLobby;
 $('rkFind').onclick=rkFind;$('rkCancel').onclick=rkStopSearch;
 $('rkBack').onclick=async()=>{await rkLeave();state='top';show('top');refreshWho()};
 $('rkAgain').onclick=async()=>{await rkLeave();rkOpenLobby();rkFind()};
-$('start').onclick=()=>beginSurvival();$('retry').onclick=()=>survMode?beginSurvival():(roomCtx?backToRoom():begin());$('home').onclick=()=>{rkLeave();state='top';show('top')};
+$('start').onclick=()=>beginSurvival();$('retry').onclick=()=>roomCtx?backToRoom():(survMode?beginSurvival():begin());$('home').onclick=()=>{rkLeave();state='top';show('top')};
 // ========== SURVIVAL (PRIME TOWER / HP MODE) ==========
 // 時間制限なし。ハート3個。ミスで0.25減少、0で終了。ゲージ(6分解ごと)の段階で回復: 1段=1/2, 2段=1, 3段=全回復
 function updHp(){
@@ -2686,6 +2690,28 @@ async function beginSurvival(){
  cd.textContent='';cd.style.cssText='';t0=performance.now();state='play';
  spawn(0);requestAnimationFrame(tick);
 }
+async function beginRoomSurvival(rm){
+ if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;updHp();
+ ac();AC.resume&&AC.resume();
+ if(!LVkeep)LVkeep=LV;LV=rm.level;
+ roomCtx=rm;rkHud(false);stopCpuVis();towerMode=0;nmoMode=0;survMode=1;
+ survMax=SURV_HP[LV-1];survHP=survMax;survHeals=[0,0,0];recStart();survMaxLv=1;survDeathT=0;
+ playDur=1e12;gA={n:0,s:0,dur:DUR};gaugeSync();
+ state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=rm.id;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
+ $('sc').textContent='SCORE 0';$('tm').textContent='00:00';toast.classList.remove('s');show('game');updHp();
+ seed=rm.seed>>>0;rnd=mulberry32(seed);
+ if(runId!==my)return;
+ if(state==='pause')pState='count';else state='count';
+ cd.style.cssText='font-size:clamp(28px,8vw,52px);letter-spacing:.18em;padding-left:.18em';cd.textContent='SURVIVAL';
+ if(rm.at){const w=rm.at-Date.now();if(w>0){cd.textContent='READY';if(!await hold(w,my))return}}
+ if(!await hold(900,my))return;
+ cd.textContent='';cd.style.cssText='';
+ for(const c of ['3','2','1']){cd.textContent=c;cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4),.09);if(!await hold(700,my))return}
+ cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';cd.textContent='START';
+ cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4)*2,.11);
+ if(!await hold(700,my))return;
+ cd.textContent='';cd.style.cssText='';t0=performance.now();state='play';spawn(0);requestAnimationFrame(tick);
+}
 function endSurvival(){
  if(state!=='play')return;
  const el=survDeathT||Math.round(performance.now()-t0);recEnd();
@@ -2702,23 +2728,24 @@ function endSurvival(){
  try{pushSync()}catch(e){}
  // 世界ランキング(サーバーが採点し、順位を返す)
  const useSid=sid;sid=null;
- const pending=useSid?call('submit',{id:useSid,name:displayName(),ops}).catch(()=>null):Promise.resolve(null);
+ const pending=useSid?(roomCtx?call('room/submit',{id:useSid,cid:CID,name:displayName(),ops}):call('submit',{id:useSid,name:displayName(),ops})).catch(()=>null):Promise.resolve(null);
  setTimeout(()=>{
   cd.textContent='';cd.style.cssText='';
-  $('rl').textContent='SURVIVAL TIME';
+  $('rl').textContent=roomCtx?'ROOM '+roomCtx.code+'  SURVIVAL':'SURVIVAL TIME';
   $('rs').textContent=fmtLong(tot);
   const box=$('stats');box.textContent='';
   const row=(k,v)=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=k;const b=document.createElement('b');b.style.fontSize='15px';b.textContent=v;r.append(a,b);box.appendChild(r);return b};
   row('PLAY TIME',fmtLong(el));row('SCORE',sc);row('TIME BONUS (FROM SCORE)','+'+bonus+' SEC');row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
   row('HEALS  1 / 2 / 3',survHeals.join(' / '));row('ACCURACY',acc+'%');
   row('PAST PLAYS',rank+' / '+cnt);
-  const wb=row('WORLD RANK',useSid?'…':'—');
-  $('rkWL').style.display='none';$('retry').textContent='RETRY';$('retry').style.display='';$('home').style.display='';
+  const wb=row(roomCtx?'ROOM RANK':'WORLD RANK',useSid?'…':'—');
+  $('rkWL').style.display='none';$('retry').textContent=roomCtx?'ROOM':'RETRY';$('retry').style.display='';$('home').style.display='';
   $('end').querySelector('.row').style.display='';
   state='end';show('end');revealEnd();
   if(sc>0)scorefan(SCTHEME,st.mi===0);
   pending.then(x=>{
    if(!x||!x.rank){wb.textContent='—';return}
+    if(roomCtx){wb.textContent=x.rank+' / '+x.total;return}
    wb.textContent=x.rank<=100?'#'+x.rank:'圏外（100位以内のみ表示）';
   });
  },1500);

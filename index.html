@@ -366,7 +366,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="who" style="position:absolute;top:env(safe-area-inset-top,0px);left:68px;margin:0"></div>
  <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 28px);left:68px;margin:0;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
  <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button><button id="bgmT" type="button" aria-label="BGM ON/OFF"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.8v12.4l-4.8-3.7H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.16 4.01 L10.28 1.14 L13.72 1.14 L13.84 4.01 L16.35 5.05 L18.47 3.10 L20.90 5.53 L18.95 7.65 L19.99 10.16 L22.86 10.28 L22.86 13.72 L19.99 13.84 L18.95 16.35 L20.90 18.47 L18.47 20.90 L16.35 18.95 L13.84 19.99 L13.72 22.86 L10.28 22.86 L10.16 19.99 L7.65 18.95 L5.53 20.90 L3.10 18.47 L5.05 16.35 L4.01 13.84 L1.14 13.72 L1.14 10.28 L4.01 10.16 L5.05 7.65 L3.10 5.53 L5.53 3.10 L7.65 5.05 Z M15.57 11.53 L15.48 11.07 L15.33 10.62 L15.12 10.20 L14.86 9.81 L14.55 9.45 L14.19 9.14 L13.80 8.88 L13.38 8.67 L12.93 8.52 L12.47 8.43 L12.00 8.40 L11.53 8.43 L11.07 8.52 L10.62 8.67 L10.20 8.88 L9.81 9.14 L9.45 9.45 L9.14 9.81 L8.88 10.20 L8.67 10.62 L8.52 11.07 L8.43 11.53 L8.40 12.00 L8.43 12.47 L8.52 12.93 L8.67 13.38 L8.88 13.80 L9.14 14.19 L9.45 14.55 L9.81 14.86 L10.20 15.12 L10.62 15.33 L11.07 15.48 L11.53 15.57 L12.00 15.60 L12.47 15.57 L12.93 15.48 L13.38 15.33 L13.80 15.12 L14.19 14.86 L14.55 14.55 L14.86 14.19 L15.12 13.80 L15.33 13.38 L15.48 12.93 L15.57 12.47 L15.60 12.00 Z"/></svg></button>
- <h1 id="titleH1" class="logo"><span class="wm">PRIME</span></h1><div class="sub" style="margin:12px 0 28px .3em">47 SECONDS</div>
+ <h1 id="titleH1" class="logo"><span class="wm">PRIME</span></h1><div class="sub" style="margin:12px 0 28px .3em">SURVIVAL</div>
  <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:28px"></div>
  <div class="link" id="start">START</div>
  <div class="link" id="vsbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">FRIENDS</div>
@@ -421,20 +421,18 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="twBack" style="opacity:.5;font-size:10px;margin-top:20px">BACK</div>
 </div></div>
 <div class="screen" id="survsel"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
- <div class="lab">SURVIVAL</div>
- <div style="font-size:52px;color:#e53935;letter-spacing:.12em;margin:26px 0 22px;line-height:1">♥♥♥</div>
- <div style="position:relative;width:min(360px,84vw);height:8px;box-sizing:border-box;border:.5px solid #000;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden">
-  <b style="position:absolute;left:33.33%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b><b style="position:absolute;left:66.66%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b></div>
- <div style="position:relative;width:min(360px,84vw);height:14px;font-size:10px;letter-spacing:.1em;opacity:.6">
-  <span style="position:absolute;left:33.33%;transform:translateX(-50%)">♥1</span><span style="position:absolute;left:66.66%;transform:translateX(-50%)">♥2</span><span style="position:absolute;left:100%;transform:translateX(-100%)">FULL</span></div>
- <div class="link" id="survPlay" style="font-size:20px;margin:34px 0 0">START</div>
+ <div class="lab">SCORE</div>
+ <div class="lab" style="margin:22px 0 4px .3em">LEVEL</div><div class="lv" id="stdLv" style="margin-bottom:24px"></div>
+ <div class="lab" style="margin:0 0 8px .3em">TIME GAUGE</div>
+ <div class="link" id="stdGauge" style="font-size:12px;letter-spacing:.14em;margin:0 0 30px">ON</div>
+ <div class="link" id="survPlay" style="font-size:20px;margin:0">START</div>
  <div class="link" id="survBack" style="opacity:.5;font-size:10px;margin-top:26px">BACK</div>
 </div></div>
 <div class="screen" id="twmode"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">PRIME TOWER</div>
  <div style="display:flex;gap:40px;margin:30px 0 6px;align-items:flex-start">
   <div style="display:flex;flex-direction:column;align-items:center;min-width:90px"><div class="link" id="twYou" style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">YOU</div><div class="lab" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px">NO MISS</div></div>
-  <div id="twSurv" style="display:flex;flex-direction:column;align-items:center;min-width:90px;cursor:pointer"><div style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">HP</div><div class="lab" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px;cursor:pointer">survival</div></div>
+  <div id="twSurv" style="display:flex;flex-direction:column;align-items:center;min-width:90px;cursor:pointer"><div style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">SCORE</div><div class="lab" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px;cursor:pointer">standard</div></div>
   <div style="display:flex;flex-direction:column;align-items:center;min-width:90px"><div class="link" id="twCpu" style="padding:0;margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:28px;line-height:28px">CPU</div><div class="lab" style="margin:8px 0 0;text-align:center;opacity:.4;letter-spacing:.2em;font-size:10px;height:14px;line-height:14px">CPU 47</div></div>
  </div>
  <div class="link" id="rktbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:30px;padding:4px 1.2em">RANK TABLE</div>
@@ -468,16 +466,21 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="rankt"><div class="bd" style="text-align:center">
  <div class="lab">RANK TABLE</div>
- <div class="link" id="rkSwitch" style="font-size:11px;letter-spacing:.18em;opacity:.7;margin-top:6px;padding:4px 1.2em;border-bottom:1px solid var(--line)">SURVIVAL WORLD RANK</div>
- <div id="rkMain">
- <div class="lab" style="margin-top:14px">CPU 47 <span style="opacity:.7">/ TITLE COLOR</span></div>
- <table class="rt2" id="rkTw"></table>
- <div class="lab" style="margin-top:34px">NO MISS <span style="opacity:.7">/ UNDERLINE</span></div>
- <table class="rt2" id="rkNm"></table>
+ <div class="link" id="rkSwitch" style="font-size:11px;letter-spacing:.18em;opacity:.7;margin-top:6px;padding:4px 1.2em;border-bottom:1px solid var(--line)">SCORE WORLD RANK</div>
+ <div id="rkSv">
+  <div class="lab" style="margin-top:14px">SURVIVAL TIME <span style="opacity:.7">/ HEARTS</span></div>
+  <div class="lv" id="rkSvLv" style="margin:6px 0 4px"></div>
+  <div class="lab" id="rkSvHd" style="margin:0 0 4px;opacity:.7">♥3</div>
+  <table class="rt2" id="rkSvT"></table>
  </div>
- <div id="rkSv" style="display:none">
- <div class="lab" style="margin-top:14px">SURVIVAL WORLD TOP 100 <span style="opacity:.7">/ SCORE</span></div>
- <table class="rt2" id="rkSvT"></table>
+ <div id="rkMain" style="display:none">
+  <div class="lab" style="margin-top:14px">SCORE WORLD TOP 100 <span style="opacity:.7">/ LEVEL</span></div>
+  <div class="lv" id="rkScLv" style="margin:6px 0 4px"></div>
+  <table class="rt2" id="rkScT"></table>
+  <div class="lab" style="margin-top:34px">CPU 47 <span style="opacity:.7">/ TITLE COLOR</span></div>
+  <table class="rt2" id="rkTw"></table>
+  <div class="lab" style="margin-top:34px">NO MISS <span style="opacity:.7">/ UNDERLINE</span></div>
+  <table class="rt2" id="rkNm"></table>
  </div>
  <div class="link" id="rktBack" style="margin-top:30px;opacity:.5;font-size:10px">BACK</div>
 </div></div>
@@ -657,13 +660,13 @@ function autoSplit(n,seed,done,T){const out=[];let spl=0;
  const go=x=>{if(x<=T||isP(x)){out.push(x);return}const [a,b]=split(x,sr(seed,x,done));spl++;go(a);go(b)};
  go(n);return{pieces:out,spl}}
 // サバイバル(HP mode)の判定。時間制限なし。ハート3個。ミス1回で0.25減少、0で終了。ゲージ段階で回復(1段=0.5, 2段=1, 3段=全回復)
-function replaySurv(seed,ops){
+function replaySurv(seed,ops,maxHp=3){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();
+ const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
- const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
+ const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(maxHp,hp+(sg>=3?maxHp:SURV_HEAL[sg-1]));heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
@@ -688,12 +691,12 @@ function replaySurv(seed,ops){
 }
 // ===== core end =====
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
-let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;let survMiss=new Set();const SURV_HEAL=[1,2,3];
+let survMode=0,survHP=3,survMax=3,survHeals=[0,0,0],survMaxLv=1;let survMiss=new Set();const SURV_HEAL=[1,2,3];const SURV_HP=[7,5,3,2,1];
 const SURV_IDLE_MS=9400,SURV_BONUS_K=10;let survQStart=0,survDeathT=0;
 // サバイバルの記録(アカウント進捗に含めて同期)
 let SURVH=[];
 const mergeSurv=(a,b)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.ts!=null)m.set(x.ts,x)});return[...m.values()].sort((p,q)=>q.s-p.s).slice(0,200)};
-let LV=1,bLV=1,roomT=0,LVkeep=0,roomCtx=null,urlRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4),rankP=null,spl=0,rnd=Math.random,seed=0,sid=null,ops=[],lastOp=-1e9,last=0,pen=0;
+let LV=3,bLV=1,roomT=0,LVkeep=0,roomCtx=null,urlRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4),rankP=null,spl=0,rnd=Math.random,seed=0,sid=null,ops=[],lastOp=-1e9,last=0,pen=0;
 // ---------- audio ----------
 let AC,MB;var SG;
 function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();
@@ -1020,7 +1023,7 @@ addEventListener('keydown',e=>{
  else if(state==='tower'&&e.key==='Enter'&&!e.repeat){e.preventDefault();towerBattle=1;startTowerBattle()}
  else if(state==='twres'&&e.key==='Enter'&&!e.repeat){e.preventDefault();$('twrNext').click()}
  else if(state==='twres'&&e.key==='Escape'){towerMode=0;state='top';show('top');refreshWho()}
-  else if(e.key==='Enter'&&!e.repeat&&(state==='top'||state==='end')&&performance.now()-navAt>400)(roomCtx&&state==='end'?backToRoom():begin());
+  else if(e.key==='Enter'&&!e.repeat&&(state==='top'||state==='end')&&performance.now()-navAt>400)(roomCtx&&state==='end'?backToRoom():((state==='top'||survMode)?beginSurvival():begin()));
 });
 (function(){let raf=0,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const w=innerWidth,h=innerHeight;if(w===lw&&h===lh)return;lw=w;lh=h;layout()})})})();
 // ---------- flow ----------
@@ -1183,7 +1186,7 @@ function recEmpty(){
   for(const f of REC_F)factors[f]=recCnt();
   return{shown:0,solved:0,misses:0,solveMs:0,run:0,streakMax:0,ext:{count:0,tiers:[0,0,0]},digits,props,factors,missBy:{first:Array(10).fill(0),last:Array(10).fill(0)},missN:{},missT:Array(12).fill(0)};
 }
-function recStart(){rec=Object.assign(recEmpty(),{start:Date.now(),level:LV,gauge:GAUGE_ON?1:0})}
+function recStart(){rec=Object.assign(recEmpty(),{start:Date.now(),level:survMode?10+LV:LV,gauge:(GAUGE_ON&&!survMode)?1:0})}
 // 数の性質(1問ごとに該当するものを返す)
 function recProps(n){
   const k=[],s=String(n),pr=isP(n);
@@ -1198,7 +1201,7 @@ function recProps(n){
 }
 // 1つの判定(成功/ミス)を記録。成功 = 分解成功 or 素数の回収
 function recJudge(t,ok){
-  if(!rec||towerMode||nmoMode||survMode)return;
+  if(!rec||towerMode||nmoMode)return;
   const n=t.n,s=String(n),D=rec.digits[Math.min(5,s.length)],ms=ok?Math.round(performance.now()-t.born):0;
   rec.shown++;D.shown++;
   if(ok){rec.solved++;rec.run++;rec.streakMax=Math.max(rec.streakMax,rec.run);rec.solveMs+=ms;D.solved++;D.ms+=ms}
@@ -1247,6 +1250,7 @@ function localAnalysis(plays){
   const rows=plays.slice(0,1000).slice().reverse();
   const ov={plays:rows.length,totalMs:0,totalScore:0,bestScore:0,shown:0,solved:0,misses:0,maxCombo:0,noMissPlays:0,extTotal:0,solveMs:0,bestSingle:0};
   const byLevel=[1,2,3,4,5].map(level=>({level,plays:0,best:0,sum:0,shown:0,solved:0,misses:0,noMiss:0}));
+  const bySurv=[1,2,3,4,5].map(level=>({level,plays:0,best:0,sum:0,shown:0,solved:0,misses:0,noMiss:0}));
   const G={on:{plays:0,sum:0,shown:0,solved:0,noMiss:0,ext:0},off:{plays:0,sum:0,shown:0,solved:0,noMiss:0,ext:0}};
   const tm=new Map(),hc=Array.from({length:7},()=>Array(24).fill(0)),hs=Array.from({length:7},()=>Array(24).fill(0));
   const dg={};for(let d=1;d<=5;d++)dg[d]={shown:0,solved:0,missed:0,ms:0};
@@ -1256,7 +1260,7 @@ function localAnalysis(plays){
   const mf=Array(10).fill(0),ml=Array(10).fill(0),tiers=[0,0,0],sh=Array(10).fill(0),ch=Array(8).fill(0),growth=[];
   let streakMax=0,cumBest=0;
   for(const r of rows){
-    const s=r.summary,lv=byLevel[r.level-1],g=r.gauge?G.on:G.off,nm=s.misses===0?1:0;
+    const s=r.summary,lv=r.level>10?bySurv[r.level-11]:byLevel[r.level-1],g=r.gauge?G.on:G.off,nm=s.misses===0?1:0;
     ov.totalMs+=r.dur;ov.totalScore+=r.score;ov.bestScore=Math.max(ov.bestScore,r.score);
     ov.shown+=s.shown;ov.solved+=s.solved;ov.misses+=s.misses;ov.maxCombo=Math.max(ov.maxCombo,s.maxCombo);
     ov.noMissPlays+=nm;ov.extTotal+=s.ext.count;ov.solveMs+=s.solveMs;ov.bestSingle=Math.max(ov.bestSingle,s.bestSingle);
@@ -1279,6 +1283,7 @@ function localAnalysis(plays){
   const gs=x=>({plays:x.plays,avgScore:avg(x.sum,x.plays),accuracy:rate(x.solved,x.shown),noMissRate:rate(x.noMiss,x.plays),extPerPlay:x.plays?Math.round(x.ext/x.plays*10)/10:null});
   return{
     overview:{plays:ov.plays,totalMs:ov.totalMs,totalScore:ov.totalScore,avgScore:avg(ov.totalScore,ov.plays),bestScore:ov.bestScore,bestSingle:ov.bestSingle,shown:ov.shown,solved:ov.solved,misses:ov.misses,accuracy:rate(ov.solved,ov.shown),avgSolveMs:avg(ov.solveMs,ov.solved),maxCombo:ov.maxCombo,maxNoMissRun:streakMax,noMissRate:rate(ov.noMissPlays,ov.plays),extTotal:ov.extTotal},
+    bySurv:bySurv.map(l=>({level:l.level,plays:l.plays,best:l.best,avgScore:avg(l.sum,l.plays),accuracy:rate(l.solved,l.shown),noMissRate:rate(l.noMiss,l.plays)})),
     byLevel:byLevel.map(l=>({level:l.level,plays:l.plays,best:l.best,avgScore:avg(l.sum,l.plays),accuracy:rate(l.solved,l.shown),noMissRate:rate(l.noMiss,l.plays)})),
     gauge:{on:gs(G.on),off:gs(G.off)},
     trend:[...tm.values()].map(t=>({day:t.day,plays:t.plays,avgScore:avg(t.sum,t.plays),accuracy:rate(t.solved,t.shown)})),
@@ -1295,6 +1300,7 @@ function localAnalysis(plays){
 }
 // ---- 表示(設定・記録・分析) ----
 const recDate=t=>fd(t);
+const recLvName=l=>l>10?'♥'+SURV_HP[l-11]:'Lv'+l;
 const recFmtMs=ms=>ms==null?'—':(ms/1000).toFixed(1)+'s';
 // 現在のFX状態は、FX選択ボタンの表示(選択中は不透明)から読む
 const fxOnNow=()=>{const e=[...document.querySelectorAll('#fxSel .fs')].find(x=>x.style.opacity==='1');return !!e&&e.dataset.v==='1'};
@@ -1346,6 +1352,7 @@ function renderAna(a){
     card('ACCURACY',(o.accuracy??'—')+'%'),card('MAX COMBO',o.maxCombo),card('NO-MISS RUN',o.maxNoMissRun),
     card('NO-MISS',(o.noMissRate??'—')+'%'),card('AVG SOLVE',recFmtMs(o.avgSolveMs)),card('EXT',o.extTotal),card('TIME',Math.round(o.totalMs/60000)+' min')].join('')+'</div>';
   h+='<div class="an-sec">LEVEL</div>'+anaBars(a.byLevel.map(l=>({l:'Lv'+l.level,v:l.accuracy,n:l.plays?l.plays+' plays · avg '+l.avgScore:null})));
+  h+='<div class="an-sec">SURVIVAL</div>'+anaBars((a.bySurv||[]).map(l=>({l:'♥'+SURV_HP[l.level-1],v:l.accuracy,n:l.plays?l.plays+' plays · avg '+l.avgScore:null})));
   h+='<div class="an-sec">GAUGE</div>'+anaBars([{l:'ON',v:a.gauge.on.accuracy,n:a.gauge.on.plays?a.gauge.on.plays+' plays · avg '+a.gauge.on.avgScore:null},{l:'OFF',v:a.gauge.off.accuracy,n:a.gauge.off.plays?a.gauge.off.plays+' plays · avg '+a.gauge.off.avgScore:null}]);
   h+='<div class="an-sec">NO-MISS RATE (BY GAUGE)</div>'+anaBars([{l:'ON',v:a.gauge.on.noMissRate},{l:'OFF',v:a.gauge.off.noMissRate}]);
   h+='<div class="an-sec">SCORE TREND (AVG)</div>'+anaLine(a.trend.map((t,i)=>({x:i,y:t.avgScore||0})));
@@ -1372,13 +1379,13 @@ function renderRecList(d){
   $('recSrc').textContent=d.src==='account'?'SAVED TO ACCOUNT':'SAVED ON THIS DEVICE (GUEST)';
   const L=$('recList');
   if(!d.plays.length){L.innerHTML='<div class="lab" style="text-align:center">NO RECORDS YET</div>';return}
-  L.innerHTML=d.plays.map(p=>'<div class="rec-row" data-id="'+p.id+'"><span>'+recDate(p.ts)+'</span><span>Lv'+p.level+(p.gauge?' G':'')+'</span><b>'+p.score+'</b><span>'+p.solved+'/'+p.shown+' ✕'+p.misses+'</span></div>').join('');
+  L.innerHTML=d.plays.map(p=>'<div class="rec-row" data-id="'+p.id+'"><span>'+recDate(p.ts)+'</span><span>'+recLvName(p.level)+(p.gauge?' G':'')+'</span><b>'+p.score+'</b><span>'+p.solved+'/'+p.shown+' ✕'+p.misses+'</span></div>').join('');
   L.querySelectorAll('.rec-row').forEach(e=>e.onclick=()=>openRecDetail(e.dataset.id));
 }
 async function openRecDetail(id){
   const p=await recLoadDetail(id);if(!p)return;const s=p.summary;
   $('recList').style.display='none';$('recDetail').style.display='';
-  let h='<div class="lab">'+recDate(p.ts)+' · Lv'+p.level+(p.gauge?' · GAUGE ON':'')+'</div><div class="big" style="font-size:36px">'+p.score+'</div>';
+  let h='<div class="lab">'+recDate(p.ts)+' · '+recLvName(p.level)+(p.gauge?' · GAUGE ON':'')+'</div><div class="big" style="font-size:36px">'+p.score+'</div>';
   h+='<div class="an-sec">SUMMARY</div>'+anaBars([{l:'ACCURACY',v:s.shown?Math.round(s.solved/s.shown*1000)/10:null,n:s.solved+'/'+s.shown},{l:'MAX COMBO',v:null,n:s.maxCombo},{l:'BEST SINGLE',v:null,n:s.bestSingle},{l:'EXTENSION',v:null,n:s.ext.count+' times'}]);
   h+='<div class="an-sec">DIGITS</div>'+anaBars([1,2,3,4,5].map(k=>{const d=s.digits[k];return{l:k+' digit',v:d.shown?Math.round(d.solved/d.shown*1000)/10:null,n:d.shown+' problems'}}));
   h+='<div class="an-sec">MISS: NUMBERS (TOP 5)</div>'+(s.missN&&s.missN.length?anaRank(s.missN.slice(0,5).map(x=>({l:String(x[0]),v:'×'+x[1]}))):'<div class="lab" style="text-align:center">NO MISSES</div>');
@@ -2601,7 +2608,7 @@ $('rkbtn').onclick=rkOpenLobby;
 $('rkFind').onclick=rkFind;$('rkCancel').onclick=rkStopSearch;
 $('rkBack').onclick=async()=>{await rkLeave();state='top';show('top');refreshWho()};
 $('rkAgain').onclick=async()=>{await rkLeave();rkOpenLobby();rkFind()};
-$('start').onclick=()=>begin();$('retry').onclick=()=>survMode?beginSurvival():(roomCtx?backToRoom():begin());$('home').onclick=()=>{rkLeave();state='top';show('top')};
+$('start').onclick=()=>beginSurvival();$('retry').onclick=()=>survMode?beginSurvival():(roomCtx?backToRoom():begin());$('home').onclick=()=>{rkLeave();state='top';show('top')};
 // ========== SURVIVAL (PRIME TOWER / HP MODE) ==========
 // 時間制限なし。ハート3個。ミスで0.25減少、0で終了。ゲージ(6分解ごと)の段階で回復: 1段=1/2, 2段=1, 3段=全回復
 function updHp(){
@@ -2609,7 +2616,7 @@ function updHp(){
  if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 32px);text-align:center;font-size:21px;line-height:22px;letter-spacing:.12em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
  if(!survMode){e.style.display='none';return}
  e.style.display='';
- e.innerHTML='<span style="color:#e53935">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(3-survHP)+'</span>';
+ e.innerHTML='<span style="color:#e53935">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(survMax-survHP)+'</span>';
 }
 function survAnn(t){
  const l=document.createElement('div');l.className='gxLbl';l.textContent=t;l.style.color='#3ddc84';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
@@ -2632,7 +2639,7 @@ function survHit(){
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
 }
 function survHeal(sg){
- const before=survHP;survHP=Math.min(3,survHP+SURV_HEAL[sg-1]);survHeals[sg-1]++;updHp();
+ const before=survHP;survHP=Math.min(survMax,survHP+(sg>=3?survMax:SURV_HEAL[sg-1]));survHeals[sg-1]++;updHp();
  const add=survHP-before;survAnn(add>0?'♥ +'+add:'♥ MAX');
 }
 function fmtLong(ms){const m=Math.floor(ms/60000),s=((ms%60000)/1000).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+s}
@@ -2640,11 +2647,11 @@ async function beginSurvival(){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();
  ac();AC.resume&&AC.resume();
  roomCtx=null;LVkeep=0;stopCpuVis();towerMode=0;nmoMode=0;survMode=1;
- survHP=3;survHeals=[0,0,0];survMaxLv=1;survDeathT=0;
+ survMax=SURV_HP[LV-1];survHP=survMax;survHeals=[0,0,0];recStart();survMaxLv=1;survDeathT=0;
  playDur=1e12;gA={n:0,s:0,dur:DUR};gaugeSync();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  $('sc').textContent='SCORE 0';$('tm').textContent='00:00';toast.classList.remove('s');show('game');updHp();
- try{const r=await call('start',{level:1,gauge:0,survival:1});sid=r.id;seed=r.seed>>>0}catch(e){seed=(Math.random()*4294967296)>>>0}
+ try{const r=await call('start',{level:LV,gauge:0,survival:1});sid=r.id;seed=r.seed>>>0}catch(e){seed=(Math.random()*4294967296)>>>0}
  if(runId!==my)return;rnd=mulberry32(seed);
  if(state==='pause')pState='count';else state='count';
  cd.style.cssText='font-size:clamp(28px,8vw,52px);letter-spacing:.18em;padding-left:.18em';cd.textContent='SURVIVAL';
@@ -2659,7 +2666,7 @@ async function beginSurvival(){
 }
 function endSurvival(){
  if(state!=='play')return;
- const el=survDeathT||Math.round(performance.now()-t0);
+ const el=survDeathT||Math.round(performance.now()-t0);recEnd();
  state='over';busy=true;drag=null;
  toks.forEach(t=>t.el.style.opacity=0);toast.classList.remove('s');$('cb').textContent='';
  cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';cd.textContent='GAME OVER';
@@ -2694,8 +2701,8 @@ function endSurvival(){
   });
  },1500);
 }
-$('twSurv').onclick=()=>{state='survsel';show('survsel')};
-$('survPlay').onclick=()=>beginSurvival();
+$('twSurv').onclick=()=>{state='survsel';mkLv($('stdLv'),()=>LV,l=>{LV=l});gL();show('survsel')};
+$('survPlay').onclick=()=>begin();
 $('survBack').onclick=()=>{state='twmode';show('twmode')};
 
 // ========== PRIME TOWER 〜回廊〜 ==========
@@ -3051,11 +3058,12 @@ function renderRankTable(){
   tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);nm.appendChild(tr);
  }
 }
-let RKSV_MODE=false;
-async function renderSurvTop(){
- const t=$('rkSvT');t.textContent='';
+let RKSV_MODE=true,rkSvL=3,rkScL=3;
+const SURV_HP_LBL=l=>'♥'+SURV_HP[l-1];
+async function renderSurvTop(l){
+ const t=$('rkSvT');t.textContent='';$('rkSvHd').textContent=SURV_HP_LBL(l);
  try{
-  const r=await fetch(API+'/api/top?mode=surv');if(!r.ok)throw new Error('http');
+  const r=await fetch(API+'/api/top?mode=surv&level='+l);if(!r.ok)throw new Error('http');
   const list=await r.json(),m=mineSet();
   if(!list.length){t.innerHTML='<tr><td class="n">NO DATA</td></tr>';return}
   list.forEach((x,i)=>{
@@ -3068,14 +3076,34 @@ async function renderSurvTop(){
   });
  }catch(e){t.innerHTML='<tr><td class="n">—</td></tr>'}
 }
+async function renderScoreTop(l){
+ const t=$('rkScT');t.innerHTML='<tr><td class="n">…</td></tr>';
+ try{
+  const list=await remoteTop(l);
+  t.textContent='';
+  if(!list.length){t.innerHTML='<tr><td class="n">NO DATA</td></tr>';return}
+  list.forEach((x,i)=>{
+   const tr=document.createElement('tr');if(x.me)tr.className='me';
+   const a=document.createElement('td');a.className='s';a.textContent=i+1;
+   const b=document.createElement('td');b.className='n';b.textContent=x.n;
+   const c=document.createElement('td');c.className='v';c.textContent=x.s+(x.me?'  ◀ YOU':'');
+   tr.append(a,b,c);t.appendChild(tr);
+  });
+ }catch(e){t.innerHTML='<tr><td class="n">—</td></tr>'}
+}
 function setRkMode(surv){
  RKSV_MODE=surv;
- $('rkMain').style.display=surv?'none':'';$('rkSv').style.display=surv?'':'none';
- $('rkSwitch').textContent=surv?'TOWER / NO MISS RANK':'SURVIVAL WORLD RANK';
- if(surv)renderSurvTop();
+ $('rkSv').style.display=surv?'':'none';$('rkMain').style.display=surv?'none':'';
+ $('rkSwitch').textContent=surv?'SCORE WORLD RANK':'SURVIVAL TIME';
+ if(surv)renderSurvTop(rkSvL);else renderScoreTop(rkScL);
 }
 $('rkSwitch').onclick=()=>setRkMode(!RKSV_MODE);
-function openRankTable(){renderRankTable();setRkMode(false);state='rankt';show('rankt');$('rankt').scrollTop=0}
+function openRankTable(){
+ renderRankTable();
+ mkLv($('rkSvLv'),()=>rkSvL,l=>{rkSvL=l;renderSurvTop(l)});
+ mkLv($('rkScLv'),()=>rkScL,l=>{rkScL=l;renderScoreTop(l)});
+ setRkMode(true);state='rankt';show('rankt');$('rankt').scrollTop=0;
+}
 function closeRankTable(){navAt=performance.now();state='twmode';show('twmode')}
 $('rktbtn').onclick=openRankTable;$('rktBack').onclick=closeRankTable;
 document.addEventListener('keydown',e=>{if(state==='rankt'&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();closeRankTable()}});
@@ -3215,10 +3243,10 @@ let FEVER=false; // FEVER廃止: 機能のコードは残し、通常は起動�
 window.feverNext=T=>FEVER&&isN()&&!!fvA&&T<fvEnd; // 次の出題がFEVERかどうか(開始時刻Tで判定)
 const fvL=()=>{document.body.classList.remove('nm-mode');const t=$('fvTog');t.textContent=FEVER?'ON':'OFF';t.style.opacity=1};
 $('fvTog').onclick=()=>{FEVER=!FEVER;LS('prime_fever',FEVER?'1':'0');fvL()};fvL();
-const gL=()=>{const v=GAUGE_ON?'ON':'OFF';$('gaugeTog').textContent=v;$('bGaugeV').textContent=v;$('bGauge').style.display=state==='board'?'':'none'};
+const gL=()=>{const v=GAUGE_ON?'ON':'OFF';$('gaugeTog').textContent=v;$('stdGauge').textContent=v;$('bGaugeV').textContent=v;$('bGauge').style.display=state==='board'?'':'none'};
 const gT=()=>{GAUGE_ON=!GAUGE_ON;LS('prime_gauge',GAUGE_ON?'1':'0');gL();if(state==='board')loadBoard()};
 document.body.appendChild($('bGauge')); // 画面の祖先要素(.screen の transform/contain 等)に影響されず、常に画面右下に固定する
-$('gaugeTog').onclick=gT;$('bGauge').onclick=gT;gL();
+$('gaugeTog').onclick=gT;$('bGauge').onclick=gT;$('stdGauge').onclick=gT;gL();
 $('playFontTog').onclick=()=>{PLAY_FONT_ON=!PLAY_FONT_ON;try{localStorage.setItem('prime_play_font',PLAY_FONT_ON?'1':'0')}catch(e){}syncPlayFont()};
 syncPlayFont();
 // Infinite Spiral Zoom を移植。発動中だけ rAF を回し、終わったら止める

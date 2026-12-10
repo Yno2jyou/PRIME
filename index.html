@@ -1179,7 +1179,7 @@ function recEmpty(){
   for(let d=1;d<=5;d++)digits[d]={shown:0,solved:0,missed:0,ms:0};
   for(const k of REC_P)props[k]=recCnt();
   for(const f of REC_F)factors[f]=recCnt();
-  return{shown:0,solved:0,misses:0,solveMs:0,run:0,streakMax:0,ext:{count:0,tiers:[0,0,0]},digits,props,factors,missBy:{first:Array(10).fill(0),last:Array(10).fill(0)}};
+  return{shown:0,solved:0,misses:0,solveMs:0,run:0,streakMax:0,ext:{count:0,tiers:[0,0,0]},digits,props,factors,missBy:{first:Array(10).fill(0),last:Array(10).fill(0)},missN:{},missT:Array(12).fill(0)};
 }
 function recStart(){rec=Object.assign(recEmpty(),{start:Date.now(),level:LV,gauge:GAUGE_ON?1:0})}
 // 数の性質(1問ごとに該当するものを返す)
@@ -1200,7 +1200,7 @@ function recJudge(t,ok){
   const n=t.n,s=String(n),D=rec.digits[Math.min(5,s.length)],ms=ok?Math.round(performance.now()-t.born):0;
   rec.shown++;D.shown++;
   if(ok){rec.solved++;rec.run++;rec.streakMax=Math.max(rec.streakMax,rec.run);rec.solveMs+=ms;D.solved++;D.ms+=ms}
-  else{rec.misses++;rec.run=0;D.missed++;rec.missBy.first[+s[0]]++;rec.missBy.last[+s[s.length-1]]++}
+  else{rec.misses++;rec.run=0;D.missed++;rec.missBy.first[+s[0]]++;rec.missBy.last[+s[s.length-1]]++;rec.missN[n]=(rec.missN[n]||0)+1;rec.missT[Math.min(11,Math.floor((Date.now()-rec.start)/10000))]++}
   for(const k of recProps(n)){const P=rec.props[k];P.shown++;ok?P.solved++:P.missed++}
   if(!isP(n))for(const f of REC_F)if(n%f===0){const F=rec.factors[f];F.shown++;ok?F.solved++:F.missed++}
 }
@@ -1209,7 +1209,7 @@ function recEnd(){
   if(!rec)return;const r=rec;rec=null;
   if(r.shown<=0)return;
   const play={id:recId(),level:r.level,gauge:r.gauge,score:Math.max(0,Math.round(score)),dur:Math.min(600000,Math.max(0,Date.now()-r.start)),playedAt:Date.now(),
-    summary:{v:1,shown:r.shown,solved:r.solved,misses:r.misses,maxCombo:st.mc|0,bestSingle:st.bn|0,streakMax:r.streakMax,solveMs:Math.round(r.solveMs),ext:r.ext,digits:r.digits,props:r.props,factors:r.factors,missBy:r.missBy}};
+    summary:{v:1,shown:r.shown,solved:r.solved,misses:r.misses,maxCombo:st.mc|0,bestSingle:st.bn|0,streakMax:r.streakMax,solveMs:Math.round(r.solveMs),ext:r.ext,digits:r.digits,props:r.props,factors:r.factors,missBy:r.missBy,missN:Object.entries(r.missN).map(([n,c])=>[+n,c]).sort((a,b)=>b[1]-a[1]).slice(0,60),missT:r.missT}};
   if(recLogged())recRemote(play);else recGuestSave(play);
 }
 function recGuestSave(play){
@@ -1250,6 +1250,7 @@ function localAnalysis(plays){
   const dg={};for(let d=1;d<=5;d++)dg[d]={shown:0,solved:0,missed:0,ms:0};
   const pr={};for(const k of REC_P)pr[k]=recCnt();
   const fc={};for(const f of REC_F)fc[f]=recCnt();
+  const mN=new Map(),mT=Array(12).fill(0);
   const mf=Array(10).fill(0),ml=Array(10).fill(0),tiers=[0,0,0],sh=Array(10).fill(0),ch=Array(8).fill(0),growth=[];
   let streakMax=0,cumBest=0;
   for(const r of rows){
@@ -1266,6 +1267,7 @@ function localAnalysis(plays){
     for(const k of REC_P){pr[k].shown+=s.props[k].shown;pr[k].solved+=s.props[k].solved;pr[k].missed+=s.props[k].missed}
     for(const f of REC_F){fc[f].shown+=s.factors[f].shown;fc[f].solved+=s.factors[f].solved;fc[f].missed+=s.factors[f].missed}
     for(let i=0;i<10;i++){mf[i]+=s.missBy.first[i];ml[i]+=s.missBy.last[i]}
+    for(const [n,c] of (s.missN||[]))mN.set(n,(mN.get(n)||0)+c);for(let i=0;i<12;i++)mT[i]+=(s.missT||[])[i]||0;
     for(let i=0;i<3;i++)tiers[i]+=s.ext.tiers[i];
     sh[Math.min(9,Math.floor(r.score/10000))]++;ch[Math.min(7,Math.floor(s.maxCombo/5))]++;
     streakMax=Math.max(streakMax,s.streakMax);cumBest=Math.max(cumBest,r.score);
@@ -1282,7 +1284,7 @@ function localAnalysis(plays){
     digits:[1,2,3,4,5].map(k=>({digit:k,shown:dg[k].shown,solved:dg[k].solved,missed:dg[k].missed,accuracy:rate(dg[k].solved,dg[k].shown),avgSolveMs:avg(dg[k].ms,dg[k].solved)})),
     props:REC_P.map(k=>({name:k,shown:pr[k].shown,solved:pr[k].solved,missed:pr[k].missed,accuracy:rate(pr[k].solved,pr[k].shown)})),
     factors:REC_F.map(f=>({factor:f,shown:fc[f].shown,solved:fc[f].solved,missed:fc[f].missed,accuracy:rate(fc[f].solved,fc[f].shown)})),
-    missBy:{first:mf,last:ml},
+    missBy:{first:mf,last:ml},missTop:[...mN].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>({n,c})),missTime:mT,
     extension:{total:ov.extTotal,perPlay:ov.plays?Math.round(ov.extTotal/ov.plays*10)/10:null,tiers},
     scoreHist:sh.map((n,i)=>({from:i*10000,to:i===9?null:(i+1)*10000-1,count:n})),
     comboHist:ch.map((n,i)=>({from:i*5,to:i===7?null:i*5+4,count:n})),
@@ -1301,13 +1303,16 @@ function renderSet(){
   put('setGauge',$('gaugeTog').textContent);
   put('setBgm',bgmOn()?'ON':'OFF');
   put('setVol',bgmVol()+'%');
-  $('setAcc').textContent=recLogged()?'LOGGED IN: '+(PN||''):'ゲスト（記録は端末内に保存）';
+  $('setAcc').textContent=recLogged()?'LOGGED IN: '+(PN||''):'GUEST (SAVED ON THIS DEVICE)';
 }
 function setThemeShared(d){
   const root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
   if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
   if(tc)tc.setAttribute('content',d?'#000000':'#ffffff');
   LSX('prime_theme',d?'dark':'light');renderSet();
+}
+function anaRank(rows){
+  return '<div>'+rows.map((r,i)=>'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)"><span style="opacity:.5;width:2em">'+(i+1)+'</span><span style="flex:1;letter-spacing:.08em">'+r.l+'</span><b>'+r.v+'</b></div>').join('')+'</div>';
 }
 function anaBars(items){
   return items.map(x=>'<div class="an-row"><span class="an-l">'+x.l+'</span><span class="an-bar"><i style="width:'+(x.v??0)+'%"></i></span><span class="an-v">'+(x.v==null?'—':x.v+'%')+(x.n!=null?' <span class="an-n">'+x.n+'</span>':'')+'</span></div>').join('');
@@ -1317,47 +1322,51 @@ function anaCols(vals,from,to){
   return '<div class="an-cols">'+vals.map((v,i)=>'<div title="'+v+'" style="height:'+(v/m*100)+'%"></div>').join('')+'</div><div class="an-axis"><span>'+from+'</span><span>'+to+'</span></div>';
 }
 function anaLine(pts){
-  if(pts.length<2)return'<div class="an-n">データが増えると表示されます</div>';
+  if(pts.length<2)return'<div class="an-n">Shown as data grows</div>';
   const W=300,H=90,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(...ys,1);
   const X=x=>x1===x0?0:(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/((y1-y0)||1)*H;
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" points="'+pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')+'"/></svg>';
 }
 function anaHeat(h){
   const max=Math.max(1,...h.flat().map(c=>c.n));
-  const cells=[];for(let w=0;w<7;w++)for(let t=0;t<24;t++){const c=h[w][t];cells.push('<i title="'+'日月火水木金土'[w]+' '+t+'時: '+c.n+'回'+(c.avg!=null?' 平均'+c.avg:'')+'" style="opacity:'+(c.n?0.15+0.85*c.n/max:0.06)+'"></i>')}
-  return '<div class="heat">'+cells.join('')+'</div><div class="an-axis"><span>0時</span><span>12時</span><span>23時</span></div>';
+  const cells=[];for(let w=0;w<7;w++)for(let t=0;t<24;t++){const c=h[w][t];cells.push('<i title="'+'日月火水木金土'[w]+' '+t+'時: '+c.n+' plays'+(c.avg!=null?' 平均'+c.avg:'')+'" style="opacity:'+(c.n?0.15+0.85*c.n/max:0.06)+'"></i>')}
+  return '<div class="heat">'+cells.join('')+'</div><div class="an-axis"><span>0h</span><span>12h</span><span>23h</span></div>';
 }
 function renderAna(a){
   const o=a.overview,$b=$('anaBody');
-  if(!o||!o.plays){$b.innerHTML='<div class="lab" style="text-align:center">まだ記録がありません</div>';return}
+  if(!o||!o.plays){$b.innerHTML='<div class="lab" style="text-align:center">NO RECORDS YET</div>';return}
   const card=(k,v)=>'<span class="an-card"><b>'+v+'</b>'+k+'</span>';
   let h='<div class="an-sec">OVERVIEW</div><div>'+[
     card('PLAYS',o.plays),card('AVG SCORE',o.avgScore??'—'),card('BEST',o.bestScore),card('BEST 1問',o.bestSingle),
     card('ACCURACY',(o.accuracy??'—')+'%'),card('MAX COMBO',o.maxCombo),card('NO-MISS RUN',o.maxNoMissRun),
-    card('NO-MISS',(o.noMissRate??'—')+'%'),card('AVG SOLVE',recFmtMs(o.avgSolveMs)),card('EXT',o.extTotal),card('TIME',Math.round(o.totalMs/60000)+'分')].join('')+'</div>';
-  h+='<div class="an-sec">LEVEL</div>'+anaBars(a.byLevel.map(l=>({l:'Lv'+l.level,v:l.accuracy,n:l.plays?l.plays+'回 平均'+l.avgScore:null})));
-  h+='<div class="an-sec">GAUGE</div>'+anaBars([{l:'ON',v:a.gauge.on.accuracy,n:a.gauge.on.plays?a.gauge.on.plays+'回 平均'+a.gauge.on.avgScore:null},{l:'OFF',v:a.gauge.off.accuracy,n:a.gauge.off.plays?a.gauge.off.plays+'回 平均'+a.gauge.off.avgScore:null}]);
-  h+='<div class="an-sec">NO-MISS率(ゲージ別)</div>'+anaBars([{l:'ON',v:a.gauge.on.noMissRate},{l:'OFF',v:a.gauge.off.noMissRate}]);
-  h+='<div class="an-sec">SCORE TREND(平均点の推移)</div>'+anaLine(a.trend.map((t,i)=>({x:i,y:t.avgScore||0})));
-  h+='<div class="an-sec">BEST GROWTH(最高点の推移)</div>'+anaLine(a.growth.map((g,i)=>({x:i,y:g.bestSoFar})));
-  h+='<div class="an-sec">DAILY(日別の正答率)</div>'+anaBars(a.trend.slice(-14).map(t=>({l:t.day.slice(5),v:t.accuracy,n:t.plays+'回'})));
-  h+='<div class="an-sec">DIGITS(桁別)</div>'+anaBars(a.digits.map(d=>({l:d.digit+'桁',v:d.accuracy,n:d.shown?'平均'+recFmtMs(d.avgSolveMs):null})));
-  h+='<div class="an-sec">PROPERTIES(数の性質別)</div>'+anaBars(a.props.filter(p=>p.shown>0).map(p=>({l:p.name,v:p.accuracy,n:p.shown+'問'})));
-  h+='<div class="an-sec">FACTORS(素因数を含む数)</div>'+anaBars(a.factors.filter(f=>f.shown>0).map(f=>({l:'×'+f.factor,v:f.accuracy,n:f.shown+'問'})));
-  h+='<div class="an-sec">MISS(ミスした数の最初の桁)</div>'+anaCols(a.missBy.first,'0','9');
-  h+='<div class="an-sec">MISS(ミスした数の最後の桁)</div>'+anaCols(a.missBy.last,'0','9');
-  h+='<div class="an-sec">HEATMAP(曜日×時間帯のプレイ回数)</div>'+anaHeat(a.heat);
-  h+='<div class="an-sec">SCORE DISTRIBUTION</div>'+anaCols(a.scoreHist.map(x=>x.count),'0','10万~');
+    card('NO-MISS',(o.noMissRate??'—')+'%'),card('AVG SOLVE',recFmtMs(o.avgSolveMs)),card('EXT',o.extTotal),card('TIME',Math.round(o.totalMs/60000)+' min')].join('')+'</div>';
+  h+='<div class="an-sec">LEVEL</div>'+anaBars(a.byLevel.map(l=>({l:'Lv'+l.level,v:l.accuracy,n:l.plays?l.plays+' plays · avg '+l.avgScore:null})));
+  h+='<div class="an-sec">GAUGE</div>'+anaBars([{l:'ON',v:a.gauge.on.accuracy,n:a.gauge.on.plays?a.gauge.on.plays+' plays · avg '+a.gauge.on.avgScore:null},{l:'OFF',v:a.gauge.off.accuracy,n:a.gauge.off.plays?a.gauge.off.plays+' plays · avg '+a.gauge.off.avgScore:null}]);
+  h+='<div class="an-sec">NO-MISS RATE (BY GAUGE)</div>'+anaBars([{l:'ON',v:a.gauge.on.noMissRate},{l:'OFF',v:a.gauge.off.noMissRate}]);
+  h+='<div class="an-sec">SCORE TREND (AVG)</div>'+anaLine(a.trend.map((t,i)=>({x:i,y:t.avgScore||0})));
+  h+='<div class="an-sec">BEST GROWTH</div>'+anaLine(a.growth.map((g,i)=>({x:i,y:g.bestSoFar})));
+  h+='<div class="an-sec">DAILY ACCURACY</div>'+anaBars(a.trend.slice(-14).map(t=>({l:t.day.slice(5),v:t.accuracy,n:t.plays+' plays'})));
+  h+='<div class="an-sec">DIGITS</div>'+anaBars(a.digits.map(d=>({l:d.digit+' digit',v:d.accuracy,n:d.shown?'avg '+recFmtMs(d.avgSolveMs):null})));
+  h+='<div class="an-sec">PROPERTIES</div>'+anaBars(a.props.filter(p=>p.shown>0).map(p=>({l:p.name,v:p.accuracy,n:p.shown+' problems'})));
+  h+='<div class="an-sec">FACTORS</div>'+anaBars(a.factors.filter(f=>f.shown>0).map(f=>({l:'×'+f.factor,v:f.accuracy,n:f.shown+' problems'})));
+  const mt=a.missTop||[];
+  h+='<div class="an-sec">MISS: NUMBERS (TOP 10)</div>'+(mt.length?anaRank(mt.map(x=>({l:String(x.n),v:'×'+x.c}))):'<div class="lab" style="text-align:center">NO MISSES YET</div>');
+  const dr=a.digits.filter(d=>d.shown>0).map(d=>({l:d.digit+' digit'+(d.digit>1?'s':''),r:d.missed/d.shown,v:(d.missed/d.shown*100).toFixed(1)+'%  ('+d.missed+'/'+d.shown+')'})).sort((x,y)=>y.r-x.r);
+  h+='<div class="an-sec">MISS: DIGITS (BY MISS RATE)</div>'+(dr.length?anaRank(dr):'<div class="lab" style="text-align:center">NO DATA</div>');
+  const tr=(a.missTime||[]).map((c,i)=>({l:i===11?'110s+':(i*10)+'–'+((i+1)*10)+'s',c})).filter(x=>x.c>0).sort((x,y)=>y.c-x.c).map(x=>({l:x.l,v:'×'+x.c}));
+  h+='<div class="an-sec">MISS: TIMING (PER 10s)</div>'+(tr.length?anaRank(tr):'<div class="lab" style="text-align:center">NO MISSES YET</div>');
+  h+='<div class="an-sec">HEATMAP (DAY × HOUR, PLAYS)</div>'+anaHeat(a.heat);
+  h+='<div class="an-sec">SCORE DISTRIBUTION</div>'+anaCols(a.scoreHist.map(x=>x.count),'0','100K~');
   h+='<div class="an-sec">COMBO DISTRIBUTION</div>'+anaCols(a.comboHist.map(x=>x.count),'0','35~');
-  h+='<div class="an-sec">EXTENSION</div>'+anaBars([{l:'+1S',v:null,n:a.extension.tiers[0]+'回'},{l:'+2S',v:null,n:a.extension.tiers[1]+'回'},{l:'+3S',v:null,n:a.extension.tiers[2]+'回'}]);
+  h+='<div class="an-sec">EXTENSION</div>'+anaBars([{l:'+1S',v:null,n:a.extension.tiers[0]+' times'},{l:'+2S',v:null,n:a.extension.tiers[1]+' times'},{l:'+3S',v:null,n:a.extension.tiers[2]+' times'}]);
   const secs=h.split('<div class="an-sec">');secs.shift();
   h=secs.map(p=>'<div class="an-blk"><div class="an-sec">'+p+'</div>').join('');
   $b.innerHTML=h;
 }
 function renderRecList(d){
-  $('recSrc').textContent=d.src==='account'?'アカウントに保存された記録':'この端末に保存された記録（ゲスト）';
+  $('recSrc').textContent=d.src==='account'?'SAVED TO ACCOUNT':'SAVED ON THIS DEVICE (GUEST)';
   const L=$('recList');
-  if(!d.plays.length){L.innerHTML='<div class="lab" style="text-align:center">まだ記録がありません</div>';return}
+  if(!d.plays.length){L.innerHTML='<div class="lab" style="text-align:center">NO RECORDS YET</div>';return}
   L.innerHTML=d.plays.map(p=>'<div class="rec-row" data-id="'+p.id+'"><span>'+recDate(p.ts)+'</span><span>Lv'+p.level+(p.gauge?' G':'')+'</span><b>'+p.score+'</b><span>'+p.solved+'/'+p.shown+' ✕'+p.misses+'</span></div>').join('');
   L.querySelectorAll('.rec-row').forEach(e=>e.onclick=()=>openRecDetail(e.dataset.id));
 }
@@ -1365,9 +1374,9 @@ async function openRecDetail(id){
   const p=await recLoadDetail(id);if(!p)return;const s=p.summary;
   $('recList').style.display='none';$('recDetail').style.display='';
   let h='<div class="lab">'+recDate(p.ts)+' · Lv'+p.level+(p.gauge?' · GAUGE ON':'')+'</div><div class="big" style="font-size:36px">'+p.score+'</div>';
-  h+='<div class="an-sec">SUMMARY</div>'+anaBars([{l:'正答率',v:s.shown?Math.round(s.solved/s.shown*1000)/10:null,n:s.solved+'/'+s.shown},{l:'最大コンボ',v:null,n:s.maxCombo},{l:'最高1問',v:null,n:s.bestSingle},{l:'延長',v:null,n:s.ext.count+'回'}]);
-  h+='<div class="an-sec">DIGITS</div>'+anaBars([1,2,3,4,5].map(k=>{const d=s.digits[k];return{l:k+'桁',v:d.shown?Math.round(d.solved/d.shown*1000)/10:null,n:d.shown+'問'}}));
-  h+='<div class="an-sec">MISS(最初の桁)</div>'+anaCols(s.missBy.first,'0','9');
+  h+='<div class="an-sec">SUMMARY</div>'+anaBars([{l:'ACCURACY',v:s.shown?Math.round(s.solved/s.shown*1000)/10:null,n:s.solved+'/'+s.shown},{l:'MAX COMBO',v:null,n:s.maxCombo},{l:'BEST SINGLE',v:null,n:s.bestSingle},{l:'EXTENSION',v:null,n:s.ext.count+' times'}]);
+  h+='<div class="an-sec">DIGITS</div>'+anaBars([1,2,3,4,5].map(k=>{const d=s.digits[k];return{l:k+' digit',v:d.shown?Math.round(d.solved/d.shown*1000)/10:null,n:d.shown+' problems'}}));
+  h+='<div class="an-sec">MISS: NUMBERS (TOP 5)</div>'+(s.missN&&s.missN.length?anaRank(s.missN.slice(0,5).map(x=>({l:String(x[0]),v:'×'+x[1]}))):'<div class="lab" style="text-align:center">NO MISSES</div>');
   $('recDetail').innerHTML=h+'<div class="link" id="recDetBack" style="margin-top:14px;opacity:.5;font-size:10px">BACK</div>';
   $('recDetBack').onclick=()=>{$('recDetail').style.display='none';$('recList').style.display=''};
 }
@@ -1376,7 +1385,7 @@ async function openRecords(){
   renderRecList(await recLoadList());
 }
 async function openAna(){
-  state='ana';show('ana');$('anaBody').innerHTML='<div class="lab">読み込み中…</div>';
+  state='ana';show('ana');$('anaBody').innerHTML='<div class="lab">LOADING…</div>';
   renderAna(await recLoadAna()||{});
 }
 // ---- 配線 ----

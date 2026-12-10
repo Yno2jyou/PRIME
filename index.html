@@ -1647,7 +1647,7 @@ function worldRows(d){const w=$('world'),b=$('wmore');rows(w,d);w.classList.add(
  b.style.display=d.length>10?'':'none';b.textContent='SHOW ALL '+d.length}
 $('wmore').onclick=()=>{const w=$('world'),f=w.classList.toggle('fold');$('wmore').textContent=f?'SHOW ALL '+w.children.length:'FOLD'};
 function setBoardMode(surv){
-  $('bMineLab').style.display=surv?'none':'';$('mine').style.display=surv?'none':'';
+  $('bMineLab').style.display='';$('mine').style.display='';
   $('bWorldLab').textContent=surv?'':'WORLD TOP 100';
   const bg=$('bGauge');if(bg)bg.style.display=surv?'none':'';
 }
@@ -1655,7 +1655,19 @@ function openSurvBoard(){
   setBoardMode(true);show('board');state='board';$('board').scrollTop=0;
   bLV=LV;mkLv($('lvB'),()=>bLV,l=>{bLV=l;loadSurvBoard()});loadSurvBoard();
 }
+// サバイバルの自己ベスト5件(生存時間の長い順)。ランク・時間・日付を表示
+function survMineRows(){
+ const el=$('mine');el.textContent='';
+ const top=(SURVH||[]).slice().sort((a,b)=>(b.ms||0)-(a.ms||0)).slice(0,5);
+ if(!top.length){const n=document.createElement('div');n.className='nil';n.textContent='—';el.appendChild(n);return}
+ top.forEach((x,i)=>{
+  const r=document.createElement('div');r.className='r';
+  [['em',i+1],['u','SCORE '+(x.s!=null?x.s:'—')],['b',fmtLong(x.ms||0)],['span',fd(x.ts)]].forEach(([k,v])=>{const e=document.createElement(k);e.textContent=v;r.appendChild(e)});
+  el.appendChild(r);
+ });
+}
 async function loadSurvBoard(){const l=bLV;
+  survMineRows();
   $('bWorldLab').textContent='SURVIVAL WORLD TOP 100 · ♥'+SURV_HP[l-1];
   $('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
   try{

@@ -147,8 +147,8 @@ html.has-token #name{opacity:0;transition:none;pointer-events:none}
 /* ---- RANK TABLE ---- */
 #rankt{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 48px) 24px 48px}
 #rankt .bd{margin:0 auto}
-#tower,#twmode,#nmsel{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 48px) 24px 48px}
-#tower .bd,#twmode .bd,#nmsel .bd{margin:auto}
+#tower,#twmode,#survsel,#nmsel{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 48px) 24px 48px}
+#tower .bd,#twmode .bd,#survsel .bd,#nmsel .bd{margin:auto}
 .rt2{width:100%;border-collapse:collapse;margin-bottom:8px}
 .rt2 td{padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px;font-weight:300;vertical-align:middle}
 .rt2 td.s{font-size:20px;width:34%;white-space:nowrap}
@@ -418,11 +418,17 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="twStart">ENTER</div>
  <div class="link" id="twBack" style="opacity:.5;font-size:10px;margin-top:20px">BACK</div>
 </div></div>
+<div class="screen" id="survsel"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+ <div class="lab">SURVIVAL</div>
+ <div class="lab" style="margin:22px 0 0;opacity:.6;line-height:1.9">時間制限なし ／ ハート3個<br>ミスで1個減少 ／ ゲージでハート回復<br>LEVEL 3 固定</div>
+ <div class="link" id="survPlay" style="font-size:20px;margin:34px 0 0">PLAY</div>
+ <div class="link" id="survBack" style="opacity:.5;font-size:10px;margin-top:26px">BACK</div>
+</div></div>
 <div class="screen" id="twmode"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">PRIME TOWER</div>
  <div style="display:flex;gap:40px;margin:30px 0 6px">
   <div><div class="link" id="twYou" style="font-size:16px;margin:0">YOU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">NO MISS</div></div>
-  <div><div class="link" id="twSurv" style="font-size:16px;margin:0">SURVIVAL</div><div class="lab" style="margin:0;text-align:center;opacity:.4">HP MODE</div></div>
+  <div><div class="lab" style="margin:0;text-align:center;opacity:.4">HP</div><div class="link" id="twSurv" style="font-size:16px;margin:0">SURVIVAL</div></div>
   <div><div class="link" id="twCpu" style="font-size:16px;margin:0">CPU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">CPU 47</div></div>
  </div>
  <div class="link" id="rktbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:30px;padding:4px 1.2em;border-bottom:1px solid var(--line)">RANK TABLE</div>
@@ -640,9 +646,9 @@ function autoSplit(n,seed,done,T){const out=[];let spl=0;
 // サバイバル(HP mode)の判定。時間制限なし。ハート3個。ミス1回で0.25減少、0で終了。ゲージ段階で回復(1段=0.5, 2段=1, 3段=全回復)
 function replaySurv(seed,ops){
  if(!Array.isArray(ops)||ops.length>20000)return null;
- const SURV_HEAL=[.5,1,3];
+ const SURV_HEAL=[1,2,3];
  const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];
- const lvOf=()=>Math.min(5,1+Math.floor(done/5));
+ const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
@@ -652,10 +658,10 @@ function replaySurv(seed,ops){
   prev=lastT=t;const k=toks[idx];if(!k)return null;
   const L=lvOf();
   if(dir===1){
-   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=.25;g.n=0}
+   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=1;g.n=0}
    else{const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;fill()}
   }else if(dir===-1){
-   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=.25;g.n=0}
+   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=1;g.n=0}
    else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   }else return null;
   if(hp<=0)break;
@@ -664,7 +670,7 @@ function replaySurv(seed,ops){
 }
 // ===== core end =====
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
-let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;const SURV_HEAL=[.5,1,3];
+let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;const SURV_HEAL=[1,2,3];
 let LV=1,bLV=1,roomT=0,LVkeep=0,roomCtx=null,urlRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4),rankP=null,spl=0,rnd=Math.random,seed=0,sid=null,ops=[],lastOp=-1e9,last=0,pen=0;
 // ---------- audio ----------
 let AC,MB;var SG;
@@ -721,8 +727,8 @@ function swish(dir,v=.03){try{const A=ac(),t=A.currentTime,n=Math.floor(A.sample
  f.frequency.setValueAtTime(dir>0?700:2400,t);f.frequency.exponentialRampToValueAtTime(dir>0?2400:700,t+.09);
  const g=A.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(MB);s.start(t)}catch(e){}}
 // UIタップ音: 戻る/閉じる系は低め、進む・その他は従来の中間ベル
-const UI_BACK=new Set(['rback','bback','vsBack','rmBack','twBack','twmBack','nmBack','nmrHome','twrHome','home','cy','delNo','quit','rktBack']);
-const UI_FWD=new Set(['start','twStart','nmEnter','nmrNext','twrNext','retry','vsNew','vsJoin','rmPlay','rmStart','rktbtn','twYou','twCpu','authLogin','authReg','nmNext','twbtn','vsbtn','sbtn','rbtn','nmrStage','delYes']);
+const UI_BACK=new Set(['rback','bback','vsBack','rmBack','twBack','twmBack','survBack','nmBack','nmrHome','twrHome','home','cy','delNo','quit','rktBack']);
+const UI_FWD=new Set(['start','twStart','nmEnter','survPlay','nmrNext','twrNext','retry','vsNew','vsJoin','rmPlay','rmStart','rktbtn','twYou','twCpu','authLogin','authReg','nmNext','twbtn','vsbtn','sbtn','rbtn','nmrStage','delYes']);
 function uiTapKind(el){
   const id=el.id||'';
   if(UI_BACK.has(id))return 'back';
@@ -880,7 +886,7 @@ function layout(){if(state==='intro')return;
   e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
 }
 function spawn(tt){
- qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor(done/5)):LV;survMaxLv=Math.max(survMaxLv,qLV);
+ qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor((performance.now()-t0)/47000)):LV;survMaxLv=Math.max(survMaxLv,qLV);
  const fev=!!(window.feverNext&&window.feverNext(tt||0));
  let n=fev?genF(qLV,rnd,last):gen(qLV,rnd,last);
  if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}
@@ -917,7 +923,7 @@ function bad(t){st.mi++;
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)gameEl.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,2px)'},{transform:'translate(5px,-2px)'},{transform:'translate(-3px,1px)'},{transform:'translate(2px,0)'},{transform:'translate(0,0)'}],{duration:220,easing:'ease-out'});
 }
 function hudSc(){$('sc').textContent=nmoMode?'COUNT '+nmoCount+' / '+nmoReq:'SCORE '+score;if(roomCtx&&roomCtx.rk)rkSendScore()}
-function cbBase(){return survMode?'SURVIVAL  LV '+qLV:nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
+function cbBase(){return survMode?'':nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
 function miss(t,dir,T){recJudge(t,false);if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);if(survMode)survHit();pop(t,pp,1)}
 function act(t,dir){
  if(state!=='play'||busy||!t||t.gone)return;
@@ -995,7 +1001,7 @@ addEventListener('keydown',e=>{
 });
 (function(){let raf=0,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const w=innerWidth,h=innerHeight;if(w===lw&&h===lh)return;lw=w;lh=h;layout()})})})();
 // ---------- flow ----------
-function show(id,q){['name','top','game','end','board','rule','rankt','vs','room','tower','twres','delconf','twmode','nmsel','nmres','rk','dex','set','rec','ana'].forEach(s=>{const e=$(s),on=s===id;
+function show(id,q){['name','top','game','end','board','rule','rankt','vs','room','tower','twres','delconf','twmode','survsel','nmsel','nmres','rk','dex','set','rec','ana'].forEach(s=>{const e=$(s),on=s===id;
  if(q&&!on&&e.classList.contains('on')){e.style.transition='none';e.classList.remove('on');void e.offsetWidth;e.style.transition=''}else e.classList.toggle('on',on)});showHook(id)}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 let playDur=DUR;
@@ -1003,7 +1009,9 @@ let gA={n:0,s:0,dur:DUR};
 let GAUGE_ON=true;try{GAUGE_ON=localStorage.getItem('prime_gauge')!=='0'}catch(e){} // 時間延長ゲージのON/OFF(ルーム/ランク戦は公平のため常にON)
 const gaugeOn=()=>GAUGE_ON||!!roomCtx;
 const gaugeUse=()=>survMode||(!towerMode&&!nmoMode&&gaugeOn());
-function gaugeSync(){const on=!towerMode&&!nmoMode&&!survMode&&gaugeOn();$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';if(on)playDur=gA.dur}
+function gaugeSync(){const on=survMode||(!towerMode&&!nmoMode&&gaugeOn());$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';$('tgF').style.background=survMode?'#e53935':'#ffd400';
+ const lb=$('tg').querySelectorAll('span');if(lb.length===3){lb[0].textContent=survMode?'♥1':'+1s';lb[1].textContent=survMode?'♥2':'+2s';lb[2].textContent=survMode?'FULL':'+3s'}
+ if(on&&!survMode)playDur=gA.dur}
 // 残り7秒の警告(制限時間25秒は残り5秒)。全モード共通。プレイ中以外は自動で消える
 const WARN_MS=7000;
 setInterval(()=>{$('warn').classList.toggle('on',state==='play'&&playDur-(performance.now()-t0)<=(playDur<=25000?5000:WARN_MS))},100);
@@ -2211,7 +2219,7 @@ async function loadRoom(){
 const VER='2026-12-10.1';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
-function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','nmsel','nmres'].includes(state)}
+function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}
 function applyUpdate(){
  if(!newVer||!safeToReload())return;
  let tried='';try{tried=sessionStorage.getItem('prime_upd')||''}catch(e){}
@@ -2559,17 +2567,24 @@ $('start').onclick=()=>begin();$('retry').onclick=()=>survMode?beginSurvival():(
 // 時間制限なし。ハート3個。ミスで0.25減少、0で終了。ゲージ(6分解ごと)の段階で回復: 1段=1/2, 2段=1, 3段=全回復
 function updHp(){
  let e=document.getElementById('hp');
- if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);text-align:center;font-size:20px;letter-spacing:.2em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
+ if(!e){e=document.createElement('div');e.id='hp';e.style.cssText='position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 42px);text-align:center;font-size:18px;letter-spacing:.12em;pointer-events:none;z-index:3;display:none';$('game').appendChild(e)}
  if(!survMode){e.style.display='none';return}
  e.style.display='';
- const full=Math.floor(survHP+1e-9),frac=(survHP-full)>=.2?1:0;
- e.textContent='♥'.repeat(full)+(frac?'◐':'')+'♡'.repeat(Math.max(0,3-full-frac))+'  '+survHP.toFixed(2);
+ e.innerHTML='<span style="color:#e53935">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(3-survHP)+'</span>';
+}
+function survAnn(t){
+ let e=document.getElementById('survAnn');
+ if(!e){e=document.createElement('div');e.id='survAnn';e.style.cssText='position:absolute;left:0;right:0;top:40%;text-align:center;font-size:clamp(20px,6vw,30px);letter-spacing:.12em;font-weight:700;color:#3ddc84;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s';$('game').appendChild(e)}
+ e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},1100);
 }
 function survHit(){
- survHP=Math.max(0,survHP-.25);updHp();
+ survHP=Math.max(0,survHP-1);updHp();
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
 }
-function survHeal(sg){survHP=Math.min(3,survHP+SURV_HEAL[sg-1]);survHeals[sg-1]++;updHp()}
+function survHeal(sg){
+ const before=survHP;survHP=Math.min(3,survHP+SURV_HEAL[sg-1]);survHeals[sg-1]++;updHp();
+ const add=survHP-before;survAnn(add>0?'♥ +'+add:'♥ MAX');
+}
 function fmtLong(ms){const m=Math.floor(ms/60000),s=((ms%60000)/1000).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+s}
 async function beginSurvival(){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();
@@ -2601,11 +2616,10 @@ function endSurvival(){
  cd.animate([{opacity:0,transform:'scale(1.08)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
  [9,7,4].forEach((k,i)=>bell(note(k),.07,i*.12));
  const sc=Math.max(0,score),pr=st.pr,sp=st.sp,mi=st.mi,h=sp+pr,acc=h+mi?Math.round(h/(h+mi)*100):0;
- // 過去プレイとの比較(この端末に保存)
- let hist=[];try{hist=JSON.parse(localStorage.getItem('prime_surv_hist')||'[]')||[]}catch(e){hist=[]}
- const rank=1+hist.filter(x=>x.s>sc).length,total=hist.length+1;
- hist.push({s:sc,ms:el,ts:Date.now()});hist.sort((a,b)=>b.s-a.s);hist=hist.slice(0,200);
- try{localStorage.setItem('prime_surv_hist',JSON.stringify(hist))}catch(e){}
+ // 過去プレイとの比較(アカウント進捗に保存し、アカウント間で同期)
+ const rank=1+SURVH.filter(x=>x.s>sc).length,total=SURVH.length+1;
+ SURVH=mergeSurv(SURVH,[{s:sc,ms:el,ts:Date.now()}]);
+ try{pushSync()}catch(e){}
  // 世界ランキング(サーバーが採点し、順位を返す)
  const useSid=sid;sid=null;
  const pending=useSid?call('submit',{id:useSid,name:displayName(),ops}).catch(()=>null):Promise.resolve(null);
@@ -2616,7 +2630,7 @@ function endSurvival(){
   const box=$('stats');box.textContent='';
   const row=(k,v)=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=k;const b=document.createElement('b');b.style.fontSize='15px';b.textContent=v;r.append(a,b);box.appendChild(r);return b};
   row('PLAY TIME',fmtLong(el));row('PRIMES',pr);row('SPLITS',sp);row('MISSES',mi);
-  row('HEALS  ½ / 1 / 3',survHeals.join(' / '));row('ACCURACY',acc+'%');row('MAX COMBO',st.mc);
+  row('HEALS  1 / 2 / 3',survHeals.join(' / '));row('ACCURACY',acc+'%');
   row('PAST PLAYS',rank+' / '+total);
   const wb=row('WORLD RANK',useSid?'…':'—');
   $('rkWL').style.display='none';$('retry').textContent='RETRY';$('retry').style.display='';$('home').style.display='';
@@ -2630,7 +2644,9 @@ function endSurvival(){
   });
  },1500);
 }
-$('twSurv').onclick=()=>beginSurvival();
+$('twSurv').onclick=()=>{state='survsel';show('survsel')};
+$('survPlay').onclick=()=>beginSurvival();
+$('survBack').onclick=()=>{state='twmode';show('twmode')};
 
 // ========== PRIME TOWER 〜回廊〜 ==========
 let towerMode=0,towerBattle=1,towerBest=0,cpuScore=0,nmBest=0,nmoMode=0,nmoStage=0,nmoCount=0,nmoReq=0,qLV=1,nmoSel=0,nmoFirst=0;
@@ -3025,8 +3041,11 @@ const PNs=new Int32Array(PT),PXs=new Int16Array(PT),PYs=new Int16Array(PT);
 {let j=0;for(let n=2;n<=N;n++)if(!sv[n]){PNs[j]=n;const[x,y]=ulamXY(n);PXs[j]=x;PYs[j]=y;j++}}
 const isN=()=>NRUN&&!roomCtx&&!towerMode&&!nmoMode;
 const mergeN=(a,b)=>{const o=EN();for(let l=1;l<=5;l++){const m=new Map();[...(a&&a[l]||[]),...(b&&b[l]||[])].forEach(x=>{if(x&&x.s!=null)m.set(x.s+'|'+(x.t||0),x)});o[l]=[...m.values()].sort((p,q)=>q.s-p.s).slice(0,5)}return o};
-window.EXTP=()=>({dex:[...DEX].sort((a,b)=>a-b).slice(0,800000),achv:[...ACH],p2:[...P2],nrm:NRM});
-window.EXTM=(a,b)=>({dex:U(a.dex,b.dex).sort((p,q)=>p-q).slice(0,800000),achv:U(a.achv,b.achv),p2:U(a.p2,b.p2),nrm:mergeN(a.nrm,b.nrm)});
+// サバイバルの記録(アカウント進捗に含めて同期)
+let SURVH=[];
+const mergeSurv=(a,b)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.ts!=null)m.set(x.ts,x)});return[...m.values()].sort((p,q)=>q.s-p.s).slice(0,200)};
+window.EXTP=()=>({dex:[...DEX].sort((a,b)=>a-b).slice(0,800000),achv:[...ACH],p2:[...P2],nrm:NRM,surv:SURVH.slice(0,200)});
+window.EXTM=(a,b)=>({dex:U(a.dex,b.dex).sort((p,q)=>p-q).slice(0,800000),achv:U(a.achv,b.achv),p2:U(a.p2,b.p2),nrm:mergeN(a.nrm,b.nrm),surv:mergeSurv(a.surv,b.surv)});
 const ckey=()=>'prime_dx_'+normId(PN);
 // 図鑑は素数の順番(pi)ごとに1ビットで保存する。66万件でも約83KB
 function packDex(){const B=new Uint8Array((PT+7)>>3);DEX.forEach(n=>{if(n<=N&&!sv[n]){const i=pi[n]-1;B[i>>3]|=1<<(i&7)}});let t='';for(let i=0;i<B.length;i+=8192)t+=String.fromCharCode.apply(null,B.subarray(i,i+8192));return btoa(t)}
@@ -3034,7 +3053,7 @@ function unpackDex(b64){const t=atob(b64),out=[];for(let i=0;i<t.length;i++){con
 const saveLocal=()=>{LS(ckey(),JSON.stringify({dex:[],dxb:packDex(),achv:[...ACH],p2:[...P2],nrm:NRM}))};
 window.EXTR=()=>{TWc=0;PLc=0;MXc=0;DEX=new Set();ACH=new Set();P2=new Set();NRM=EN();applyFont(LS('prime_font')||'def')};
 window.EXTL=d=>{let c={};try{c=JSON.parse(LS(ckey())||'{}')}catch(e){}
- if(c.dxb){try{c.dex=unpackDex(c.dxb)}catch(e){}}DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def');recountDex();dexTitles(true)};
+ if(c.dxb){try{c.dex=unpackDex(c.dxb)}catch(e){}}SURVH=mergeSurv(d.surv,[]);DEX=new Set(U(d.dex,c.dex));ACH=new Set(U(d.achv,c.achv));P2=new Set(U(d.p2,c.p2));NRM=mergeN(d.nrm,c.nrm);applyFont(LS('prime_font')||'def');recountDex();dexTitles(true)};
 // ---- UI parts ----
 const xt=document.createElement('div');xt.id='xt';document.body.appendChild(xt);
 const mkd=(id)=>{const e=document.createElement('div');e.id=id;return e};

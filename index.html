@@ -3138,13 +3138,14 @@ function mkGauge(){const el=$('rkScG');el.textContent='';[['ON',true],['OFF',fal
 async function renderScoreTop(l){
  const t=$('rkScT');t.innerHTML='<tr><td class="n">…</td></tr>';
  try{
+  await Promise.race([fetchRanks(),new Promise(r=>setTimeout(r,1200))]);
   const list=await remoteTop(l,rkScG);
   t.textContent='';
   if(!list.length){t.innerHTML='<tr><td class="n">NO DATA</td></tr>';return}
   list.forEach((x,i)=>{
    const tr=document.createElement('tr');if(x.me)tr.className='me';
    const a=document.createElement('td');a.className='s';a.textContent=i+1;
-   const b=document.createElement('td');b.className='n';b.textContent=x.n;
+   const b=document.createElement('td');b.className='n';const isMe=!!x.me||isMyPlayerName(x.n),rk=ranksFor(x.n||'',list,isMe);setNameEl(b,rk,isMe?(PN||basePlayerName(x.n)):basePlayerName(x.n));if(isMe)b.dataset.me='1';paintNameEl(b,isMe,x.n||'',list);
    const c=document.createElement('td');c.className='v';c.textContent=x.s+(x.me?'  ◀ YOU':'');
    tr.append(a,b,c);t.appendChild(tr);
   });

@@ -656,14 +656,32 @@ function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
 // ゲージ延長音: スケール内5度上行の2音（操作SFXと同系ベル・中域・短め）
 const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol,at);tone(f*2,len*.7,vol*.3,at);tone(f*3,len*.4,vol*.1,at)}else if(type==='t'){tone(f,len+.15,vol,at,'triangle');tone(f*2,len*.5,vol*.25,at)}else{tone(f,len+.4,vol,at,'sine');tone(f*2.005,len*.8,vol*.2,at)}};
-function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();
- // 時間延長音: ノーミス音(高めの正弦波ベル)と区別するため、一オクターブ下の三角波・倍音なしの音色にする。
- // 起動音の終わりの数音を下行の短いアルペジオで鳴らし、最後に余韻のある和音を重ねる
- const F=FANS[THEME-1],sp=60/F.bpm*1.5,k=.9+.1*st,L=F.s[F.s.length-1],pre=F.s.slice(-4,-1);
- const GW='triangle',GO=-12,t0=A.currentTime+.02,step=.11,tc=t0+pre.length*step;
- pre.forEach(([b,m],i)=>voice(m+GO,t0+i*step,.26,F.v*k*.5,GW,.3,0));
- const a=[].concat(L[1]);
- a.forEach(x=>voice(x+GO,tc,L[2]*sp*.8,F.v*k*.9/Math.sqrt(a.length),GW,.5,0))}catch(e){}}
+// 時間延長音: 改良版ハープ(撥弦アルペジオ)。ノーミス分解音が鳴っている間は鳴らさず、重なったら延長音を止める
+const GAUGE_NOTES=[62,66,69,74],GAUGE_STEP=.07,GAUGE_DUR=1.6,GAUGE_VOL=.08;
+const HARP_PART=[[1,1,1.8],[2,.42,1.1],[3,.2,.6],[4,.09,.35],[5,.04,.2]]; // [倍率, 相対音量, 減衰秒]
+let GAUGE_BUS=null,nofanUntil=0;
+function harpPluck(m,t,vel,dur,bus){const A=ac(),f=mf(m);
+ const lp=A.createBiquadFilter();lp.type='lowpass';lp.Q.value=.4;
+ lp.frequency.setValueAtTime(Math.min(10000,f*10),t);lp.frequency.exponentialRampToValueAtTime(Math.max(900,f*2.5),t+dur*.9);
+ const g=A.createGain();g.gain.value=vel;lp.connect(g);g.connect(bus);
+ HARP_PART.forEach(([k,a,dec])=>{[-2.5,2.5].forEach(c=>{
+  const o=A.createOscillator(),og=A.createGain();o.type='sine';o.frequency.value=f*k;o.detune.value=c;
+  const amp=a*.5,d=Math.min(dec*dur,dur*2);
+  og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(amp,t+.003);og.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(og);og.connect(lp);o.start(t);o.stop(t+d+.05)})});
+ const n=Math.floor(A.sampleRate*.025),nb=A.createBuffer(1,n,A.sampleRate),nd=nb.getChannelData(0);
+ for(let i=0;i<n;i++)nd[i]=(Math.random()*2-1)*(1-i/n);
+ const src=A.createBufferSource(),bp=A.createBiquadFilter(),ng=A.createGain();
+ src.buffer=nb;bp.type='bandpass';bp.frequency.value=Math.min(8000,f*4);bp.Q.value=1;
+ ng.gain.value=vel*.05;src.connect(bp);bp.connect(ng);ng.connect(bus);src.start(t);
+}
+function stopGauge(){if(!GAUGE_BUS)return;const A=ac();GAUGE_BUS.gain.cancelScheduledValues(A.currentTime);GAUGE_BUS.gain.setTargetAtTime(0,A.currentTime,.01);GAUGE_BUS=null}
+function gaugeSfx(st){if(performance.now()<nofanUntil)return;try{const A=ac();A.resume&&A.resume();
+ stopGauge();
+ const bus=A.createGain();bus.gain.value=GAUGE_VOL*(.9+.1*st);bus.connect(MB);GAUGE_BUS=bus;
+ const t=A.currentTime+.02;
+ GAUGE_NOTES.forEach((m,i)=>harpPluck(m,t+i*GAUGE_STEP,.94+Math.random()*.06,GAUGE_DUR,bus));
+ }catch(e){}}
 function gaugeBurst(st){recExt(st);
  const add=GAUGE_ADD[st-1]/1000,tm=$('tm'),tg=$('tg');
  const l=document.createElement('div');l.className='gxLbl';l.textContent='+'+add+'S';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
@@ -792,12 +810,12 @@ const FANS=[
 {n:'素数ブラス',d:'2・3・5・7半音の跳躍で駆け上がる金管。最後にDの和音',w:'sawtooth',v:.045,bpm:170,sus:.7,s:[[0,[62,66],.4],[.4,[64,68],.4],[.8,[67,71],.4],[1.2,[72,76],.4],[1.7,[50,62,66,69,74,78],3]]}
 ];
 const mf=m=>440*Math.pow(2,(m-69)/12);
-function voice(m,t,d,v,w,sus,bell){const A=ac();
+function voice(m,t,d,v,w,sus,bell,pan){const A=ac();const out=pan==null?MB:(()=>{const p=A.createStereoPanner();p.pan.value=pan;p.connect(MB);return p})();
  [[1,1,w],...(bell?[[2,.3,'sine'],[3,.1,'sine']]:[])].forEach(([k,r,ty])=>{
   const o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.value=mf(m)*k;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*r,t+.006);
   g.gain.exponentialRampToValueAtTime(Math.max(v*r*sus,.0001),t+d*.4);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(MB);o.start(t);o.stop(t+d+.05)})}
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}
 function fan(i=THEME,dl=0,sc=1,abs){try{const F=FANS[i-1],A=ac();A.resume&&A.resume();const t=abs??A.currentTime+.02+dl,s=60/F.bpm*sc;
  F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell))})}catch(e){}}
 const SCTHEME=1; // スコア表示の効果音(1〜15)
@@ -812,8 +830,9 @@ const NOTHEME=1;
 const NOFANS=[
 {n:'4:5:6アルペジオ',d:'純正律の長三和音(4:5:6)を駆け上がる',w:'sine',v:.09,bpm:300,sus:.2,bell:1,s:[[0,62,2],[.5,65.86,2],[1,69.02,2],[1.5,[62,74,81.02],5]]}
 ];
-function nofan(i=NOTHEME){try{const F=NOFANS[i-1],A=ac();A.resume&&A.resume();const t=A.currentTime+.02,s=60/F.bpm;
- F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell))})}catch(e){}}
+const NOFAN_PAN=.6; // ノーミス音は右寄りに定位(延長音は中央)
+function nofan(i=NOTHEME){nofanUntil=performance.now()+1300;stopGauge();try{const F=NOFANS[i-1],A=ac();A.resume&&A.resume();const t=A.currentTime+.02,s=60/F.bpm;
+ F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell,NOFAN_PAN))})}catch(e){}}
 // ---------- state ----------
 let toks=[],state='name',score=0,done=0,t0=0,cur=0,busy=false;
 function mk(n,d,x,y){

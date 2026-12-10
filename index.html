@@ -674,10 +674,10 @@ function replaySurv(seed,ops){
   const k=toks[idx];if(!k)return null;
   const L=lvOf();
   if(dir===1){
-   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k.n)){hp-=1;ms.add(k.n)}g.n=0}
+   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){hp-=1;ms.add(k)}g.n=0}
    else{const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;fill()}
   }else if(dir===-1){
-   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k.n)){hp-=1;ms.add(k.n)}g.n=0}
+   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;if(!ms.has(k)){hp-=1;ms.add(k)}g.n=0}
    else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   }else return null;
   if(hp<=0){endT=t;break}
@@ -947,7 +947,7 @@ function bad(t){st.mi++;
 }
 function hudSc(){$('sc').textContent=nmoMode?'COUNT '+nmoCount+' / '+nmoReq:'SCORE '+score;if(roomCtx&&roomCtx.rk)rkSendScore()}
 function cbBase(){return survMode?'':nmoMode?'NO MISS  '+nmLetter(nmoStage):towerMode?twLabel(towerBattle)+'  '+towerBattle+'/47':''}
-function miss(t,dir,T){recJudge(t,false);if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);if(survMode&&!survMiss.has(t.n)){survMiss.add(t.n);survHit()}pop(t,pp,1)}
+function miss(t,dir,T){recJudge(t,false);if(nmoMode){bad(t);nmoEnd(0,'MISS');return}clean=0;gA=gaugeMiss(gA);gaugeSync();ops.push([toks.indexOf(t),dir,T]);lastOp=T;const pp=penOf(t.n,qLV);score-=pp;st.pn+=pp;hudSc();bad(t);if(survMode&&!survMiss.has(t)){survMiss.add(t);survHit()}pop(t,pp,1)}
 function act(t,dir){
  if(state!=='play'||busy||!t||t.gone)return;
  const T=Math.round(performance.now()-t0);if(T>=playDur||T-lastOp<PLAY_GAP)return;

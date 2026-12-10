@@ -659,7 +659,6 @@ const GV=(type,i,at,len,vol)=>{const f=note(i);if(type==='b'){tone(f,len+.25,vol
 // 時間延長音: 改良版ハープ(撥弦アルペジオ)。ノーミス分解音が鳴っている間は鳴らさず、重なったら延長音を止める
 const GAUGE_NOTES=[62,66,69,74],GAUGE_STEP=.07,GAUGE_DUR=1.6,GAUGE_VOL=.08;
 const HARP_PART=[[1,1,1.8],[2,.42,1.1],[3,.2,.6],[4,.09,.35],[5,.04,.2]]; // [倍率, 相対音量, 減衰秒]
-let GAUGE_BUS=null,nofanUntil=0;
 function harpPluck(m,t,vel,dur,bus){const A=ac(),f=mf(m);
  const lp=A.createBiquadFilter();lp.type='lowpass';lp.Q.value=.4;
  lp.frequency.setValueAtTime(Math.min(10000,f*10),t);lp.frequency.exponentialRampToValueAtTime(Math.max(900,f*2.5),t+dur*.9);
@@ -675,10 +674,9 @@ function harpPluck(m,t,vel,dur,bus){const A=ac(),f=mf(m);
  src.buffer=nb;bp.type='bandpass';bp.frequency.value=Math.min(8000,f*4);bp.Q.value=1;
  ng.gain.value=vel*.05;src.connect(bp);bp.connect(ng);ng.connect(bus);src.start(t);
 }
-function stopGauge(){if(!GAUGE_BUS)return;const A=ac();GAUGE_BUS.gain.cancelScheduledValues(A.currentTime);GAUGE_BUS.gain.setTargetAtTime(0,A.currentTime,.01);GAUGE_BUS=null}
-function gaugeSfx(st){if(performance.now()<nofanUntil)return;try{const A=ac();A.resume&&A.resume();
- stopGauge();
- const bus=A.createGain();bus.gain.value=GAUGE_VOL*(.9+.1*st);bus.connect(MB);GAUGE_BUS=bus;
+function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();
+ // ノーミス分解音とは優先せず、両方を同時に鳴らす
+ const bus=A.createGain();bus.gain.value=GAUGE_VOL*(.9+.1*st);bus.connect(MB);
  const t=A.currentTime+.02;
  GAUGE_NOTES.forEach((m,i)=>harpPluck(m,t+i*GAUGE_STEP,.94+Math.random()*.06,GAUGE_DUR,bus));
  }catch(e){}}
@@ -831,7 +829,7 @@ const NOFANS=[
 {n:'4:5:6アルペジオ',d:'純正律の長三和音(4:5:6)を駆け上がる',w:'sine',v:.09,bpm:300,sus:.2,bell:1,s:[[0,62,2],[.5,65.86,2],[1,69.02,2],[1.5,[62,74,81.02],5]]}
 ];
 const NOFAN_PAN=.6; // ノーミス音は右寄りに定位(延長音は中央)
-function nofan(i=NOTHEME){nofanUntil=performance.now()+1300;stopGauge();try{const F=NOFANS[i-1],A=ac();A.resume&&A.resume();const t=A.currentTime+.02,s=60/F.bpm;
+function nofan(i=NOTHEME){try{const F=NOFANS[i-1],A=ac();A.resume&&A.resume();const t=A.currentTime+.02,s=60/F.bpm;
  F.s.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t+b*s,l*s,F.v*g/Math.sqrt(a.length),F.w,F.sus,F.bell,NOFAN_PAN))})}catch(e){}}
 // ---------- state ----------
 let toks=[],state='name',score=0,done=0,t0=0,cur=0,busy=false;

@@ -658,7 +658,7 @@ function autoSplit(n,seed,done,T){const out=[];let spl=0;
 function replaySurv(seed,ops){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0;const IDLE=5000;
+ const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;const IDLE=3000,SURV_K=10;
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
@@ -667,7 +667,7 @@ function replaySurv(seed,ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
   prev=lastT=t;
-  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0)break}
+  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0){endT=qS;break}}
   if(hp<=0)break;
   const k=toks[idx];if(!k)return null;
   const L=lvOf();
@@ -678,14 +678,16 @@ function replaySurv(seed,ops){
    if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=1;g.n=0}
    else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   }else return null;
-  if(hp<=0)break;
+  if(hp<=0){endT=t;break}
  }
- return{score:Math.max(0,score),done,lastT,hp,heals,mi};
+ if(!endT)endT=lastT;
+ const sc=Math.max(0,score);
+ return{score:sc,done,lastT,hp,heals,mi,total:endT+Math.round(SURV_K*Math.log10(sc+1))*1000};
 }
 // ===== core end =====
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
 let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;const SURV_HEAL=[1,2,3];
-const SURV_IDLE_MS=5000,SURV_BONUS_K=10;let survQStart=0;
+const SURV_IDLE_MS=3000,SURV_BONUS_K=10;let survQStart=0,survDeathT=0;
 // サバイバルの記録(アカウント進捗に含めて同期)
 let SURVH=[];
 const mergeSurv=(a,b)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.ts!=null)m.set(x.ts,x)});return[...m.values()].sort((p,q)=>q.s-p.s).slice(0,200)};
@@ -924,7 +926,7 @@ function spawn(tt){
  mk(n,0,cx,cy);layout();busy=false;
 }
 function showToast(h,v,m){
- toast.querySelector('b').textContent=h;toast.querySelector('span').textContent=(m>1?'×'+m+' = ':'')+'+'+v;
+ toast.querySelector('b').textContent=h;toast.querySelector('span').textContent=(m>1&&!survMode?'×'+m+' = ':'')+'+'+v;
  toast.classList.add('s');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toast.classList.remove('s'),650);
 }
 function pop(t,v,neg){
@@ -2596,12 +2598,12 @@ function survAnn(t){
 }
 function survIdle(){
  if(survHP<=0)return;
- survHP-=1;updHp();
+ survHP-=1;updHp();if(survHP<=0)survDeathT=survQStart-t0;
  const l=document.createElement('div');l.className='gxLbl';l.textContent='−1 ♥';l.style.color='#e53935';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
 }
 function survHit(){
- survHP=Math.max(0,survHP-1);updHp();
+ survHP=Math.max(0,survHP-1);updHp();if(survHP<=0)survDeathT=performance.now()-t0;
  if(survHP<=0){busy=true;setTimeout(()=>{if(survMode&&state==='play')endSurvival()},350)}
 }
 function survHeal(sg){
@@ -2613,7 +2615,7 @@ async function beginSurvival(){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();
  ac();AC.resume&&AC.resume();
  roomCtx=null;LVkeep=0;stopCpuVis();towerMode=0;nmoMode=0;survMode=1;
- survHP=3;survHeals=[0,0,0];survMaxLv=1;
+ survHP=3;survHeals=[0,0,0];survMaxLv=1;survDeathT=0;
  playDur=1e12;gA={n:0,s:0,dur:DUR};gaugeSync();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  $('sc').textContent='SCORE 0';$('tm').textContent='00:00';toast.classList.remove('s');show('game');updHp();
@@ -2632,7 +2634,7 @@ async function beginSurvival(){
 }
 function endSurvival(){
  if(state!=='play')return;
- const el=Math.round(performance.now()-t0);
+ const el=survDeathT||Math.round(performance.now()-t0);
  state='over';busy=true;drag=null;
  toks.forEach(t=>t.el.style.opacity=0);toast.classList.remove('s');$('cb').textContent='';
  cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';cd.textContent='GAME OVER';
@@ -3036,7 +3038,7 @@ async function renderSurvTop(){
    const tr=document.createElement('tr');if(me)tr.className='me';
    const a=document.createElement('td');a.className='s';a.textContent=i+1;
    const b=document.createElement('td');b.className='n';b.textContent=n;
-   const c=document.createElement('td');c.className='v';c.textContent=x.score+(me?'  ◀ YOU':'');
+   const c=document.createElement('td');c.className='v';c.textContent=fmtLong(x.score)+(me?'  ◀ YOU':'');
    tr.append(a,b,c);t.appendChild(tr);
   });
  }catch(e){t.innerHTML='<tr><td class="n">—</td></tr>'}

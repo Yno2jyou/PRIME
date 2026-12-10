@@ -379,7 +379,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
   <div id="feverSel" style="display:none"><b>FEVER</b><span class="link fv" id="fvTog">OFF</span></div>
   <div id="playFontSel" style="position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">PLAY FONT</b><span class="link" id="playFontTog" style="cursor:pointer">ON</span></div>
-  <div id="gaugeSel" style="position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">TIME GAUGE</b><span class="link" id="gaugeTog" style="cursor:pointer">ON</span></div>
+  <div id="volSel" style="position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;font-size:9px;letter-spacing:.1em"><b style="font-weight:300;opacity:.4;margin-right:6px">BGM VOL</b><span class="link" id="volTog" style="cursor:pointer">60%</span></div><span style="display:none"><span class="link" id="gaugeTog">ON</span></span>
 </div>
 <div class="screen" id="dex"><div class="bd">
  <div style="display:flex;align-items:baseline;justify-content:center;gap:14px"><div class="lab" style="margin:0">COLLECTION</div><div class="big" id="dxRate" style="font-size:clamp(28px,8vw,44px)">0%</div><div class="lab" id="dxCnt" style="margin:0">0</div></div><div class="lab" id="dxDig" style="margin:6px 0 0;text-align:center;font-size:10px;letter-spacing:.12em"></div>
@@ -1411,6 +1411,8 @@ renderBgmBtn();
 $('setBgm').onclick=()=>{bgmPut('prime_bgm',bgmOn()?'0':'1');bgmSync();renderSet();renderBgmBtn()};
 $('setVolDn').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.max(0,bgmVol()-10)));bgmSync();renderSet()};
 $('setVolUp').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.min(100,bgmVol()+10)));bgmSync();renderSet()};
+function renderVolBtn(){const v=$('volTog');if(v)v.textContent=bgmVol()+'%'}
+$('volTog').onclick=()=>{const v=bgmVol();bgmPut('prime_bgm_vol',String(v>=100?0:v+10));bgmSync();renderSet();renderVolBtn()};renderVolBtn();
 $('setFont').onclick=()=>{$('dexBtn').click()};
 $('setRec').onclick=openRecords;
 $('setAna').onclick=openAna;

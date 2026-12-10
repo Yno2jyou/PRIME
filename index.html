@@ -529,10 +529,13 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="rk"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <style>.rk-euclid{color:#8c8f94}.rk-fermat{color:#b87333}.rk-euler{color:#c0c6cf}.rklogo{object-fit:contain}:root[data-theme="dark"] .rklogo{filter:invert(1)}
-/* サバイバル: ハートは左上の段に折り返し表示。スコア(左上)・タイマー(中央)・×ボタン(右上)と重ならないよう幅を制限 */
-#hp{position:absolute;left:22px;top:calc(env(safe-area-inset-top,0px) + 40px);max-width:calc(100% - 44px - 64px);display:flex;flex-wrap:wrap;align-items:center;gap:1px 3px;font-size:clamp(15px,4.4vw,21px);line-height:1.25;letter-spacing:0;text-align:left;pointer-events:none;z-index:3}
+/* サバイバル: ハート表示。PCは従来どおり中央上、モバイル(600px以下)は左上に折り返し表示 */
+#hp{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 32px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.12em;font-size:21px;line-height:22px;letter-spacing:.12em;text-align:center;pointer-events:none;z-index:3}
 #hp .hh{white-space:nowrap}
-:root.surv-on .gxLbl{top:calc(env(safe-area-inset-top,0px) + 100px)}
+@media (max-width:600px){
+ #hp{left:22px;right:auto;top:calc(env(safe-area-inset-top,0px) + 40px);max-width:calc(100% - 44px - 64px);justify-content:flex-start;font-size:clamp(15px,4.4vw,21px);line-height:1.25;letter-spacing:0;column-gap:3px;text-align:left}
+ :root.surv-on .gxLbl{top:calc(env(safe-area-inset-top,0px) + 100px)}
+}
 </style>
  <div class="lab">RANKED BATTLE</div>
  <div style="height:104px;display:flex;align-items:center;justify-content:center;gap:28px;margin:6px 0 8px">

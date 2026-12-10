@@ -72,15 +72,18 @@ function replay(seed,level,ops,gauge=true){
 function replaySurv(seed,ops){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];
+ const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0;const IDLE=5000;
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
- const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1};
+ const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
-  prev=lastT=t;const k=toks[idx];if(!k)return null;
+  prev=lastT=t;
+  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0)break}
+  if(hp<=0)break;
+  const k=toks[idx];if(!k)return null;
   const L=lvOf();
   if(dir===1){
    if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=1;g.n=0}

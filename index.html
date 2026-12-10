@@ -121,6 +121,7 @@ transition:transform .17s cubic-bezier(.2,.8,.2,1),font-size .17s cubic-bezier(.
 background:transparent;color:inherit;border:1px solid var(--line);border-radius:9px;cursor:pointer;opacity:.5;font:inherit;outline:0;touch-action:manipulation}
 #thm:active{opacity:1}
 
+#bgmT{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:54px;width:40px;height:40px;padding:0;display:grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer;opacity:.7}#bgmT svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#bgmT .x{display:none}#bgmT.off .x{display:block}#bgmT.off .on{display:none}
 #thm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #thm .moon{display:none}:root[data-theme="dark"] #thm .sun{display:none}:root[data-theme="dark"] #thm .moon{display:block}
 /* ---- NO MISS / RANK UNDERLINE ---- */
@@ -363,7 +364,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 <div class="screen" id="top">
  <div class="link" id="who" style="position:absolute;top:env(safe-area-inset-top,0px);left:68px;margin:0"></div>
  <div class="link" id="topLogout" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 28px);left:68px;margin:0;font-size:9px;opacity:.35;letter-spacing:.14em;display:none">LOGOUT</div>
- <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button><button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.16 4.01 L10.28 1.14 L13.72 1.14 L13.84 4.01 L16.35 5.05 L18.47 3.10 L20.90 5.53 L18.95 7.65 L19.99 10.16 L22.86 10.28 L22.86 13.72 L19.99 13.84 L18.95 16.35 L20.90 18.47 L18.47 20.90 L16.35 18.95 L13.84 19.99 L13.72 22.86 L10.28 22.86 L10.16 19.99 L7.65 18.95 L5.53 20.90 L3.10 18.47 L5.05 16.35 L4.01 13.84 L1.14 13.72 L1.14 10.28 L4.01 10.16 L5.05 7.65 L3.10 5.53 L5.53 3.10 L7.65 5.05 Z M15.57 11.53 L15.48 11.07 L15.33 10.62 L15.12 10.20 L14.86 9.81 L14.55 9.45 L14.19 9.14 L13.80 8.88 L13.38 8.67 L12.93 8.52 L12.47 8.43 L12.00 8.40 L11.53 8.43 L11.07 8.52 L10.62 8.67 L10.20 8.88 L9.81 9.14 L9.45 9.45 L9.14 9.81 L8.88 10.20 L8.67 10.62 L8.52 11.07 L8.43 11.53 L8.40 12.00 L8.43 12.47 L8.52 12.93 L8.67 13.38 L8.88 13.80 L9.14 14.19 L9.45 14.55 L9.81 14.86 L10.20 15.12 L10.62 15.33 L11.07 15.48 L11.53 15.57 L12.00 15.60 L12.47 15.57 L12.93 15.48 L13.38 15.33 L13.80 15.12 L14.19 14.86 L14.55 14.55 L14.86 14.19 L15.12 13.80 L15.33 13.38 L15.48 12.93 L15.57 12.47 L15.60 12.00 Z"/></svg></button>
+ <button id="thm" type="button" aria-label="ライト/ダーク切り替え"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.9 6.9 0 0 0 9.9 9.9z"/></svg></button><button id="bgmT" type="button" aria-label="BGM ON/OFF"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.8v12.4l-4.8-3.7H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.16 4.01 L10.28 1.14 L13.72 1.14 L13.84 4.01 L16.35 5.05 L18.47 3.10 L20.90 5.53 L18.95 7.65 L19.99 10.16 L22.86 10.28 L22.86 13.72 L19.99 13.84 L18.95 16.35 L20.90 18.47 L18.47 20.90 L16.35 18.95 L13.84 19.99 L13.72 22.86 L10.28 22.86 L10.16 19.99 L7.65 18.95 L5.53 20.90 L3.10 18.47 L5.05 16.35 L4.01 13.84 L1.14 13.72 L1.14 10.28 L4.01 10.16 L5.05 7.65 L3.10 5.53 L5.53 3.10 L7.65 5.05 Z M15.57 11.53 L15.48 11.07 L15.33 10.62 L15.12 10.20 L14.86 9.81 L14.55 9.45 L14.19 9.14 L13.80 8.88 L13.38 8.67 L12.93 8.52 L12.47 8.43 L12.00 8.40 L11.53 8.43 L11.07 8.52 L10.62 8.67 L10.20 8.88 L9.81 9.14 L9.45 9.45 L9.14 9.81 L8.88 10.20 L8.67 10.62 L8.52 11.07 L8.43 11.53 L8.40 12.00 L8.43 12.47 L8.52 12.93 L8.67 13.38 L8.88 13.80 L9.14 14.19 L9.45 14.55 L9.81 14.86 L10.20 15.12 L10.62 15.33 L11.07 15.48 L11.53 15.57 L12.00 15.60 L12.47 15.57 L12.93 15.48 L13.38 15.33 L13.80 15.12 L14.19 14.86 L14.55 14.55 L14.86 14.19 L15.12 13.80 L15.33 13.38 L15.48 12.93 L15.57 12.47 L15.60 12.00 Z"/></svg></button>
  <h1 id="titleH1" class="logo"><span class="wm">PRIME</span></h1><div class="sub" style="margin:12px 0 28px .3em">47 SECONDS</div>
  <div class="lab" style="margin:0 0 4px .3em">LEVEL</div><div class="lv" id="lvT" style="margin-bottom:28px"></div>
  <div class="link" id="start">START</div>
@@ -1305,12 +1306,15 @@ function renderSet(){
   put('setVol',bgmVol()+'%');
   $('setAcc').textContent=recLogged()?'LOGGED IN: '+(PN||''):'GUEST (SAVED ON THIS DEVICE)';
 }
-function setThemeShared(d){
+// テーマ変更: 即時反映 + 変更時刻を保存(アカウント同期時に新しい方を採用)
+function setThemeNow(d){
   const root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
   if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
   if(tc)tc.setAttribute('content',d?'#000000':'#ffffff');
-  LSX('prime_theme',d?'dark':'light');renderSet();
+  LSX('prime_theme',d?'dark':'light');LSX('prime_theme_at',String(Date.now()));renderSet();
+  try{pushSync()}catch(e){}
 }
+function setThemeShared(d){setThemeNow(d)}
 function anaRank(rows){
   return '<div>'+rows.map((r,i)=>'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)"><span style="opacity:.5;width:2em">'+(i+1)+'</span><span style="flex:1;letter-spacing:.08em">'+r.l+'</span><b>'+r.v+'</b></div>').join('')+'</div>';
 }
@@ -1396,7 +1400,10 @@ $('anaBack').onclick=()=>{state='set';show('set');renderSet()};
 $('setThm').onclick=()=>{setThemeShared(!isDark())};
 $('setFx').onclick=()=>{const on=fxOnNow();$('fxSel').querySelector(on?'.fs[data-v="0"]':'.fs[data-v="1"]').click();renderSet()};
 $('setGauge').onclick=()=>{$('gaugeTog').click();renderSet()};
-$('setBgm').onclick=()=>{bgmPut('prime_bgm',bgmOn()?'0':'1');bgmSync();renderSet()};
+function renderBgmBtn(){const b=$('bgmT');if(b){b.classList.toggle('off',!bgmOn());b.setAttribute('aria-pressed',String(bgmOn()))}}
+$('bgmT').onclick=()=>{bgmPut('prime_bgm',bgmOn()?'0':'1');bgmSync();renderSet();renderBgmBtn()};
+renderBgmBtn();
+$('setBgm').onclick=()=>{bgmPut('prime_bgm',bgmOn()?'0':'1');bgmSync();renderSet();renderBgmBtn()};
 $('setVolDn').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.max(0,bgmVol()-10)));bgmSync();renderSet()};
 $('setVolUp').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.min(100,bgmVol()+10)));bgmSync();renderSet()};
 $('setFont').onclick=()=>{$('dexBtn').click()};
@@ -1716,7 +1723,7 @@ function browserBase(id){const p=emptyProgress(id);try{p.theme=localStorage.getI
 function collectProgress(){
  const mine={},mineOn={};
  for(let l=1;l<=5;l++){mine[l]=loadMine(l);mineOn[l]=MINE_ON[l]||[]}
- return{name:PN,towerBest:towerBest|0,nmBest:nmBest|0,mineOn,theme:(()=>{try{return localStorage.getItem('prime_theme')||'light'}catch(e){return'light'}})(),mine,...EXTP(),ts:Date.now()};
+ return{name:PN,towerBest:towerBest|0,nmBest:nmBest|0,mineOn,theme:(()=>{try{return localStorage.getItem('prime_theme')||'light'}catch(e){return'light'}})(),themeAt:+LSX('prime_theme_at')||0,mine,...EXTP(),ts:Date.now()};
 }
 // ブラウザに残っている進捗とアカウント進捗を統合（高い方・スコアは合算マージ）
 function mergeProgress(account,browser){
@@ -1755,7 +1762,9 @@ function loadAccountProgress(d){
  try{localStorage.setItem('prime_name',PN)}catch(e){}
  towerBest=Math.max(0,+d.towerBest||0);
  nmBest=Math.min(26,Math.max(0,+d.nmBest||0));
- const th=d.theme==='dark'?'dark':'light';
+ const localAt=+LSX('prime_theme_at')||0,remoteAt=+d.themeAt||0;
+ const th=remoteAt>localAt?(d.theme==='dark'?'dark':'light'):(LSX('prime_theme')==='dark'?'dark':'light');
+ if(remoteAt>localAt)LSX('prime_theme_at',String(remoteAt));
  try{localStorage.setItem('prime_theme',th)}catch(e){}
  const root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
  if(th==='dark'){root.setAttribute('data-theme','dark');if(tc)tc.setAttribute('content','#000000')}
@@ -2196,8 +2205,7 @@ $('rOp').onclick=()=>{$('rMenu').style.display='none';$('rOpP').style.display=''
 $('rSc').onclick=()=>{$('rMenu').style.display='none';$('rScP').style.display=''};$('bback').onclick=()=>{state='top';show('top');const bg=$('bGauge');if(bg)bg.style.display='none'};
 {const thm=$('thm'),root=document.documentElement,tc=document.querySelector('meta[name="theme-color"]');
  let dark=root.getAttribute('data-theme')==='dark';
- const setTheme=d=>{dark=d;if(d)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
-  tc.setAttribute('content',d?'#000000':'#ffffff');try{localStorage.setItem('prime_theme',d?'dark':'light')}catch(e){}};
+ const setTheme=d=>{dark=d;setThemeNow(d)};
  thm.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();setTheme(!isDark())});
  thm.addEventListener('click',e=>{if(e.detail===0)setTheme(!isDark())});
  thm.addEventListener('keydown',e=>e.stopPropagation());

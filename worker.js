@@ -47,8 +47,12 @@ const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const st=g.n/GAUGE_SEG;g.dur+=GA
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 記録コードの分解: code = level + (ゲージON?20:0)
 // 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
-const decodeCode = code => (code >= 40
-  ? { level: 1, gauge: false, surv: true }
+// サバイバル: 51〜55 = レベル1〜5(ハート 7/5/3/2/1)。41 は旧サバイバル(ハート3)
+const SURV_HP = [7, 5, 3, 2, 1];
+const decodeCode = code => (code >= 50
+  ? { level: code - 50, gauge: false, surv: true, hp: SURV_HP[code - 51] }
+  : code >= 40
+  ? { level: 1, gauge: false, surv: true, hp: 3 }
   : { level: code % 20, gauge: code >= 20, surv: false });
 function replay(seed,level,ops,gauge=true){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
@@ -69,13 +73,13 @@ function replay(seed,level,ops,gauge=true){
  return{score,done,lastT,perfect};
 }
 // サバイバル(HP mode)の判定。時間制限なし。ハート3個。ミス1回で0.25減少、0で終了。ゲージ段階で回復(1段=0.5, 2段=1, 3段=全回復)
-function replaySurv(seed,ops){
+function replaySurv(seed,ops,maxHp=3){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();
+ const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
- const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
+ const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(maxHp,hp+(sg>=3?maxHp:SURV_HEAL[sg-1]));heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
@@ -323,7 +327,8 @@ const recAcc = (acc, s) => {
 // ---- 記録の追加 ----
 async function recAdd(body, env, uid) {
   const id = String(body?.play?.id ?? '');
-  const level = recInt(body?.play?.level, 1, 5);
+  const lvRaw = recInt(body?.play?.level, 1, 15);
+  const level = lvRaw !== null && (lvRaw <= 5 || lvRaw >= 11) ? lvRaw : null; // 1〜5: 通常 / 11〜15: サバイバル(ハート表示)
   const gauge = recInt(body?.play?.gauge, 0, 1);
   const score = recInt(body?.play?.score, 0, 5e6);
   const dur = recInt(body?.play?.dur, 0, 600000);
@@ -391,6 +396,7 @@ async function recAnalysis(env, uid) {
 
   const ov = { plays: rows.length, totalMs: 0, totalScore: 0, bestScore: 0, shown: 0, solved: 0, misses: 0, maxCombo: 0, noMissPlays: 0, extTotal: 0, solveMs: 0, bestSingle: 0 };
   const byLevel = [1, 2, 3, 4, 5].map((level) => ({ level, plays: 0, best: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0 }));
+  const bySurv = [1, 2, 3, 4, 5].map((level) => ({ level, plays: 0, best: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0 }));
   const gauge = { on: { plays: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0, ext: 0 }, off: { plays: 0, sumScore: 0, shown: 0, solved: 0, misses: 0, noMiss: 0, ext: 0 } };
   const trendMap = new Map(), heatCount = Array.from({ length: 7 }, () => Array(24).fill(0)), heatSum = Array.from({ length: 7 }, () => Array(24).fill(0));
   const digits = Object.fromEntries(REC_DIG.map((k) => [k, { shown: 0, solved: 0, missed: 0, ms: 0 }]));
@@ -405,7 +411,7 @@ async function recAnalysis(env, uid) {
   for (const r of rows) {
     const s = recSanitize(JSON.parse(r.summary)); // 保存時に検証済みだが、念のため通す
     if (!s) continue;
-    const lv = byLevel[r.level - 1];
+    const lv = r.level > 10 ? bySurv[r.level - 11] : byLevel[r.level - 1];
     const g = r.gauge ? gauge.on : gauge.off;
     const noMiss = s.misses === 0 ? 1 : 0;
 
@@ -452,6 +458,7 @@ async function recAnalysis(env, uid) {
       avgSolveMs: avg(ov.solveMs, ov.solved), maxCombo: ov.maxCombo, maxNoMissRun: streakMax,
       noMissRate: recRate(ov.noMissPlays, ov.plays), extTotal: ov.extTotal,
     },
+    bySurv: bySurv.map((l) => ({ level: l.level, plays: l.plays, best: l.best, avgScore: avg(l.sumScore, l.plays), accuracy: recRate(l.solved, l.shown), noMissRate: recRate(l.noMiss, l.plays) })),
     byLevel: byLevel.map((l) => ({ level: l.level, plays: l.plays, best: l.best, avgScore: avg(l.sumScore, l.plays), accuracy: recRate(l.solved, l.shown), noMissRate: recRate(l.noMiss, l.plays) })),
     gauge: { on: gStat(gauge.on), off: gStat(gauge.off) },
     trend,
@@ -611,7 +618,7 @@ export default {
       if (url.pathname === '/api/start' && req.method === 'POST') {
         const { level, gauge, survival } = await req.json();
         if (!Number.isInteger(level) || level < 1 || level > 5) return json({ error: 'level' }, 400);
-        const code = survival === 1 ? 41 : level + (gauge === 1 ? 20 : 0);
+        const code = survival === 1 ? 50 + level : level + (gauge === 1 ? 20 : 0);
         const id = crypto.randomUUID();
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
         await env.DB.prepare('INSERT INTO sessions (id,level,seed,created) VALUES (?,?,?,?)')
@@ -625,8 +632,8 @@ export default {
         const s = await env.DB.prepare('SELECT level,seed,created,used FROM sessions WHERE id=?').bind(String(id)).first();
         if (!s || s.used) return json({ error: 'session' }, 400);
 
-        const { level: lv, gauge, surv } = decodeCode(s.level);
-        const r = surv ? replaySurv(s.seed >>> 0, ops) : replay(s.seed >>> 0, lv, ops, gauge);
+        const { level: lv, gauge, surv, hp } = decodeCode(s.level);
+        const r = surv ? replaySurv(s.seed >>> 0, ops, hp) : replay(s.seed >>> 0, lv, ops, gauge);
         if (!r || (!surv && r.score <= 0)) return json({ error: 'invalid' }, 400);
         const now = Date.now();
         if (r.lastT > now - s.created + 1000) return json({ error: 'time' }, 400); // 実時間より先の操作は不正
@@ -651,7 +658,9 @@ export default {
       if (url.pathname === '/api/top' && req.method === 'GET') {
         let code;
         if (url.searchParams.get('mode') === 'surv') {
-          code = 41; // サバイバル(生存時間順)
+          const level = parseInt(url.searchParams.get('level'), 10);
+          if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);
+          code = 50 + level; // サバイバル(レベル別・生存時間順)
         } else {
           const level = parseInt(url.searchParams.get('level'), 10);
           if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);

@@ -47,10 +47,9 @@ const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const st=g.n/GAUGE_SEG;g.dur+=GA
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 記録コードの分解: code = level + (ゲージON?20:0)
 // 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
-const decodeCode = code => ({
-  level: code % 20,
-  gauge: code >= 20,
-});
+const decodeCode = code => (code >= 40
+  ? { level: 1, gauge: false, surv: true }
+  : { level: code % 20, gauge: code >= 20, surv: false });
 function replay(seed,level,ops,gauge=true){
  if(!Number.isInteger(level)||level<1||level>5||!Array.isArray(ops)||ops.length>3000)return null;
  const rnd=mulberry32(seed);const g={n:0,s:0,dur:DUR};let last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;
@@ -69,13 +68,39 @@ function replay(seed,level,ops,gauge=true){
  if(perfect)score=Math.round(score*NOMISS_BONUS);
  return{score,done,lastT,perfect};
 }
+// サバイバル(HP mode)の判定。時間制限なし。ハート3個。ミス1回で0.25減少、0で終了。ゲージ段階で回復(1段=0.5, 2段=1, 3段=全回復)
+function replaySurv(seed,ops){
+ if(!Array.isArray(ops)||ops.length>20000)return null;
+ const SURV_HEAL=[.5,1,3];
+ const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];
+ const lvOf=()=>Math.min(5,1+Math.floor(done/5));
+ const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1};
+ const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
+ spawn();
+ for(const o of ops){
+  if(!Array.isArray(o))return null;const [idx,dir,t]=o;
+  if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
+  prev=lastT=t;const k=toks[idx];if(!k)return null;
+  const L=lvOf();
+  if(dir===1){
+   if(isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=.25;g.n=0}
+   else{const [a,b]=split(k.n,sr(seed,k.n,done));toks.splice(idx,1,{n:a,d:k.d+1},{n:b,d:k.d+1});spl++;fill()}
+  }else if(dir===-1){
+   if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=.25;g.n=0}
+   else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
+  }else return null;
+  if(hp<=0)break;
+ }
+ return{score:Math.max(0,score),done,lastT,hp,heals,mi};
+}
+
 // ---------- API ----------
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-08.1';
+const VER = '2026-12-10.1';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================
@@ -572,9 +597,9 @@ export default {
       // ---- ゲーム開始: セッションとseedを発行 ----
       // 記録コード = level + (フィーバー?10:0) + (ゲージON?20:0)。gauge===1 のときだけゲージONとして保存する(指定なしは既存の記録と同じくOFF扱い)
       if (url.pathname === '/api/start' && req.method === 'POST') {
-        const { level, gauge } = await req.json();
+        const { level, gauge, survival } = await req.json();
         if (!Number.isInteger(level) || level < 1 || level > 5) return json({ error: 'level' }, 400);
-        const code = level + (gauge === 1 ? 20 : 0);
+        const code = survival === 1 ? 41 : level + (gauge === 1 ? 20 : 0);
         const id = crypto.randomUUID();
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
         await env.DB.prepare('INSERT INTO sessions (id,level,seed,created) VALUES (?,?,?,?)')
@@ -588,12 +613,12 @@ export default {
         const s = await env.DB.prepare('SELECT level,seed,created,used FROM sessions WHERE id=?').bind(String(id)).first();
         if (!s || s.used) return json({ error: 'session' }, 400);
 
-        const { level: lv, gauge } = decodeCode(s.level);
-        const r = replay(s.seed >>> 0, lv, ops, gauge);
-        if (!r || r.score <= 0) return json({ error: 'invalid' }, 400);
+        const { level: lv, gauge, surv } = decodeCode(s.level);
+        const r = surv ? replaySurv(s.seed >>> 0, ops) : replay(s.seed >>> 0, lv, ops, gauge);
+        if (!r || (!surv && r.score <= 0)) return json({ error: 'invalid' }, 400);
         const now = Date.now();
         if (r.lastT > now - s.created + 1000) return json({ error: 'time' }, 400); // 実時間より先の操作は不正
-        if (now - s.created > 15 * 60 * 1000) return json({ error: 'expired' }, 400);
+        if (now - s.created > (surv ? 2 * 60 * 60 * 1000 : 15 * 60 * 1000)) return json({ error: 'expired' }, 400);
 
         // 二重送信防止(原子的に使用済みにする)
         const u = await env.DB.prepare('UPDATE sessions SET used=1 WHERE id=? AND used=0').bind(String(id)).run();

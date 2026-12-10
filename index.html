@@ -502,7 +502,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
   <div class="rt">計算式<small>Formula</small></div>
   <div class="rn" style="opacity:.75;margin:8px auto 0">素数の合計 × コンボ倍率 × ノーミス</div>
  </div>
- <div id="rBP" style="display:none;text-align:center"><div class="rt">スコア → 加算時間（サバイバル）<small>Score → bonus time (survival)</small></div><div id="rBTbl" style="max-width:300px;margin:12px auto 22px"></div></div>
+ <div id="rBP" style="display:none;text-align:center"><div class="rt">SCORE → BONUS TIME (SURVIVAL)</div><div id="rBTbl" style="max-width:300px;margin:12px auto 22px;text-align:center"></div></div>
 <div class="link" id="rback" style="margin-top:26px;opacity:.5;font-size:10px">BACK</div>
 </div></div>
 <div class="screen" id="vs"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
@@ -2230,7 +2230,7 @@ function refreshLvT(){mkLv($('lvT'),()=>LV,l=>{LV=l})}refreshLvT();
 function closeRule(){navAt=performance.now();state='top';show('top')}
 $('rbtn').onclick=()=>{state='rule';show('rule')};
 function ruleShowMenu(){$('rMenu').style.display='';$('rOpP').style.display=$('rScP').style.display=$('rBP').style.display='none'}
-function ruleBonusTable(){const t=$('rBTbl');t.textContent='';[100,300,1000,3000,10000,30000,100000].forEach(sc=>{const r=document.createElement('div');r.className='r';const a=document.createElement('em');a.style.width='auto';a.style.flex='1';a.textContent=sc.toLocaleString('en-US');const b=document.createElement('b');b.style.fontSize='15px';b.textContent='+'+Math.round(SURV_BONUS_K*Math.log10(sc+1))+' SEC';r.append(a,b);t.appendChild(r)})}
+function ruleBonusTable(){const t=$('rBTbl');t.textContent='';[100,300,1000,3000,10000,30000,100000].forEach(sc=>{const r=document.createElement('div');r.className='r';r.style.justifyContent='center';const a=document.createElement('em');a.style.width='auto';a.style.flex='none';a.textContent=sc.toLocaleString('en-US');const b=document.createElement('b');b.style.fontSize='15px';b.style.flex='none';b.style.textAlign='left';b.textContent='+'+Math.round(SURV_BONUS_K*Math.log10(sc+1))+' SEC';r.append(a,b);t.appendChild(r)})}
 $('rback').onclick=()=>{if($('rMenu').style.display==='none')ruleShowMenu();else closeRule()};
 $('rBt').onclick=()=>{$('rMenu').style.display='none';ruleBonusTable();$('rBP').style.display=''};
 $('sbtn').onclick=openSurvBoard;

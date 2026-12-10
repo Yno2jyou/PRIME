@@ -420,16 +420,20 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="survsel"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">SURVIVAL</div>
- <div class="lab" style="margin:22px 0 0;opacity:.6;line-height:1.9">時間制限なし ／ ハート3個<br>ミスで1個減少 ／ ゲージでハート回復<br>LEVEL 3 固定</div>
- <div class="link" id="survPlay" style="font-size:20px;margin:34px 0 0">PLAY</div>
+ <div style="font-size:52px;color:#e53935;letter-spacing:.12em;margin:26px 0 22px;line-height:1">♥♥♥</div>
+ <div style="position:relative;width:min(360px,84vw);height:8px;box-sizing:border-box;border:.5px solid #000;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden">
+  <b style="position:absolute;left:33.33%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b><b style="position:absolute;left:66.66%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b></div>
+ <div style="position:relative;width:min(360px,84vw);height:14px;font-size:10px;letter-spacing:.1em;opacity:.6">
+  <span style="position:absolute;left:33.33%;transform:translateX(-50%)">♥1</span><span style="position:absolute;left:66.66%;transform:translateX(-50%)">♥2</span><span style="position:absolute;left:100%;transform:translateX(-100%)">FULL</span></div>
+ <div class="link" id="survPlay" style="font-size:20px;margin:34px 0 0">START</div>
  <div class="link" id="survBack" style="opacity:.5;font-size:10px;margin-top:26px">BACK</div>
 </div></div>
 <div class="screen" id="twmode"><div class="bd" style="text-align:center;display:flex;flex-direction:column;align-items:center">
  <div class="lab">PRIME TOWER</div>
  <div style="display:flex;gap:40px;margin:30px 0 6px">
-  <div><div class="link" id="twYou" style="font-size:16px;margin:0">YOU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">NO MISS</div></div>
-  <div><div style="margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em">HP</div><div class="link" id="twSurv" style="font-size:16px;margin:0">survival</div></div>
-  <div><div class="link" id="twCpu" style="font-size:16px;margin:0">CPU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">CPU 47</div></div>
+  <div><div class="link" id="twYou" style="font-size:16px;margin:0;height:24px;line-height:24px">YOU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">NO MISS</div></div>
+  <div><div style="margin:0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.06em;height:24px;line-height:24px">HP</div><div class="lab" id="twSurv" style="margin:0;text-align:center;opacity:.4;cursor:pointer">survival</div></div>
+  <div><div class="link" id="twCpu" style="font-size:16px;margin:0;height:24px;line-height:24px">CPU</div><div class="lab" style="margin:0;text-align:center;opacity:.4">CPU 47</div></div>
  </div>
  <div class="link" id="rktbtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:30px;padding:4px 1.2em;border-bottom:1px solid var(--line)">RANK TABLE</div>
  <div class="link" id="twmBack" style="opacity:.5;font-size:10px;margin-top:18px">TOP</div>
@@ -671,6 +675,9 @@ function replaySurv(seed,ops){
 // ===== core end =====
 if(typeof module!=='undefined')module.exports={mult,DUR,MINGAP,replay,mulberry32,gen,split,isP,penOf,pv,CLEAN_BONUS,NOMISS_BONUS,sr};
 let survMode=0,survHP=3,survHeals=[0,0,0],survMaxLv=1;const SURV_HEAL=[1,2,3];
+// サバイバルの記録(アカウント進捗に含めて同期)
+let SURVH=[];
+const mergeSurv=(a,b)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.ts!=null)m.set(x.ts,x)});return[...m.values()].sort((p,q)=>q.s-p.s).slice(0,200)};
 let LV=1,bLV=1,roomT=0,LVkeep=0,roomCtx=null,urlRoom=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4),rankP=null,spl=0,rnd=Math.random,seed=0,sid=null,ops=[],lastOp=-1e9,last=0,pen=0;
 // ---------- audio ----------
 let AC,MB;var SG;
@@ -1014,7 +1021,7 @@ function gaugeSync(){const on=survMode||(!towerMode&&!nmoMode&&gaugeOn());$('tg'
  if(on&&!survMode)playDur=gA.dur}
 // 残り7秒の警告(制限時間25秒は残り5秒)。全モード共通。プレイ中以外は自動で消える
 const WARN_MS=7000;
-setInterval(()=>{$('warn').classList.toggle('on',state==='play'&&playDur-(performance.now()-t0)<=(playDur<=25000?5000:WARN_MS))},100);
+setInterval(()=>{$('warn').classList.toggle('on',state==='play'&&(survMode?survHP===1:playDur-(performance.now()-t0)<=(playDur<=25000?5000:WARN_MS)))},100);
 function towerDur(b){
  if(b<=10)return 25000;
  if(b<=20)return 30000;
@@ -2573,9 +2580,7 @@ function updHp(){
  e.innerHTML='<span style="color:#e53935">'+'♥'.repeat(survHP)+'</span><span style="color:#e53935;opacity:.3">'+'♥'.repeat(3-survHP)+'</span>';
 }
 function survAnn(t){
- let e=document.getElementById('survAnn');
- if(!e){e=document.createElement('div');e.id='survAnn';e.style.cssText='position:absolute;left:0;right:0;top:40%;text-align:center;font-size:clamp(20px,6vw,30px);letter-spacing:.12em;font-weight:700;color:#3ddc84;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s';$('game').appendChild(e)}
- e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},1100);
+ const l=document.createElement('div');l.className='gxLbl';l.textContent=t;l.style.color='#3ddc84';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
 }
 function survHit(){
  survHP=Math.max(0,survHP-1);updHp();
@@ -3041,9 +3046,6 @@ const PNs=new Int32Array(PT),PXs=new Int16Array(PT),PYs=new Int16Array(PT);
 {let j=0;for(let n=2;n<=N;n++)if(!sv[n]){PNs[j]=n;const[x,y]=ulamXY(n);PXs[j]=x;PYs[j]=y;j++}}
 const isN=()=>NRUN&&!roomCtx&&!towerMode&&!nmoMode;
 const mergeN=(a,b)=>{const o=EN();for(let l=1;l<=5;l++){const m=new Map();[...(a&&a[l]||[]),...(b&&b[l]||[])].forEach(x=>{if(x&&x.s!=null)m.set(x.s+'|'+(x.t||0),x)});o[l]=[...m.values()].sort((p,q)=>q.s-p.s).slice(0,5)}return o};
-// サバイバルの記録(アカウント進捗に含めて同期)
-let SURVH=[];
-const mergeSurv=(a,b)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(x&&x.ts!=null)m.set(x.ts,x)});return[...m.values()].sort((p,q)=>q.s-p.s).slice(0,200)};
 window.EXTP=()=>({dex:[...DEX].sort((a,b)=>a-b).slice(0,800000),achv:[...ACH],p2:[...P2],nrm:NRM,surv:SURVH.slice(0,200)});
 window.EXTM=(a,b)=>({dex:U(a.dex,b.dex).sort((p,q)=>p-q).slice(0,800000),achv:U(a.achv,b.achv),p2:U(a.p2,b.p2),nrm:mergeN(a.nrm,b.nrm),surv:mergeSurv(a.surv,b.surv)});
 const ckey=()=>'prime_dx_'+normId(PN);

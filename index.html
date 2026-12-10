@@ -374,7 +374,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="rkbtn" style="display:none;opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">RANKED BATTLE</div>
  <div class="link" id="dexBtn" style="opacity:.7;font-size:11px;letter-spacing:.18em;margin-top:0">COLLECTION</div>
   <div class="link" id="rbtn" style="opacity:.5;font-size:10px;margin-top:0">RULE</div>
- <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SCORE</div>
+ <div class="link" id="sbtn" style="opacity:.5;font-size:10px;margin-top:0">SURVIVAL TIME</div>
   <div id="modeSel" style="display:none"><span class="link ms" data-m="n">NORMAL</span><span class="link ms" data-m="c">COMPETITION</span></div>
   <div id="fxSel" style="display:none"><b>FX</b><span class="link fs" data-v="1">ON</span><span class="link fs" data-v="0">OFF</span></div>
   <div id="feverSel" style="display:none"><b>FEVER</b><span class="link fv" id="fvTog">OFF</span></div>
@@ -467,20 +467,16 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 <div class="screen" id="rankt"><div class="bd" style="text-align:center">
  <div class="lab">RANK TABLE</div>
  <div class="link" id="rkSwitch" style="font-size:11px;letter-spacing:.18em;opacity:.7;margin-top:6px;padding:4px 1.2em;border-bottom:1px solid var(--line)">SCORE WORLD RANK</div>
- <div id="rkSv">
-  <div class="lab" style="margin-top:14px">SURVIVAL TIME <span style="opacity:.7">/ HEARTS</span></div>
-  <div class="lv" id="rkSvLv" style="margin:6px 0 4px"></div>
-  <div class="lab" id="rkSvHd" style="margin:0 0 4px;opacity:.7">♥3</div>
-  <table class="rt2" id="rkSvT"></table>
- </div>
- <div id="rkMain" style="display:none">
-  <div class="lab" style="margin-top:14px">SCORE WORLD TOP 100 <span style="opacity:.7">/ LEVEL</span></div>
-  <div class="lv" id="rkScLv" style="margin:6px 0 4px"></div>
-  <table class="rt2" id="rkScT"></table>
-  <div class="lab" style="margin-top:34px">CPU 47 <span style="opacity:.7">/ TITLE COLOR</span></div>
+ <div id="rkMain">
+  <div class="lab" style="margin-top:14px">CPU 47 <span style="opacity:.7">/ TITLE COLOR</span></div>
   <table class="rt2" id="rkTw"></table>
   <div class="lab" style="margin-top:34px">NO MISS <span style="opacity:.7">/ UNDERLINE</span></div>
   <table class="rt2" id="rkNm"></table>
+ </div>
+ <div id="rkSc" style="display:none">
+  <div class="lab" style="margin-top:14px">SCORE WORLD TOP 100 <span style="opacity:.7">/ LEVEL</span></div>
+  <div class="lv" id="rkScLv" style="margin:6px 0 4px"></div>
+  <table class="rt2" id="rkScT"></table>
  </div>
  <div class="link" id="rktBack" style="margin-top:30px;opacity:.5;font-size:10px">BACK</div>
 </div></div>
@@ -565,8 +561,8 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 <div class="screen" id="conf"><div style="font-size:13px;letter-spacing:.15em;font-weight:300">中断してTOPに戻りますか？</div>
  <div class="row" style="margin-top:36px"><div class="link" id="cy">TOPへ戻る</div><div class="link" id="cn" style="opacity:.5">続ける</div></div></div>
 <div class="screen" id="board"><div class="bd">
- <div class="lv" id="lvB"></div><div class="lab">YOUR BEST 5</div><div id="mine"></div>
- <div class="lab">WORLD TOP 100</div><div id="world" class="fold"></div>
+ <div class="lv" id="lvB"></div><div class="lab" id="bMineLab">YOUR BEST 5</div><div id="mine"></div>
+ <div class="lab" id="bWorldLab">WORLD TOP 100</div><div id="world" class="fold"></div>
  <div class="link" id="wmore" style="display:none;margin:8px 0 0 -16px;opacity:.5;font-size:10px"></div>
  <div class="link" id="bback" style="margin:40px 0 0 -16px;opacity:.5;font-size:10px">TOP</div></div><div class="link" id="bGauge" style="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:20;font-size:9px;letter-spacing:.1em;margin:0;display:none"><b style="font-weight:300;opacity:.4;margin-right:6px">TIME GAUGE</b><span id="bGaugeV">ON</span></div></div>
 <div class="screen" id="end" style="justify-content:flex-start;overflow-y:auto"><div id="rkCd" style="display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:right;pointer-events:none;opacity:.55"><div style="font-size:9px;letter-spacing:.28em;margin-bottom:4px">NEXT ROUND</div><div id="rkCdN" style="font-size:44px;font-weight:200;line-height:1"></div></div><div style="margin:auto;display:flex;flex-direction:column;align-items:center;padding:36px 24px;width:100%">
@@ -1616,13 +1612,31 @@ function rows(el,list){
  });
 }
 async function openBoard(){
- show('board');state='board';$('board').scrollTop=0;
+ setBoardMode(false);show('board');state='board';$('board').scrollTop=0;
  bLV=LV;mkLv($('lvB'),()=>bLV,l=>{bLV=l;loadBoard()});loadBoard();
  const bg=$('bGauge');if(bg)bg.style.display='';
 }
 function worldRows(d){const w=$('world'),b=$('wmore');rows(w,d);w.classList.add('fold');
  b.style.display=d.length>10?'':'none';b.textContent='SHOW ALL '+d.length}
 $('wmore').onclick=()=>{const w=$('world'),f=w.classList.toggle('fold');$('wmore').textContent=f?'SHOW ALL '+w.children.length:'FOLD'};
+function setBoardMode(surv){
+  $('bMineLab').style.display=surv?'none':'';$('mine').style.display=surv?'none':'';
+  $('bWorldLab').textContent=surv?'':'WORLD TOP 100';
+  const bg=$('bGauge');if(bg)bg.style.display=surv?'none':'';
+}
+function openSurvBoard(){
+  setBoardMode(true);show('board');state='board';$('board').scrollTop=0;
+  bLV=LV;mkLv($('lvB'),()=>bLV,l=>{bLV=l;loadSurvBoard()});loadSurvBoard();
+}
+async function loadSurvBoard(){const l=bLV;
+  $('bWorldLab').textContent='SURVIVAL WORLD TOP 100 · ♥'+SURV_HP[l-1];
+  $('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
+  try{
+    const r=await fetch(API+'/api/top?mode=surv&level='+l);if(!r.ok)throw Object.assign(new Error('http'),{code:r.status});
+    const list=await r.json(),m=mineSet();if(l!==bLV)return;
+    worldRows(list.map(x=>{const n=String(x.name).slice(0,24);return{me:m.has(x.id)||isMyPlayerName(n),n,s:fmtLong(x.score),t:x.ts}}));
+  }catch(e){if(l!==bLV)return;$('wmore').style.display='none';$('world').innerHTML='<div class="nil">OFFLINE'+(e&&e.code?' · '+e.code:'')+'</div>'}
+}
 async function loadBoard(){const l=bLV;
   await Promise.race([fetchRanks(),new Promise(r=>setTimeout(r,1200))]);if(l!==bLV)return;ensureMyRankSynced();
  rows($('mine'),mineOf(l));$('wmore').style.display='none';$('world').innerHTML='<div class="nil">…</div>';
@@ -2207,7 +2221,7 @@ function mkLv(el,get,set){el.textContent='';for(let i=1;i<=5;i++){const x=docume
 function refreshLvT(){mkLv($('lvT'),()=>LV,l=>{LV=l})}refreshLvT();
 function closeRule(){navAt=performance.now();state='top';show('top')}
 $('rbtn').onclick=()=>{state='rule';show('rule')};$('rback').onclick=closeRule;
-$('sbtn').onclick=openBoard;
+$('sbtn').onclick=openSurvBoard;
 $('rbtn').addEventListener('click',()=>{$('rMenu').style.display='';$('rOpP').style.display=$('rScP').style.display='none'});
 $('rOp').onclick=()=>{$('rMenu').style.display='none';$('rOpP').style.display=''};
 $('rSc').onclick=()=>{$('rMenu').style.display='none';$('rScP').style.display=''};$('bback').onclick=()=>{state='top';show('top');const bg=$('bGauge');if(bg)bg.style.display='none'};
@@ -2701,7 +2715,7 @@ function endSurvival(){
   });
  },1500);
 }
-$('twSurv').onclick=()=>{state='survsel';mkLv($('stdLv'),()=>LV,l=>{LV=l});gL();show('survsel')};
+$('twSurv').onclick=()=>{state='survsel';mkLv($('stdLv'),()=>LV,l=>{LV=l});$('stdGauge').textContent=GAUGE_ON?'ON':'OFF';show('survsel')};
 $('survPlay').onclick=()=>begin();
 $('survBack').onclick=()=>{state='twmode';show('twmode')};
 
@@ -3058,24 +3072,7 @@ function renderRankTable(){
   tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);nm.appendChild(tr);
  }
 }
-let RKSV_MODE=true,rkSvL=3,rkScL=3;
-const SURV_HP_LBL=l=>'♥'+SURV_HP[l-1];
-async function renderSurvTop(l){
- const t=$('rkSvT');t.textContent='';$('rkSvHd').textContent=SURV_HP_LBL(l);
- try{
-  const r=await fetch(API+'/api/top?mode=surv&level='+l);if(!r.ok)throw new Error('http');
-  const list=await r.json(),m=mineSet();
-  if(!list.length){t.innerHTML='<tr><td class="n">NO DATA</td></tr>';return}
-  list.forEach((x,i)=>{
-   const n=String(x.name).slice(0,24),me=m.has(x.id)||isMyPlayerName(n);
-   const tr=document.createElement('tr');if(me)tr.className='me';
-   const a=document.createElement('td');a.className='s';a.textContent=i+1;
-   const b=document.createElement('td');b.className='n';b.textContent=n;
-   const c=document.createElement('td');c.className='v';c.textContent=fmtLong(x.score)+(me?'  ◀ YOU':'');
-   tr.append(a,b,c);t.appendChild(tr);
-  });
- }catch(e){t.innerHTML='<tr><td class="n">—</td></tr>'}
-}
+let RKSV_MODE=false,rkScL=3;
 async function renderScoreTop(l){
  const t=$('rkScT');t.innerHTML='<tr><td class="n">…</td></tr>';
  try{
@@ -3091,18 +3088,17 @@ async function renderScoreTop(l){
   });
  }catch(e){t.innerHTML='<tr><td class="n">—</td></tr>'}
 }
-function setRkMode(surv){
- RKSV_MODE=surv;
- $('rkSv').style.display=surv?'':'none';$('rkMain').style.display=surv?'none':'';
- $('rkSwitch').textContent=surv?'SCORE WORLD RANK':'SURVIVAL TIME';
- if(surv)renderSurvTop(rkSvL);else renderScoreTop(rkScL);
+function setRkMode(sc){
+ RKSV_MODE=sc;
+ $('rkSc').style.display=sc?'':'none';$('rkMain').style.display=sc?'none':'';
+ $('rkSwitch').textContent=sc?'CPU 47 / NO MISS':'SCORE WORLD RANK';
+ if(sc)renderScoreTop(rkScL);
 }
 $('rkSwitch').onclick=()=>setRkMode(!RKSV_MODE);
 function openRankTable(){
  renderRankTable();
- mkLv($('rkSvLv'),()=>rkSvL,l=>{rkSvL=l;renderSurvTop(l)});
  mkLv($('rkScLv'),()=>rkScL,l=>{rkScL=l;renderScoreTop(l)});
- setRkMode(true);state='rankt';show('rankt');$('rankt').scrollTop=0;
+ setRkMode(false);state='rankt';show('rankt');$('rankt').scrollTop=0;
 }
 function closeRankTable(){navAt=performance.now();state='twmode';show('twmode')}
 $('rktbtn').onclick=openRankTable;$('rktBack').onclick=closeRankTable;

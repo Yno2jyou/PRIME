@@ -47,8 +47,8 @@ const gaugeFill=g=>{g.n++;if(g.n%GAUGE_SEG===0){const st=g.n/GAUGE_SEG;g.dur+=GA
 const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 記録コードの分解: code = level + (ゲージON?20:0)
 // 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
-// サバイバル: 51〜55 = レベル1〜5(ハート 7/5/3/2/1)。41 は旧サバイバル(ハート3)
-const SURV_HP = [7, 5, 3, 2, 1];
+// サバイバル: 51〜55 = レベル1〜5(ハート 5/4/3/2/1)。41 は旧サバイバル(ハート3)
+const SURV_HP = [5, 4, 3, 2, 1];
 const decodeCode = code => (code >= 50
   ? { level: code - 50, gauge: false, surv: true, hp: SURV_HP[code - 51] }
   : code >= 40

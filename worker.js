@@ -72,7 +72,7 @@ function replay(seed,level,ops,gauge=true){
 function replaySurv(seed,ops){
  if(!Array.isArray(ops)||ops.length>20000)return null;
  const SURV_HEAL=[1,2,3];
- const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0;const IDLE=5000;
+ const rnd=mulberry32(seed);const g={n:0};let hp=3,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;const IDLE=3000,SURV_K=10;
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
  const spawn=()=>{last=gen(lvOf(),rnd,last);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;hp=Math.min(3,hp+SURV_HEAL[sg-1]);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
@@ -81,7 +81,7 @@ function replaySurv(seed,ops){
   if(!Array.isArray(o))return null;const [idx,dir,t]=o;
   if(!Number.isInteger(idx)||!Number.isInteger(t)||t<0||t-prev<PLAY_GAP)return null;
   prev=lastT=t;
-  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0)break}
+  while(t-qS>=IDLE){qS+=IDLE;hp-=1;if(hp<=0){endT=qS;break}}
   if(hp<=0)break;
   const k=toks[idx];if(!k)return null;
   const L=lvOf();
@@ -92,9 +92,11 @@ function replaySurv(seed,ops){
    if(!isP(k.n)){score-=penOf(k.n,L);cl=0;mi++;hp-=1;g.n=0}
    else{cur+=pv(k.n,L);toks.splice(idx,1);fill();if(!toks.length){score+=Math.round(cur*mult(spl)*(cl?CLEAN_BONUS:1));done++;spawn()}}
   }else return null;
-  if(hp<=0)break;
+  if(hp<=0){endT=t;break}
  }
- return{score:Math.max(0,score),done,lastT,hp,heals,mi};
+ if(!endT)endT=lastT;
+ const sc=Math.max(0,score);
+ return{score:sc,done,lastT,hp,heals,mi,total:endT+Math.round(SURV_K*Math.log10(sc+1))*1000};
 }
 
 // ---------- API ----------
@@ -628,11 +630,13 @@ export default {
         if (!u.meta.changes) return json({ error: 'session' }, 400);
 
         // scores.level には記録コード(1〜35)を保存する。ゲージON/OFFのボードは自動的に分かれる
+        // サバイバルは生存時間(ms・スコアボーナス込み)で順位付け、それ以外はスコア
+        const val = surv ? r.total : r.score;
         const ins = await env.DB.prepare('INSERT INTO scores (sid,level,name,score,ts) VALUES (?,?,?,?,?)')
-          .bind(String(id), s.level, cleanName(name), r.score, now).run();
+          .bind(String(id), s.level, cleanName(name), val, now).run();
         const rk = await env.DB.prepare('SELECT COUNT(*) AS c FROM scores WHERE level=? AND score>?')
-          .bind(s.level, r.score).first();
-        return json({ id: ins.meta.last_row_id, rank: rk.c + 1, score: r.score });
+          .bind(s.level, val).first();
+        return json({ id: ins.meta.last_row_id, rank: rk.c + 1, score: r.score, value: val });
       }
 
       // ---- WORLD TOP 100 ----
@@ -640,7 +644,7 @@ export default {
       if (url.pathname === '/api/top' && req.method === 'GET') {
         let code;
         if (url.searchParams.get('mode') === 'surv') {
-          code = 41; // サバイバル(スコア順)
+          code = 41; // サバイバル(生存時間順)
         } else {
           const level = parseInt(url.searchParams.get('level'), 10);
           if (!(level >= 1 && level <= 5)) return json({ error: 'level' }, 400);

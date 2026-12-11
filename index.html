@@ -1707,7 +1707,7 @@ function openSurvBoard(){
 // サバイバルの自己ベスト5件(生存時間の長い順)。ランク・時間・日付を表示
 function survMineRows(){
  const el=$('mine');el.textContent='';
- const top=(SURVH||[]).slice().sort((a,b)=>(b.ms||0)-(a.ms||0)).slice(0,5);
+ const top=(SURVH||[]).filter(x=>x.l===bLV).slice().sort((a,b)=>(b.ms||0)-(a.ms||0)).slice(0,5);
  if(!top.length){const n=document.createElement('div');n.className='nil';n.textContent='—';el.appendChild(n);return}
  top.forEach((x,i)=>{
   const r=document.createElement('div');r.className='r';
@@ -2813,8 +2813,8 @@ function endSurvival(){
  const sc=Math.max(0,score),pr=st.pr,sp=st.sp,mi=st.mi,h=sp+pr,acc=h+mi?Math.round(h/(h+mi)*100):0;
  // 過去プレイとの比較(アカウント進捗に保存し、アカウント間で同期)
  const bonus=survBonus(sc),tot=el+bonus*1000;
- const rank=1+SURVH.filter(x=>(x.ms||0)>tot).length,cnt=SURVH.length+1;
- SURVH=mergeSurv(SURVH,[{s:sc,ms:tot,ts:Date.now()}]);
+ const rank=1+SURVH.filter(x=>x.l===LV&&(x.ms||0)>tot).length,cnt=SURVH.filter(x=>x.l===LV).length+1;
+ SURVH=mergeSurv(SURVH,[{s:sc,ms:tot,ts:Date.now(),l:LV}]);
  try{pushSync()}catch(e){}
  // 世界ランキング(サーバーが採点し、順位を返す)
  const useSid=sid;sid=null;

@@ -1168,15 +1168,21 @@ function resume(){if(roomCtx&&roomCtx.rk){$('conf').classList.remove('on');retur
 // 一時停止から復帰するとき(restart)は、3・2・1のカウントダウンの後に再開する。カウント中はプレイ時間を進めない
 async function resumeCountdown(){
  const my=runId;
- cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';
- for(const c of ['3','2','1']){
+ // プレイ開始時と同じ表示: 数字の出る間は問題(トークン)を隠し、カウント後にプレイ画面を出す
+ field.style.visibility='hidden';
+ try{
+  cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';
+  for(const c of ['3','2','1']){
+   if(runId!==my||state!=='pause')return;
+   cd.textContent=c;cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4),.09);
+   await sleep(700);
+  }
   if(runId!==my||state!=='pause')return;
-  cd.textContent=c;cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4),.09);
-  await sleep(700);
+  cd.textContent='';cd.style.cssText='';
+  if(pState==='play'){const pd=performance.now()-pAt;t0+=pd;survQStart+=pd;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState;
+ }finally{
+  field.style.visibility='';
  }
- if(runId!==my||state!=='pause')return;
- cd.textContent='';cd.style.cssText='';
- if(pState==='play'){const pd=performance.now()-pAt;t0+=pd;survQStart+=pd;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState;
 }
 function toTop(){rkLeave();runId++;survMode=0;updHp();const c=$('conf');c.style.transition='none';c.classList.remove('on');void c.offsetWidth;c.style.transition='';
  field.innerHTML='';toks=[];drag=null;cd.textContent='';cd.style.cssText='';stopCpuVis();towerMode=0;nmoMode=0;state='top';show('top',true)}

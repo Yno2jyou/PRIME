@@ -24,10 +24,12 @@ function split(n,rnd){
 // LEVEL MAX(画面・サーバー共通): 329秒から開始。Bは99から47秒ごとに段階的に上げ、999で止める
 const MAX_START=282000,MAX_STEP=47000,MAX_B=[99,127,157,199,251,313,401,499,613,751,907,999];
 const maxB=t=>t<MAX_START?0:MAX_B[Math.min(MAX_B.length-1,Math.floor((t-MAX_START)/MAX_STEP))];
-function gen(L,rnd,last,mx){
+// 罠の素数の出現確率(LEVEL MAX中)。ハート数(黄色継続中は黄色ハートの数)で決まる
+const trapRate=h=>h>=7?.30:h>=5?.20:h>=3?.10:.05;
+function gen(L,rnd,last,mx,hp=0){
  const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
  // サバイバル5分経過後(LEVEL MAX): 999以下の素数だけを掛け合わせた数(最大9,999,999)。割り切れない大きな素因数を残さない
- if(mx){const PM=P.filter(p=>p<=mx);for(let g=0;g<60;g++){let n=1;const k=2+Math.floor(rnd()*4);for(let i=0;i<k;i++){const p=PM[Math.floor(rnd()*PM.length)];if(n*p>9999999)break;n*=p}if(n>=4&&n!==last)return n}return last===97?89:97}
+ if(mx){const PM=P.filter(p=>p<=mx),HI=P.filter(p=>p<=mx&&p>mx/2),SM=P.filter(p=>p<=13);for(let g=0;g<60;g++){let n=1;if(rnd()<trapRate(hp)){const sp=SM[Math.floor(rnd()*SM.length)];n=sp*HI[Math.floor(rnd()*HI.length)]}else{const k=2+Math.floor(rnd()*4);for(let i=0;i<k;i++){const p=PM[Math.floor(rnd()*PM.length)];if(n*p>9999999)break;n*=p}}if(n>=4&&n!==last)return n}return last===97?89:97}
  const PPR=[.15,.12,.10,.05,.03];  // レベル別の素数だけを出す確率(出題範囲ごと)
  for(let g=0;g<60;g++){
   // 出題ごとに出題範囲を選ぶ: 現在のレベル寄りだが、高レベルほど下位混在率を上げる（例3）
@@ -85,7 +87,7 @@ function replaySurv(seed,ops,maxHp=3){
  const SURV_HEAL=[1,2,3];
  const rnd=mulberry32(seed);const g={n:0};let hp=maxHp,last=0,score=0,done=0,toks=[],prev=-1e9,lastT=0,cur=0,spl=0,cl=1,mi=0;const heals=[0,0,0];let qS=0,endT=0;let IDLE=9400,SURV_K=10;let ms=new Set();let stock2=0,yel=false;const down=()=>{hp=Math.max(0,hp-1);if(hp<=0&&stock2>=2){const n=Math.floor(stock2/2);stock2=0;hp=n;yel=true}};
  const lvOf=()=>Math.min(5,1+Math.floor(lastT/47000));
- const spawn=()=>{last=gen(lvOf(),rnd,last,maxB(lastT));toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
+ const spawn=()=>{last=gen(lvOf(),rnd,last,maxB(lastT),hp);toks=[{n:last,d:0}];cur=0;spl=0;cl=1;qS=lastT;IDLE=lvOf()<=2?4700:9400;ms=new Set()};
  const fill=()=>{g.n++;if(g.n%GAUGE_SEG===0){const sg=g.n/GAUGE_SEG;const h=sg>=3?maxHp:SURV_HEAL[sg-1];stock2+=yel?0:(sg>=3?2:Math.max(0,hp+h-maxHp));hp=hp>=maxHp?hp:Math.min(maxHp,hp+h);heals[sg-1]++;if(sg>=GAUGE_ADD.length)g.n=0}};
  spawn();
  for(const o of ops){

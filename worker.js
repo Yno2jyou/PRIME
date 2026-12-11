@@ -22,7 +22,7 @@ function split(n,rnd){
  const a=d[i],b=n/a;return rnd()<.5?[a,b]:[b,a];
 }
 // LEVEL MAX(画面・サーバー共通): 329秒から開始。Bは99から47秒ごとに段階的に上げ、999で止める
-const MAX_START=329000,MAX_STEP=47000,MAX_B=[99,127,157,199,251,313,401,499,613,751,907,999];
+const MAX_START=282000,MAX_STEP=47000,MAX_B=[99,127,157,199,251,313,401,499,613,751,907,999];
 const maxB=t=>t<MAX_START?0:MAX_B[Math.min(MAX_B.length-1,Math.floor((t-MAX_START)/MAX_STEP))];
 function gen(L,rnd,last,mx){
  const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));

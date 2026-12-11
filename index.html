@@ -606,9 +606,13 @@ function split(n,rnd){
  while(i<d.length-1&&(r-=w[i])>0)i++;
  const a=d[i],b=n/a;return rnd()<.5?[a,b]:[b,a];
 }
+// LEVEL MAX(画面・サーバー共通): 329秒から開始。Bは99から47秒ごとに段階的に上げ、999で止める
+const MAX_START=329000,MAX_STEP=47000,MAX_B=[99,127,157,199,251,313,401,499,613,751,907,999];
+const maxB=t=>t<MAX_START?0:MAX_B[Math.min(MAX_B.length-1,Math.floor((t-MAX_START)/MAX_STEP))];
 function gen(L,rnd,last,mx){
  const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
- if(mx){for(let g=0;g<60;g++){const n=R(4,9999999);if(n!==last)return n}return last===97?89:97} // サバイバル5分経過後(LEVEL MAX): 4〜9,999,999 のランダム。下位範囲の混在なし
+ // サバイバル5分経過後(LEVEL MAX): 999以下の素数だけを掛け合わせた数(最大9,999,999)。割り切れない大きな素因数を残さない
+ if(mx){const PM=P.filter(p=>p<=mx);for(let g=0;g<60;g++){let n=1;const k=2+Math.floor(rnd()*4);for(let i=0;i<k;i++){const p=PM[Math.floor(rnd()*PM.length)];if(n*p>9999999)break;n*=p}if(n>=4&&n!==last)return n}return last===97?89:97}
  const PPR=[.15,.12,.10,.05,.03];  // レベル別の素数だけを出す確率(出題範囲ごと)
  for(let g=0;g<60;g++){
   // 出題ごとに出題範囲を選ぶ: 現在のレベル寄りだが、高レベルほど下位混在率を上げる（例3）
@@ -957,7 +961,7 @@ function spawn(tt){
  if(survMode){survQStart=performance.now();survMiss=new Set()}
  qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor((performance.now()-t0)/47000)):LV;survMaxLv=Math.max(survMaxLv,qLV);
  const fev=!!(window.feverNext&&window.feverNext(tt||0));
- const sMx=survMode&&performance.now()-t0>=300000;if(sMx&&!survMaxed){survMaxed=1;survAnn('LEVEL MAX')}
+ const sMx=survMode?maxB(performance.now()-t0):0;if(sMx&&!survMaxed){survMaxed=1;survAnn('LEVEL MAX')}
  let n=fev?genF(qLV,rnd,last):gen(qLV,rnd,last,sMx);
  if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}
  last=n;cur=0;spl=0;ch=0;{const w=omg(n),E=2*w-1;PB=2;PS=Math.min(1,3/Math.max(1,E-1))}clean=1;

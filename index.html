@@ -1696,7 +1696,7 @@ function worldRows(d){const w=$('world'),b=$('wmore');rows(w,d);w.classList.add(
  b.style.display=d.length>10?'':'none';b.textContent='SHOW ALL '+d.length}
 $('wmore').onclick=()=>{const w=$('world'),f=w.classList.toggle('fold');$('wmore').textContent=f?'SHOW ALL '+w.children.length:'FOLD'};
 function setBoardMode(surv){
-  $('bMineLab').style.display='';$('mine').style.display='';
+  $('bMineLab').style.display='';$('mine').style.display='';{const rb=$('survRst');if(rb)rb.style.display=surv?'':'none'}
   $('bWorldLab').textContent=surv?'':'WORLD TOP 100';
   const bg=$('bGauge');if(bg)bg.style.display=surv?'none':'';
 }
@@ -1705,8 +1705,17 @@ function openSurvBoard(){
   bLV=LV;mkLv($('lvB'),()=>bLV,l=>{bLV=l;loadSurvBoard()});loadSurvBoard();
 }
 // サバイバルの自己ベスト5件(生存時間の長い順)。ランク・時間・日付を表示
+function survRstBtn(){let b=$('survRst');if(!b){b=document.createElement('span');b.id='survRst';b.className='link';b.style.cssText='font-size:10px;letter-spacing:.2em;margin-left:14px;opacity:.6;cursor:pointer';b.textContent='RESET';b.onclick=survResetBest;$('bMineLab').appendChild(b)}return b}
+function survResetBest(){
+ if(!confirm('LV'+bLV+' のサバイバル自己ベストを消去しますか？\n（ワールドランキングは消えません）'))return;
+ SURVH=(SURVH||[]).filter(x=>x.l!==bLV);
+ try{saveSoon()}catch(e){}
+ try{pushSync()}catch(e){}
+ survMineRows();
+}
 function survMineRows(){
  const el=$('mine');el.textContent='';
+ survRstBtn().style.display='';
  const top=(SURVH||[]).filter(x=>x.l===bLV).slice().sort((a,b)=>(b.ms||0)-(a.ms||0)).slice(0,5);
  if(!top.length){const n=document.createElement('div');n.className='nil';n.textContent='—';el.appendChild(n);return}
  top.forEach((x,i)=>{
@@ -1714,6 +1723,15 @@ function survMineRows(){
   [['em',i+1],['u','SCORE '+(x.s!=null?x.s:'—')],['b',fmtLong(x.ms||0)],['span',fd(x.ts)]].forEach(([k,v])=>{const e=document.createElement(k);e.textContent=v;r.appendChild(e)});
   el.appendChild(r);
  });
+ const rb=document.createElement('div');rb.className='link';rb.id='survReset';rb.textContent='RESET';rb.style.cssText='margin-top:18px;font-size:11px;letter-spacing:.2em;opacity:.5;text-align:center';rb.onclick=survResetLevel;el.appendChild(rb);
+}
+// 今見ているレベルのサバイバル自己ベストだけを消去し、アカウントにも反映する(他レベルは残す)
+function survResetLevel(){
+ if(!confirm('LEVEL '+bLV+' のサバイバル自己ベストを消去します。よろしいですか？'))return;
+ SURVH=(SURVH||[]).filter(x=>x.l!==bLV);
+ try{saveSoon()}catch(e){}
+ try{Promise.resolve(pushSync()).catch(()=>{})}catch(e){}
+ survMineRows();
 }
 async function loadSurvBoard(){const l=bLV;
   survMineRows();

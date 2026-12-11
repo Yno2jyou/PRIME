@@ -28,9 +28,8 @@ function gen(L,rnd,last,mx){
  for(let g=0;g<60;g++){
   // 出題ごとに出題範囲を選ぶ: 現在のレベル寄りだが、高レベルほど下位混在率を上げる（例3）
   // レベルが上がるほど「今のレベル」の重みを下げ、下位を混ぜやすくする
-  const topW=L<=2?1:L===3?0.75:L===4?0.55:0.4;
-  let t=rnd()*(2-Math.pow(2,1-L)),Q=L,w=topW;
-  while(Q>1&&(t-=w)>=0){Q--;w/=2}
+  const DEC=L<=2?.5:.35;const ws=[];let sum=0;for(let q=1;q<=L;q++){ws[q]=Math.pow(DEC,L-q);sum+=ws[q]}
+  let t=rnd()*sum,Q=1;for(let q=L;q>=1;q--){if(t<ws[q]){Q=q;break}t-=ws[q]}
   const O=LV_MAP[Q-1],maxN=LV_MAXN[O-1],k0=LV_K[O-1][0],k1=LV_K[O-1][1],minN=Math.max(4,Math.floor(maxN/30));
   let n;
   if(rnd()<PPR[Q-1]){const lo=Math.max(2,Math.floor(maxN/10));do{n=R(lo,maxN)}while(!isP(n))}
@@ -50,7 +49,7 @@ const gaugeMiss=g=>{g.n=0;g.s=0;return g};
 // 既存の記録(1〜5)はゲージOFF扱い。ゲージONの記録は 21〜25 で別のボードになる
 // サバイバル: 51〜55 = レベル1〜5(ハート 5/4/3/2/1)。41 は旧サバイバル(ハート3)
 const SURV_HP = [5, 4, 3, 2, 1];
-const SURV_BONUS_TBL=[[1000,5],[5000,10],[10000,25],[50000,50],[100000,75],[500000,150],[1000000,300]]; // スコア以上 → 加算秒
+const SURV_BONUS_TBL=[[10000,5],[50000,10],[100000,25],[500000,50],[1000000,75],[5000000,150],[10000000,300]]; // スコア以上 → 加算秒
 const survBonus=sc=>{let b=0;for(const [s,t] of SURV_BONUS_TBL)if(sc>=s)b=t;return b};
 const decodeCode = code => (code >= 50
   ? { level: code - 50, gauge: false, surv: true, hp: SURV_HP[code - 51] }

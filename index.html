@@ -722,11 +722,6 @@ function tone(f,d,v,at=0,ty='sine',f2){try{const A=ac(),t=A.currentTime+at,o=A.c
  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(g);g.connect(MB);o.start(t);o.stop(t+d+.02)}catch(e){}}
-// 達成音: 'pb'=自己ベスト更新 / 'big'=1000万点超え / 'top5'=世界ランキングTOP5 / 'nomiss'=ノーミスクリア
-const ACH_SFX={pb:[[660,.12],[880,.12],[1320,.28]],big:[[523,.1],[784,.1],[1047,.1],[1568,.4]],top5:[[784,.1],[988,.1],[1175,.1],[1568,.32]],nomiss:[[1047,.08],[1319,.08],[1568,.08],[2093,.3]]};
-function sfxAch(kinds){
- try{let at=0;kinds.forEach(k=>{(ACH_SFX[k]||[]).forEach(([f,d])=>{tone(f,d,.16,at,'triangle');at+=d*.75});at+=.15})}catch(e){}
-}
 // フィーバー中の素因数分解音(マリンバ): 分解は低め短め、素数は高め長め
 function mari(f,hi){tone(f/2,hi?.4:.35,.14);tone(f*2,hi?.1:.08,.05)}
 function bell(f,v=.07,at=0){tone(f,.38,v,at);tone(f*2,.22,v*.3,at);tone(f*3,.12,v*.1,at)}
@@ -1096,7 +1091,7 @@ function finish(){
  if(nmoMode){$('tm').textContent='00:00';nmoEnd(0,'TIME UP');return}
  if(score<0)score=0;
  st.nb=0;
- if(!towerMode&&st.mi===0&&score>0){const b=Math.round(score*NOMISS_BONUS)-score;st.nb=b;score+=b;hudSc();sfxAch(['nomiss'])}   // NO MISSクリアボーナス: 合計スコア×1.5
+ if(!towerMode&&st.mi===0&&score>0){const b=Math.round(score*NOMISS_BONUS)-score;st.nb=b;score+=b;hudSc()}   // NO MISSクリアボーナス: 合計スコア×1.5
  state='over';$('tm').textContent='00:00';drag=null;$('cb').textContent='';
  toks.forEach(t=>t.el.style.opacity=0);toast.classList.remove('s');
  if(towerMode){
@@ -1472,9 +1467,8 @@ function submit(){
   // 自分の記録はサーバーが採点した値（replay結果）で保存する。サーバーが拒否した場合は記録しない
   if(roomCtx){rankP=roomCtx.rk?rkSubmit(roomCtx.rk,ops):call('room/submit',{id,cid:CID,name:subName,ops});rankP.catch(()=>{})}
   else{
-   const M=GAUGE_ON?MINE_ON:MINE,L=LV,prevBest=((M[L]||[])[0]||{}).s||0,isSurv=!!survMode;
+   const M=GAUGE_ON?MINE_ON:MINE,L=LV;
    rankP=call('submit',{id,name:subName,ops}).then(x=>{remember(x.id);
-     if(x){const k=[];if(!isSurv&&x.score>prevBest)k.push('pb');if(!isSurv&&x.score>=10000000)k.push('big');if(x.rank&&x.rank<=5)k.push('top5');if(k.length)sfxAch(k)}
      if(x.score!=null){const a=(M[L]||[]).slice();a.push({s:x.score,t:ts,n:subName});a.sort((p,q)=>q.s-p.s);M[L]=a.slice(0,5);pushSync()}
      return x});
    rankP.catch(()=>{});
@@ -2783,7 +2777,12 @@ function endSurvival(){
   $('rkWL').style.display='none';$('retry').textContent=roomCtx?'ROOM':'RETRY';$('retry').style.display='';$('home').style.display='';
   $('end').querySelector('.row').style.display='';
   state='end';show('end');revealEnd();
-  if(sc>0)scorefan(SCTHEME,st.mi===0);
+  // サバイバルの達成時(自己ベスト更新・1000万点以上・世界TOP5)は「暁」を鳴らす(TOP5判定のため順位を少し待つ)
+  Promise.race([pending,new Promise(r=>setTimeout(()=>r(null),1200))]).then(x=>{
+   if(sc<=0)return;
+   const ach=rank===1||sc>=10000000||!!(x&&x.rank&&x.rank<=5);
+   scorefan(SCTHEME,(ach||st.mi===0)?1:0);
+  });
   pending.then(x=>{
    if(!x||!x.rank){wb.textContent='—';return}
     if(roomCtx){wb.textContent=x.rank+' / '+x.total;return}

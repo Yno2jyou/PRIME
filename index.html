@@ -176,7 +176,7 @@ html.sa #top{justify-content:space-evenly!important;overflow-y:auto;overflow-x:h
 html.sa #top>*{flex-shrink:0}
 html.sa #top>h1.logo{margin-top:calc(env(safe-area-inset-top,0px) + 56px)!important;flex:none!important;position:relative;z-index:2}
 .tok{font-family:var(--play-ff,var(--nf,inherit))}
-html.play-font-off .tok{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Segoe UI",system-ui,sans-serif}
+
 .nm-mode #vsbtn,.nm-mode #twbtn,.nm-mode #rkbtn{display:none!important}
 #dex{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 12px}
 #dex .bd{margin:0 auto;display:flex;flex-direction:column;align-items:center;max-width:720px;width:100%}
@@ -3313,9 +3313,11 @@ new MutationObserver(ms=>{for(const m of ms){
 let PLAY_FONT_ON=true;try{PLAY_FONT_ON=localStorage.getItem('prime_play_font')!=='0'}catch(e){}
 let SEL_NW=.6;
 function syncPlayFont(){
+ // OFF時は「初期フォント」(FONTS[0]・現在はRampart One)で表示する。初期フォントを選んでいる場合もそのまま
+ const D=FONTS[0],dStack=(D.f?D.f+',':'')+DEF_FF;
  document.documentElement.classList.toggle('play-font-off',!PLAY_FONT_ON);
- window.NW=PLAY_FONT_ON?SEL_NW:.6;
- const ff=PLAY_FONT_ON?(getComputedStyle(document.documentElement).getPropertyValue('--nf').trim()||DEF_FF):DEF_FF;
+ window.NW=PLAY_FONT_ON?SEL_NW:D.w;
+ const ff=PLAY_FONT_ON?(getComputedStyle(document.documentElement).getPropertyValue('--nf').trim()||dStack):dStack;
  document.documentElement.style.setProperty('--play-ff',ff);
  const t=$('playFontTog');if(t)t.textContent=PLAY_FONT_ON?'ON':'OFF';
 }

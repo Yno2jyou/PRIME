@@ -572,7 +572,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  </div>
 </div>
 <div class="screen" id="conf"><div style="font-size:13px;letter-spacing:.15em;font-weight:300">中断してTOPに戻りますか？</div>
- <div class="row" style="margin-top:36px"><div class="link" id="cy">TOPへ戻る</div><div class="link" id="cn" style="opacity:.5">続ける</div></div></div>
+ <div class="row" style="margin-top:36px"><div class="link" id="cy">TOPへ戻る</div><div class="link" id="cn" style="opacity:.5">restart</div></div></div>
 <div class="screen" id="board"><div class="bd">
  <div class="lv" id="lvB"></div><div class="lab" id="bMineLab">YOUR BEST 5</div><div id="mine"></div>
  <div class="lab" id="bWorldLab">WORLD TOP 100</div><div id="world" class="fold"></div>
@@ -909,19 +909,49 @@ function mk(n,d,x,y){
 }
 function layout(){if(state==='intro')return;
  const W=field.clientWidth,H=field.clientHeight;if(!toks.length)return;
- const base=Math.min(H*.3,W*.5);let k=1,rows,tot;
- for(let g=0;g<50;g++){
-  rows=[];let row=null;
-  toks.forEach(t=>{t.s=Math.max(26,base*Math.pow(.8,t.d)*k);t.w=String(t.n).length*(window.NW||.6)*t.s+t.s*.3;
-   if(!row||row.w+t.w>W*.9){row={w:0,h:0,t:[]};rows.push(row)}
-   row.t.push(t);row.w+=t.w;row.h=Math.max(row.h,t.s*1.1)});
-  tot=rows.reduce((a,r)=>a+r.h,0);
-  if(tot<=H*.7&&rows.every(r=>r.w<=W*.92)||base*k<30)break;k*=.92;
+ const base=Math.min(H*.3,W*.5);
+ const mob=window.innerWidth<=600;
+ const FLOOR=mob?18:26,GAP=mob?.15:.3;
+ // 文字サイズと幅を決める(kは全体の縮小率)
+ const size=k=>toks.forEach(t=>{t.s=Math.max(FLOOR,base*Math.pow(.8,t.d)*k);t.w=String(t.n).length*(window.NW||.6)*t.s+t.s*GAP});
+ const hOf=ts=>Math.max(0,...ts.map(t=>t.s*1.1));
+ const wOf=ts=>ts.reduce((s,t)=>s+t.w,0);
+ let rows=null,tot=0;
+ if(mob){
+   // (1) まず1行に収まる最大サイズを探す(下限まで縮めても入らなければ(2)へ)
+   for(let k=1;k>0;k*=.92){
+     size(k);
+     if(wOf(toks)<=W*.92&&hOf(toks)<=H*.7){rows=[{w:wOf(toks),h:hOf(toks),t:toks.slice()}];tot=hOf(toks);break}
+     if(base*k<FLOOR)break;
+   }
+   // (2) 1行に入らない場合は、上下2行に分けて横並びにする(幅の差が最小になる分割点)
+   if(!rows){
+     for(let k=1;k>0;k*=.92){
+       size(k);
+       let best=null;
+       for(let i=1;i<toks.length;i++){const A=toks.slice(0,i),B=toks.slice(i),m=Math.max(wOf(A),wOf(B));if(!best||m<best.m)best={m,A,B}}
+       if(best&&toks.length>=2&&best.m<=W*.92&&hOf(best.A)+hOf(best.B)<=H*.7){
+         rows=[{w:wOf(best.A),h:hOf(best.A),t:best.A},{w:wOf(best.B),h:hOf(best.B),t:best.B}];tot=rows[0].h+rows[1].h;break}
+       if(base*k<FLOOR)break;
+     }
+   }
+ }
+ // 3行以上になる場合・PCは従来の折り返し配置
+ if(!rows){
+   let k=1;
+   for(let g=0;g<50;g++){
+     rows=[];let row=null;
+     toks.forEach(t=>{t.s=Math.max(26,base*Math.pow(.8,t.d)*k);t.w=String(t.n).length*(window.NW||.6)*t.s+t.s*.3;
+       if(!row||row.w+t.w>W*.9){row={w:0,h:0,t:[]};rows.push(row)}
+       row.t.push(t);row.w+=t.w;row.h=Math.max(row.h,t.s*1.1)});
+     tot=rows.reduce((a,r)=>a+r.h,0);
+     if(tot<=H*.7&&rows.every(r=>r.w<=W*.92)||base*k<30)break;k*=.92;
+   }
  }
  let y=(H-tot)/2;
  rows.forEach(r=>{let x=(W-r.w)/2;r.t.forEach(t=>{t.x=x+t.w/2;t.y=y+r.h/2;
-  const e=t.el;e.style.fontSize=t.s+'px';e.style.width=t.w+'px';
-  e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
+   const e=t.el;e.style.fontSize=t.s+'px';e.style.width=t.w+'px';
+   e.style.transform=`translate(${t.x-t.w/2}px,${t.y-t.s/2}px)`;x+=t.w});y+=r.h});
 }
 function spawn(tt){
  if(survMode){survQStart=performance.now();survMiss=new Set()}
@@ -1134,8 +1164,20 @@ function showStats(){
 let pAt=0,runId=0,pState='play';const cd=$('cd'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function hold(ms,my){let left=ms,l=performance.now();while(left>0){await sleep(30);const n=performance.now();if(state!=='pause')left-=n-l;l=n;if(runId!==my)return false}return true}
 function pause(){if(roomCtx&&roomCtx.rk){if(state==='starting'||state==='count'||state==='play')$('conf').classList.add('on');return}if(state==='starting'||state==='count'||state==='play'){pState=state;state='pause';pAt=performance.now();drag=null;$('conf').classList.add('on')}}
-function resume(){if(roomCtx&&roomCtx.rk){$('conf').classList.remove('on');return}if(state!=='pause')return;$('conf').classList.remove('on');
- if(pState==='play'){const pd=performance.now()-pAt;t0+=pd;survQStart+=pd;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState}
+function resume(){if(roomCtx&&roomCtx.rk){$('conf').classList.remove('on');return}if(state!=='pause')return;$('conf').classList.remove('on');resumeCountdown()}
+// 一時停止から復帰するとき(restart)は、3・2・1のカウントダウンの後に再開する。カウント中はプレイ時間を進めない
+async function resumeCountdown(){
+ const my=runId;
+ cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';
+ for(const c of ['3','2','1']){
+  if(runId!==my||state!=='pause')return;
+  cd.textContent=c;cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4),.09);
+  await sleep(700);
+ }
+ if(runId!==my||state!=='pause')return;
+ cd.textContent='';cd.style.cssText='';
+ if(pState==='play'){const pd=performance.now()-pAt;t0+=pd;survQStart+=pd;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState;
+}
 function toTop(){rkLeave();runId++;survMode=0;updHp();const c=$('conf');c.style.transition='none';c.classList.remove('on');void c.offsetWidth;c.style.transition='';
  field.innerHTML='';toks=[];drag=null;cd.textContent='';cd.style.cssText='';stopCpuVis();towerMode=0;nmoMode=0;state='top';show('top',true)}
 $('quit').onclick=pause;$('cn').onclick=resume;

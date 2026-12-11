@@ -2747,6 +2747,14 @@ async function beginRoomSurvival(rm){
  if(!await hold(700,my))return;
  cd.textContent='';cd.style.cssText='';t0=performance.now();state='play';spawn(0);requestAnimationFrame(tick);
 }
+// サバイバルの達成音(約5秒)。1000万点=ダブル音 / 世界TOP5=重なり鐘 / 自己ベスト=ハープ風アルペジオ
+const ACH_MEL={
+ big:[[0,[62,74],.5],[.5,[66,78],.5],[1,[69,81],.5],[1.5,[74,86],.5],[2,[69,81],1],[3,[74,86],1],[4,[62,69,74,78,81,86],2]],
+ top5:[[0,[62,69],1.5],[1.5,[64,71],1.5],[3,[66,74],1.5],[4.5,[62,69,74,78,81],2.5]],
+ pb:[[0,62,.5],[.5,66,.5],[1,69,.5],[1.5,74,.5],[2,78,.5],[2.5,81,.5],[3,86,.5],[3.5,[62,69,74,78,81,86],2.5]]
+};
+function achMel(notes,sec=5){try{const end=Math.max(...notes.map(n=>n[0]+n[2])),s=sec/end,A=ac();A.resume&&A.resume();const t0=A.currentTime+.02;
+ notes.forEach(([b,m,l,g=1])=>{const a=[].concat(m);a.forEach(x=>voice(x,t0+b*s,l*s,.09*g/Math.sqrt(a.length),'sine',.2,1))})}catch(e){}}
 function endSurvival(){
  if(state!=='play')return;
  const el=survDeathT||Math.round(performance.now()-t0);recEnd();
@@ -2780,8 +2788,11 @@ function endSurvival(){
   // サバイバルの達成時(自己ベスト更新・1000万点以上・世界TOP5)は「暁」を鳴らす(TOP5判定のため順位を少し待つ)
   Promise.race([pending,new Promise(r=>setTimeout(()=>r(null),1200))]).then(x=>{
    if(sc<=0)return;
-   const ach=rank===1||sc>=10000000||!!(x&&x.rank&&x.rank<=5);
-   scorefan(SCTHEME,(ach||st.mi===0)?1:0);
+   // 優先順位: 1000万点 > 世界TOP5 > 自己ベスト更新(1曲だけ鳴らす)。達成がなければ従来の結果音
+   if(sc>=10000000)achMel(ACH_MEL.big);
+   else if(x&&x.rank&&x.rank<=5)achMel(ACH_MEL.top5);
+   else if(rank===1)achMel(ACH_MEL.pb);
+   else scorefan(SCTHEME,st.mi===0?1:0);
   });
   pending.then(x=>{
    if(!x||!x.rank){wb.textContent='—';return}

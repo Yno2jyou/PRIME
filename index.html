@@ -1734,15 +1734,6 @@ function survMineRows(){
   [['em',i+1],['u','SCORE '+(x.s!=null?x.s:'—')],['b',fmtLong(x.ms||0)],['span',fd(x.ts)]].forEach(([k,v])=>{const e=document.createElement(k);e.textContent=v;r.appendChild(e)});
   el.appendChild(r);
  });
- const rb=document.createElement('div');rb.className='link';rb.id='survReset';rb.textContent='RESET';rb.style.cssText='margin-top:18px;font-size:11px;letter-spacing:.2em;opacity:.5;text-align:center';rb.onclick=survResetLevel;el.appendChild(rb);
-}
-// 今見ているレベルのサバイバル自己ベストだけを消去し、アカウントにも反映する(他レベルは残す)
-function survResetLevel(){
- if(!confirm('LEVEL '+bLV+' のサバイバル自己ベストを消去します。よろしいですか？'))return;
- SURVH=(SURVH||[]).filter(x=>x.l!==bLV);
- try{saveSoon()}catch(e){}
- try{Promise.resolve(pushSync()).catch(()=>{})}catch(e){}
- survMineRows();
 }
 async function loadSurvBoard(){const l=bLV;
   survMineRows();

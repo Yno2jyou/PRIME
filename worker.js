@@ -28,7 +28,8 @@ function gen(L,rnd,last,mx){
  for(let g=0;g<60;g++){
   // 出題ごとに出題範囲を選ぶ: 現在のレベル寄りだが、高レベルほど下位混在率を上げる（例3）
   // レベルが上がるほど「今のレベル」の重みを下げ、下位を混ぜやすくする
-  const DEC=L<=2?.5:.35;const ws=[];let sum=0;for(let q=1;q<=L;q++){ws[q]=Math.pow(DEC,L-q);sum+=ws[q]}
+  const DEC=L<=2?.5:.35;const MIX={4:[.35,.25,.25,.15],5:[.35,.25,.15,.125,.125]}; // 今のレベル/1段下/…の出題比率(レベル4・5は指定値)
+  const ws=[];let sum=0;for(let q=1;q<=L;q++){ws[q]=MIX[L]?MIX[L][L-q]:Math.pow(DEC,L-q);sum+=ws[q]}
   let t=rnd()*sum,Q=1;for(let q=L;q>=1;q--){if(t<ws[q]){Q=q;break}t-=ws[q]}
   const O=LV_MAP[Q-1],maxN=LV_MAXN[O-1],k0=LV_K[O-1][0],k1=LV_K[O-1][1],minN=Math.max(4,Math.floor(maxN/30));
   let n;

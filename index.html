@@ -1202,9 +1202,10 @@ async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',hea
  if(!r.ok){const e=new Error('http');e.code=r.status;throw e}return r.json()}
 // ===================== BGM =====================
 // 同じフォルダ(GitHub上でHTMLと同じ場所)に置いた音楽を再生する。ファイルはHTMLに埋め込まない。
-//  Precision_Pulse.mp3: スタート〜プレイ〜結果表示(ループ)。スコア画面を閉じて再プレイするたびに先頭から再生
+//  Precision_Pulse.mp3: スタート〜プレイ(ループ)。再プレイのスタートごとに先頭から再生
+//  結果(スコア)表示も Open_Sequence.mp3 に切り替え、トップ画面と同じ曲を途切れずに流す
 //  Open_Sequence.mp3: 起動アニメーション後の、プレイ以外の全画面(ループ)
-const BGM_NEON_STATES=['starting','count','play','pause','over','end','twres','nmres'];
+const BGM_NEON_STATES=['starting','count','play','pause'];
 const BGM={neon:new Audio('Precision_Pulse.mp3'),open:new Audio('Open_Sequence.mp3'),cur:null};
 BGM.neon.loop=true;BGM.open.loop=true;BGM.neon.volume=0.6;BGM.open.volume=0.6;
 BGM.neon.preload='auto';BGM.open.preload='auto';

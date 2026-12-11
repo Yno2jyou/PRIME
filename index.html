@@ -572,7 +572,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  </div>
 </div>
 <div class="screen" id="conf"><div style="font-size:13px;letter-spacing:.15em;font-weight:300">中断してTOPに戻りますか？</div>
- <div class="row" style="margin-top:36px"><div class="link" id="cn" style="opacity:.5">RESTART</div><div class="link" id="cy">TOPへ</div></div></div>
+ <div class="row" style="margin-top:36px"><div class="link" id="cn">RESTART</div><div class="link" id="cy" style="opacity:.5">TOPへ</div></div></div>
 <div class="screen" id="board"><div class="bd">
  <div class="lv" id="lvB"></div><div class="lab" id="bMineLab">YOUR BEST 5</div><div id="mine"></div>
  <div class="lab" id="bWorldLab">WORLD TOP 100</div><div id="world" class="fold"></div>
@@ -1177,6 +1177,10 @@ async function resumeCountdown(){
    cd.textContent=c;cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4),.09);
    await sleep(700);
   }
+  if(runId!==my||state!=='pause')return;
+  cd.style.cssText='font-size:clamp(34px,10vw,64px);letter-spacing:.22em;padding-left:.22em';cd.textContent='START';
+  cd.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});bell(note(4)*2,.11);
+  await sleep(700);
   if(runId!==my||state!=='pause')return;
   cd.textContent='';cd.style.cssText='';
   if(pState==='play'){const pd=performance.now()-pAt;t0+=pd;survQStart+=pd;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState;

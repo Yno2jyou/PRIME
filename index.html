@@ -3502,7 +3502,7 @@ function dexRender(){const r=rate(),big=[...DEX].filter(n=>n>N).length;
  $('dxR').querySelector('.lab').textContent='TITLES  '+ACHS.filter(a=>ACH.has(a[0])).length+' / '+ACHS.length;
  $('dxA').innerHTML=ACHS.map(([id,t])=>'<div class="dxa'+(ACH.has(id)?' ok':'')+'" style="text-align:center">'+(ACH.has(id)?'':'— ')+t+'</div>').join('');
  const F=$('dxF');F.innerHTML='';const cur=LS('prime_font')||'rampartone';
- FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f?f.f+','+DEF_FF:DEF_FF):DEF_FF;s.textContent=ok?'237':f.at+'%';s.onclick=()=>{if(!ok)return $('dxInfo').textContent='図鑑 '+f.at+'% で解放 · あと '+Math.max(0,Math.ceil(f.at*PT_S/100)-smallDex())+' 個';applyFont(f.id);dexRender()};F.appendChild(s)});
+ FONTS.forEach(f=>{const s=document.createElement('span'),ok=r>=f.at;s.className='dxf'+(ok?' ok':'')+(cur===f.id&&ok?' on':'');s.style.fontFamily=ok?(f.f?f.f+','+DEF_FF:DEF_FF):DEF_FF;s.textContent=f.at+'%';s.onclick=()=>{if(!ok)return $('dxInfo').textContent='図鑑 '+f.at+'% で解放 · あと '+Math.max(0,Math.ceil(f.at*PT_S/100)-smallDex())+' 個';applyFont(f.id);dexRender()};F.appendChild(s)});
  if(!fontWait){fontWait=1;try{Promise.all(FONTS.filter(f=>f.f).map(f=>document.fonts.load('16px '+f.f).catch(()=>0))).then(()=>{if(state==='dex')dexRender()})}catch(e){}}}
 const cv=$('dxC');
 const cvFrac=e=>{const b=cv.getBoundingClientRect();return{fx:(e.clientX-b.left)/b.width,fy:(e.clientY-b.top)/b.height,b}};

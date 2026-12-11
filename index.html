@@ -563,7 +563,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="link" id="rkBack" style="opacity:.5;font-size:10px;margin-top:30px">TOP</div>
 </div></div>
 <div class="screen" id="game">
- <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div id="tg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:min(360px,84vw);z-index:3;pointer-events:none"><div style="position:relative;height:8px;box-sizing:border-box;border:.5px solid #000;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden"><i id="tgF" style="display:block;height:100%;width:0;background:#ffd400;transition:width .25s"></i><b style="position:absolute;left:33.33%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b><b style="position:absolute;left:66.66%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b></div><div style="position:relative;height:14px;font-size:10px;letter-spacing:.1em;opacity:.6"><span style="position:absolute;left:33.33%;transform:translateX(-50%)">+1s</span><span style="position:absolute;left:66.66%;transform:translateX(-50%)">+2s</span><span style="position:absolute;left:100%;transform:translateX(-100%)">+3s</span></div></div><div class="hud ui" id="quit">TOP</div>
+ <div class="hud" id="sc">SCORE 0</div><div class="hud" id="cb" style="left:0;right:0;text-align:center;opacity:.5;top:calc(env(safe-area-inset-top,0px) + 42px)"></div><div class="hud" id="tm">00:47</div><div id="tg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:min(360px,84vw);z-index:3;pointer-events:none"><div style="position:relative;height:8px;box-sizing:border-box;border:.5px solid #000;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden"><i id="tgF" style="display:block;height:100%;width:0;background:#ffd400;transition:width .25s"></i><b style="position:absolute;left:33.33%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b><b style="position:absolute;left:66.66%;top:0;bottom:0;width:2px;margin-left:-1px;background:#000"></b></div><div style="position:relative;height:14px;font-size:10px;letter-spacing:.1em;opacity:.6"><span style="position:absolute;left:33.33%;transform:translateX(-50%)">+1s</span><span style="position:absolute;left:66.66%;transform:translateX(-50%)">+2s</span><span style="position:absolute;left:100%;transform:translateX(-100%)">+3s</span></div></div><div class="hud ui" id="quit">STOP</div>
  <div id="warn"></div><div id="fvEdge"></div><div id="fvBanner">FEVER!</div><div id="fvGauge"></div><div id="field"></div><div id="cd"></div><div id="toast"><b>PRIME COMPLETE</b><span></span></div>
  <div id="cpuPanel" style="display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:4;text-align:right;pointer-events:none;opacity:.55">
   <div id="cpuLab" style="font-size:9px;letter-spacing:.28em;margin-bottom:4px">CPU</div>
@@ -1163,6 +1163,7 @@ function bgmSync(){
   // 「starting」に入った時点(スタート・再プレイ)で、音楽を先頭から掛け直す
   const enter=(state==='starting'&&BGM.prev!=='starting')||(BGM_NEON_STATES.includes(state)&&state!=='end'&&state!=='twres'&&state!=='nmres'&&state!=='over'&&BGM.run!==runId);BGM.run=runId;
   BGM.prev=state;
+  if(document.hidden){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
   if(!bgmOn()){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
   if(enter){
     if(BGM.cur)BGM[BGM.cur].pause();
@@ -1182,6 +1183,8 @@ function bgmSync(){
   });
 }
 setInterval(bgmSync,250);
+document.addEventListener('visibilitychange',bgmSync);
+addEventListener('pagehide',()=>{if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}});
 // ブラウザは「ページ上での最初の操作」の後でないと音を出せないため、最初の操作で再同期する
 ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{if(BGM.cur===null)bgmSync()},{passive:true}));
 // ===================== プレイ記録・分析(クライアント) =====================

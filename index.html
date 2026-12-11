@@ -1135,7 +1135,7 @@ let pAt=0,runId=0,pState='play';const cd=$('cd'),sleep=ms=>new Promise(r=>setTim
 async function hold(ms,my){let left=ms,l=performance.now();while(left>0){await sleep(30);const n=performance.now();if(state!=='pause')left-=n-l;l=n;if(runId!==my)return false}return true}
 function pause(){if(roomCtx&&roomCtx.rk){if(state==='starting'||state==='count'||state==='play')$('conf').classList.add('on');return}if(state==='starting'||state==='count'||state==='play'){pState=state;state='pause';pAt=performance.now();drag=null;$('conf').classList.add('on')}}
 function resume(){if(roomCtx&&roomCtx.rk){$('conf').classList.remove('on');return}if(state!=='pause')return;$('conf').classList.remove('on');
- if(pState==='play'){t0+=performance.now()-pAt;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState}
+ if(pState==='play'){const pd=performance.now()-pAt;t0+=pd;survQStart+=pd;state='play';requestAnimationFrame(tick);if(cpuVis.on)cpuVis.raf=requestAnimationFrame(tickCpuVis)}else state=pState}
 function toTop(){rkLeave();runId++;survMode=0;updHp();const c=$('conf');c.style.transition='none';c.classList.remove('on');void c.offsetWidth;c.style.transition='';
  field.innerHTML='';toks=[];drag=null;cd.textContent='';cd.style.cssText='';stopCpuVis();towerMode=0;nmoMode=0;state='top';show('top',true)}
 $('quit').onclick=pause;$('cn').onclick=resume;

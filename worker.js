@@ -107,7 +107,8 @@ function replaySurv(seed,ops,maxHp=3){
   }else return null;
   if(hp<=0){endT=t;break}
  }
- if(!endT)endT=lastT;
+ // 最後の操作の後に放置でハートが尽きた分も生存時間に含める
+ if(!endT){while(hp>0){qS+=IDLE;down()}endT=qS}
  const sc=Math.max(0,score);
  return{score:sc,done,lastT,hp,heals,mi,total:endT+survBonus(sc)*1000};
 }
@@ -118,7 +119,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-11.4';
+const VER = '2026-12-25.1';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================

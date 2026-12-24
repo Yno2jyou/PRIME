@@ -1214,10 +1214,13 @@ BGM.neon.preload='auto';BGM.open.preload='auto';
 const LSX=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const bgmGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const bgmPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const bgmOn=()=>bgmGet('prime_bgm')!=='0';
+const bgmOn=()=>!BGM.ask&&bgmGet('prime_bgm')!=='0';
+// 自分の曲モード(BGM OFF)や選択前は、他のアプリの音楽を止めない ambient にする(iOS 16.4以降。ホーム画面版も同じ)
+function audioMode(){try{const a=navigator.audioSession,t=bgmOn()?'auto':'ambient';if(a&&a.type!==t)a.type=t}catch(e){}}
 const bgmVol=()=>{const v=parseInt(bgmGet('prime_bgm_vol'),10);return Number.isFinite(v)?Math.min(100,Math.max(0,v)):60};
 function bgmApply(){BGM.neon.volume=BGM.open.volume=bgmVol()/100}
 function bgmSync(){
+  audioMode();
   bgmApply();
   // 「starting」に入った時点(スタート・再プレイ)で、音楽を先頭から掛け直す
   const enter=(state==='starting'&&BGM.prev!=='starting')||(BGM_NEON_STATES.includes(state)&&state!=='end'&&state!=='twres'&&state!=='nmres'&&state!=='over'&&BGM.run!==runId);BGM.run=runId;
@@ -1245,6 +1248,19 @@ function bgmSync(){
     BGM.cur=null;
   });
 }
+// 起動時に曲を選ぶ(音が鳴る前に聞く)
+(function(){BGM.ask=true;audioMode();
+ const el=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;return e};
+ const o=el('div','position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:Canvas;color:CanvasText;text-align:center');
+ o.setAttribute('role','dialog');o.setAttribute('aria-label','Choose your soundtrack');
+ o.appendChild(el('p','margin:0 0 40px;font-size:13px;letter-spacing:.5em;padding-left:.5em;opacity:.55','SET THE MOOD'));
+ [['PRIME SOUND','the original score','1'],['YOUR SOUND','play along to your own music','0']].forEach(([title,sub,v])=>{
+  const c=el('button','width:min(300px,100%);padding:22px 0;font:inherit;color:inherit;background:transparent;border:0;cursor:pointer');c.type='button';
+  c.appendChild(el('span','display:block;font-size:22px;letter-spacing:.24em;padding-left:.24em',title));
+  c.appendChild(el('span','display:block;margin-top:8px;font-size:11px;letter-spacing:.16em;opacity:.5',sub));
+  c.onclick=()=>{BGM.ask=false;bgmPut('prime_bgm',v);o.remove();bgmSync();renderBgmBtn();renderSet()};o.appendChild(c)});
+ document.body.appendChild(o);
+})();
 setInterval(bgmSync,250);
 document.addEventListener('visibilitychange',bgmSync);
 addEventListener('pagehide',()=>{if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}});
@@ -2388,7 +2404,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-25.1';
+const VER='2026-12-25.4';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}

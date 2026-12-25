@@ -314,6 +314,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 #set .set-row.wide{grid-column:1/-1}
 #set .set-row>b{white-space:normal!important}
 #set .set-row span.link,#set .set-row #setAcc{text-align:left!important;padding:4px 0!important;margin:0!important;white-space:normal!important;max-width:100%!important}
+#set .set-row[style*="display:none"]{display:none!important}
 
 /* TOP画面の下部: PLAY FONT(左)とTIME GAUGE(右)を、項目名を上・値を下の二列に */
 #playFontSel,#gaugeSel{display:flex!important;flex-direction:column!important;gap:4px!important;align-items:flex-start!important}
@@ -2416,7 +2417,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-25.11';
+const VER='2026-12-25.12';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}

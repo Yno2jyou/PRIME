@@ -119,7 +119,7 @@ const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
 
 // バージョン: ルールやAPIを変えてデプロイするとき、index.html の VER と必ず同じ値に更新する(文字列の大小で新旧を比較するので、増える値にする)
-const VER = '2026-12-25.10';
+const VER = '2026-12-25.11';
 const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || 'ANON';
 
 // ===================== PRIME 認証API（ここから）=====================

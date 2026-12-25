@@ -1037,7 +1037,7 @@ let drag=null;
 // 左右の矢印の目印(タッチ端末のみ。押せる範囲は画面の左右半分ぜんぶ)
 const PADS=['←','→'].map((c,i)=>{const d=document.createElement('div');d.textContent=c;d.setAttribute('aria-hidden','true');d.className='pad';d.style[i?'right':'left']='20px';gameEl.appendChild(d);return d});
 function padFlash(right){const d=PADS[right?1:0];d.classList.add('on');setTimeout(()=>d.classList.remove('on'),110)}
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pad{display:none;position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:72px;height:72px;font-size:34px;line-height:72px;text-align:center;opacity:.25;pointer-events:none}.pad.on{opacity:.9;transform:scale(1.2)}@media (pointer:coarse){.pad{display:block}}'}));
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pad{display:none;position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:72px;height:72px;font-size:34px;line-height:72px;text-align:center;opacity:.25;pointer-events:none}#game.intro .pad{visibility:hidden}.pad.on{opacity:.9;transform:scale(1.2)}@media (pointer:coarse){.pad{display:block}}'}));
 gameEl.addEventListener('pointerdown',e=>{
  if(state==='intro'){if(performance.now()-navAt>400)introEnd();return}
  if(e.target.closest('.ui')||state!=='play'||busy||!toks.length)return;
@@ -1525,7 +1525,7 @@ $('setFontOn').onclick=()=>{$('playFontTog').click();renderSet()};
 $('setName').onclick=()=>$('who').click();
 $('setLogout').onclick=async()=>{await doLogout();renderSet()};
 // スマホ・タブレットはトップ画面に出さず、設定画面で変える(PCは従来通り)
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){#tg{width:min(360px,calc(100vw - 208px))!important}#who,#topLogout,#playFontSel,#volSel{display:none!important}}'}));
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){#who,#topLogout,#playFontSel,#volSel{display:none!important}}'}));
 $('setRec').onclick=openRecords;
 $('setAna').onclick=openAna;
 $('recAna').onclick=openAna;
@@ -2416,7 +2416,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-25.8';
+const VER='2026-12-25.9';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}

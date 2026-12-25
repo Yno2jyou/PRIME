@@ -396,11 +396,13 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="set-row"><b>FX</b><span class="link" id="setFx">ON</span></div>
  <div class="set-row"><b>TIME GAUGE</b><span class="link" id="setGauge">ON</span></div>
  <div class="set-row"><b>PLAY FONT</b><span class="link" id="setFont">SELECT</span></div>
+ <div class="set-row"><b>PLAY FONT ON/OFF</b><span class="link" id="setFontOn">ON</span></div>
  <div class="set-row"><b>RECORDS</b><span class="link" id="setRec">VIEW</span></div>
  <div class="set-row"><b>ANALYSIS</b><span class="link" id="setAna">VIEW</span></div>
  <div class="set-row"><b>BGM</b><span class="link" id="setBgm">ON</span></div>
  <div class="set-row"><b>BGM VOLUME</b><span><span class="link" id="setVolDn">−</span> <span id="setVol">60%</span> <span class="link" id="setVolUp">+</span></span></div>
  <div class="set-row wide"><b>ACCOUNT</b><span id="setAcc" style="font-size:11px;opacity:.7;text-align:right;max-width:70%;overflow-wrap:anywhere"></span></div>
+ <div class="set-row"><b>PLAYER</b><span><span class="link" id="setName">CHANGE</span> <span class="link" id="setLogout">LOGOUT</span></span></div>
  <div class="set-row wide"><b>DEVICE</b><span class="link" id="setClear" style="color:var(--neg)">CLEAR DEVICE DATA</span></div>
  <div class="link" id="setBack" style="margin-top:20px;opacity:.5;font-size:10px;text-align:center">TOP</div>
 </div></div>
@@ -1414,6 +1416,8 @@ function renderSet(){
   put('setGauge',$('gaugeTog').textContent);
   put('setBgm',bgmOn()?'ON':'OFF');
   put('setVol',bgmVol()+'%');
+  put('setFontOn',$('playFontTog').textContent);
+  $('setName').textContent=recLogged()?'CHANGE':'LOGIN';$('setLogout').style.display=recLogged()?'':'none';
   $('setAcc').textContent=recLogged()?'LOGGED IN: '+(PN||''):'GUEST (SAVED ON THIS DEVICE)';
 }
 // テーマ変更: 即時反映 + 変更時刻を保存(アカウント同期時に新しい方を採用)
@@ -1520,6 +1524,11 @@ $('setVolUp').onclick=()=>{bgmPut('prime_bgm_vol',String(Math.min(100,bgmVol()+1
 function renderVolBtn(){const v=$('volTog');if(v)v.textContent=bgmVol()+'%'}
 $('volTog').onclick=()=>{const v=bgmVol();bgmPut('prime_bgm_vol',String(v>=100?0:v+10));bgmSync();renderSet();renderVolBtn()};renderVolBtn();
 $('setFont').onclick=()=>{$('dexBtn').click()};
+$('setFontOn').onclick=()=>{$('playFontTog').click();renderSet()};
+$('setName').onclick=()=>$('who').click();
+$('setLogout').onclick=async()=>{await doLogout();renderSet()};
+// スマホ・タブレットはトップ画面に出さず、設定画面で変える(PCは従来通り)
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){#who,#topLogout,#playFontSel,#volSel{display:none!important}}'}));
 $('setRec').onclick=openRecords;
 $('setAna').onclick=openAna;
 $('recAna').onclick=openAna;
@@ -2410,7 +2419,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-25.5';
+const VER='2026-12-25.6';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}

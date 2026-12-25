@@ -394,7 +394,6 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div class="lab" style="margin:0 0 14px;text-align:center">SETTINGS</div>
  <div class="set-row"><b>THEME</b><span class="link" id="setThm">LIGHT</span></div>
  <div class="set-row"><b>FX</b><span class="link" id="setFx">ON</span></div>
- <div class="set-row"><b>TIME GAUGE</b><span class="link" id="setGauge">ON</span></div>
  <div class="set-row"><b>PLAY FONT</b><span class="link" id="setFont">SELECT</span></div>
  <div class="set-row"><b>PLAY FONT ON/OFF</b><span class="link" id="setFontOn">ON</span></div>
  <div class="set-row"><b>RECORDS</b><span class="link" id="setRec">VIEW</span></div>
@@ -1090,8 +1089,8 @@ function show(id,q){['name','top','game','end','board','rule','rankt','vs','room
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 let playDur=DUR;
 let gA={n:0,s:0,dur:DUR};
-let GAUGE_ON=true;try{GAUGE_ON=localStorage.getItem('prime_gauge')!=='0'}catch(e){} // 時間延長ゲージのON/OFF(ルーム/ランク戦は公平のため常にON)
-const gaugeOn=()=>GAUGE_ON||!!roomCtx;
+let GAUGE_ON=true; // 時間延長ゲージのON/OFF(ルーム/ランク戦は公平のため常にON)
+const gaugeOn=()=>true; // プレイ中のゲージは常にON。GAUGE_ON はランキングの表示切替だけに使う
 const gaugeUse=()=>survMode||(!towerMode&&!nmoMode&&gaugeOn());
 function gaugeSync(){const on=survMode||(!towerMode&&!nmoMode&&gaugeOn());$('tg').style.display=on?'':'none';$('tgF').style.width=(gA.n/GAUGE_N*100)+'%';$('tgF').style.background=survMode?'#e53935':'#ffd400';
  const lb=$('tg').querySelectorAll('span');if(lb.length===3){lb[0].textContent=survMode?'♥1':'+1s';lb[1].textContent=survMode?'♥2':'+2s';lb[2].textContent=survMode?'FULL':'+3s'}
@@ -1291,7 +1290,7 @@ function recEmpty(){
   for(const f of REC_F)factors[f]=recCnt();
   return{shown:0,solved:0,misses:0,solveMs:0,run:0,streakMax:0,ext:{count:0,tiers:[0,0,0]},digits,props,factors,missBy:{first:Array(10).fill(0),last:Array(10).fill(0)},missN:{},missT:Array(12).fill(0)};
 }
-function recStart(){rec=Object.assign(recEmpty(),{start:Date.now(),level:survMode?10+LV:LV,gauge:(GAUGE_ON&&!survMode)?1:0})}
+function recStart(){rec=Object.assign(recEmpty(),{start:Date.now(),level:survMode?10+LV:LV,gauge:survMode?0:1})}
 // 数の性質(1問ごとに該当するものを返す)
 function recProps(n){
   const k=[],s=String(n),pr=isP(n);
@@ -1413,7 +1412,6 @@ function renderSet(){
   const put=(id,v)=>{const e=$(id);if(e)e.textContent=v};
   put('setThm',isDark()?'DARK':'LIGHT');
   put('setFx',fxOnNow()?'ON':'OFF');
-  put('setGauge',$('gaugeTog').textContent);
   put('setBgm',bgmOn()?'ON':'OFF');
   put('setVol',bgmVol()+'%');
   put('setFontOn',$('playFontTog').textContent);
@@ -1514,7 +1512,6 @@ $('recBack').onclick=()=>{state='set';show('set');renderSet()};
 $('anaBack').onclick=()=>{state='set';show('set');renderSet()};
 $('setThm').onclick=()=>{setThemeShared(!isDark())};
 $('setFx').onclick=()=>{const on=fxOnNow();$('fxSel').querySelector(on?'.fs[data-v="0"]':'.fs[data-v="1"]').click();renderSet()};
-$('setGauge').onclick=()=>{$('gaugeTog').click();renderSet()};
 function renderBgmBtn(){const b=$('bgmT');if(b){b.classList.toggle('off',!bgmOn());b.setAttribute('aria-pressed',String(bgmOn()))}}
 $('bgmT').onclick=()=>{bgmPut('prime_bgm',bgmOn()?'0':'1');bgmSync();renderSet();renderBgmBtn()};
 renderBgmBtn();
@@ -1528,7 +1525,7 @@ $('setFontOn').onclick=()=>{$('playFontTog').click();renderSet()};
 $('setName').onclick=()=>$('who').click();
 $('setLogout').onclick=async()=>{await doLogout();renderSet()};
 // スマホ・タブレットはトップ画面に出さず、設定画面で変える(PCは従来通り)
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){#who,#topLogout,#playFontSel,#volSel{display:none!important}}'}));
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){#tg{width:min(360px,calc(100vw - 208px))!important}#who,#topLogout,#playFontSel,#volSel{display:none!important}}'}));
 $('setRec').onclick=openRecords;
 $('setAna').onclick=openAna;
 $('recAna').onclick=openAna;
@@ -2419,7 +2416,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-25.6';
+const VER='2026-12-25.8';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}
@@ -3510,7 +3507,7 @@ const A0=window.act;window.act=function(t,dir){
   if(tg.length){toast.querySelector('b').textContent=tg.join(' · ');toast.querySelector('span').textContent='+'+(score-sc0)}}
 };
 const B0=window.begin;window.begin=function(rm){NRUN=!rm&&FEVER;resetRun();return B0.apply(this,arguments)};
-const C0=window.call;window.call=function(p,d){if(p==='start')return C0.call(this,'start',{level:d.level,fever:NRUN?1:0,gauge:d.survival?0:(GAUGE_ON?1:0),survival:d.survival?1:0});return C0.apply(this,arguments)};
+const C0=window.call;window.call=function(p,d){if(p==='start')return C0.call(this,'start',{level:d.level,fever:NRUN?1:0,gauge:d.survival?0:1,survival:d.survival?1:0});return C0.apply(this,arguments)};
 const S0=window.submit;window.submit=function(){
  runTitles(1);
  if(isN()&&score>0){const a=(NRM[LV]||[]).slice();a.push({s:score,t:Date.now(),n:displayName()});a.sort((p,q)=>q.s-p.s);NRM[LV]=a.slice(0,5)}

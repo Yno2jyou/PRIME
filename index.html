@@ -1033,9 +1033,15 @@ function act(t,dir){
 }
 // ---------- input ----------
 let drag=null;
+// 左右の矢印の目印(タッチ端末のみ。押せる範囲は画面の左右半分ぜんぶ)
+const PADS=['←','→'].map((c,i)=>{const d=document.createElement('div');d.textContent=c;d.setAttribute('aria-hidden','true');d.className='pad';d.style[i?'right':'left']='20px';gameEl.appendChild(d);return d});
+function padFlash(right){const d=PADS[right?1:0];d.classList.add('on');setTimeout(()=>d.classList.remove('on'),110)}
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pad{display:none;position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:72px;height:72px;font-size:34px;line-height:72px;text-align:center;opacity:.25;pointer-events:none}.pad.on{opacity:.9;transform:scale(1.2)}@media (pointer:coarse){.pad{display:block}}'}));
 gameEl.addEventListener('pointerdown',e=>{
  if(state==='intro'){if(performance.now()-navAt>400)introEnd();return}
  if(e.target.closest('.ui')||state!=='play'||busy||!toks.length)return;
+ // スマホは矢印キーと同じ: 押した瞬間に、左半分=← / 右半分=→ (指がずれても有効)
+ if(e.pointerType==='touch'){e.preventDefault();const g=gameEl.getBoundingClientRect(),right=e.clientX>g.left+g.width/2;padFlash(right);act(toks[0],right?1:-1);return}
  const r=field.getBoundingClientRect();let best=null,bd=1e9;
  toks.forEach(t=>{const d=Math.hypot(t.x-(e.clientX-r.left),(t.y-(e.clientY-r.top))*.6);if(d<bd){bd=d;best=t}});
  drag={t:best,sx:e.clientX,sy:e.clientY,id:e.pointerId,mv:0};best.i.style.transition='none';gameEl.setPointerCapture(e.pointerId);
@@ -2404,7 +2410,7 @@ async function loadRoom(){
 }
 // ===== 自動アップデート: サーバーのVERが自分より新しければ、安全な画面で自動リロード =====
 // worker.js の VER と同じ値にしておく(デプロイのたびに両方を上げる)
-const VER='2026-12-25.4';
+const VER='2026-12-25.5';
 let newVer='';
 function checkVer(v){if(typeof v==='string'&&v>VER)newVer=v}
 function safeToReload(){return['top','room','end','board','vs','rule','name','intro','tower','twres','delconf','twmode','survsel','nmsel','nmres'].includes(state)}

@@ -3294,7 +3294,7 @@ function renderRankTable(){
  for(let g=5;g>=0;g--){
   const i0=g*5,i1=Math.min(25,i0+4),k=i0+1,ul=nmUl(k);
   const lo=nmLetter(i0),hi=nmLetter(i1),sym=g===5?'A':hi+' – '+lo;
-  const reqs=g===5?'92 STEPS · RANDOM':[4,3,2,1,0].map(d=>nmReq(i0+d)).join(' / ')+' STEPS';
+  const reqs=g===5?'92 STEPS · RANDOM':[0,1,2,3,4].map(d=>nmReq(i0+d)).join(' / ')+' STEPS';
   const me=nmBest>0&&nmBest<=26&&Math.floor((Math.min(nmBest,26)-1)/5)===g;
   const tr=document.createElement('tr');if(me)tr.className='me';
   const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='rk-ul';sp.textContent=sym;
@@ -3640,22 +3640,22 @@ if(k===7)pr.forEach(n=>{const r=Math.sqrt(n)*5,a=n+t*.00012;g.fillStyle='hsl('+(
 requestAnimationFrame(loop);applyTitleTheme()})();
 </script>
 <style>
-#motionSel{display:none;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);font-size:9px;letter-spacing:.1em;cursor:pointer;padding:4px 0;background:none;border:0;color:inherit;font-family:inherit}
-@media (hover:hover) and (pointer:fine){#motionSel{display:block}}
+#motionSel{display:none;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);flex-direction:column;align-items:flex-end;gap:4px;font-size:9px;letter-spacing:.1em;cursor:pointer;padding:0;background:none;border:0;color:inherit;font-family:inherit}
+@media (hover:hover) and (pointer:fine){#motionSel{display:flex}}
 html.fx-off :is([class*="nmc-"],[class*="nmc-"] i,.name-rainbow,.title-rainbow){animation:none!important}
 html.fx-off #fxCv{display:none!important}
 </style>
 <script>
 (()=>{const top=document.getElementById('top'),b=document.createElement('button');const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 // PC: トップ右下 / モバイル: 設定画面の行
-if(fine){b.type='button';b.id='motionSel';top.appendChild(b)}else{const row=document.createElement('div');row.className='set-row';row.innerHTML='<b>視差効果</b>';b.type='button';b.className='link';b.style.cssText='background:none;border:0;color:inherit;font:inherit;margin:0;padding:0';row.appendChild(b);document.getElementById('setThm').parentNode.after(row)}
+if(fine){b.type='button';b.id='motionSel';top.appendChild(b)}else{const row=document.createElement('div');row.className='set-row';row.innerHTML='<b>PARALLAX</b>';b.type='button';b.className='link';b.style.cssText='background:none;border:0;color:inherit;font:inherit;margin:0;padding:0';row.appendChild(b);document.getElementById('setThm').parentNode.after(row)}
 // 端末の「視差効果を減らす」に相当するCSS。ONを選んだ時は無効化する
 const rules=[];const walk=l=>{for(const r of l){if(r.media&&r.media.mediaText.includes('prefers-reduced-motion'))rules.push([r,r.media.mediaText]);else if(r.cssRules)walk(r.cssRules)}};
 for(const sh of document.styleSheets){try{walk(sh.cssRules)}catch(e){}}
 let v=null;try{v=localStorage.getItem('prime_motion')}catch(e){}
 let on=v?v==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches;
 function apply(force){const pc=force||v!==null;document.documentElement.classList.toggle('fx-off',!on);
- rules.forEach(([r,m])=>r.media.mediaText=pc&&on?'not all':m);b.textContent=(fine?'視差効果  ':'')+(on?'ON':'OFF');b.setAttribute('aria-pressed',on)}
+ rules.forEach(([r,m])=>r.media.mediaText=pc&&on?'not all':m);if(fine)b.innerHTML='<b style="font-weight:300;opacity:.4;white-space:nowrap">PARALLAX</b><span class="link" style="margin:0;padding:2px 0">'+(on?'ON':'OFF')+'</span>';else b.textContent=on?'ON':'OFF';b.setAttribute('aria-pressed',on)}
 b.onclick=e=>{e.stopPropagation();on=!on;v=on?'1':'0';try{localStorage.setItem('prime_motion',v)}catch(e){}apply(true)};
 apply()})();
 </script>

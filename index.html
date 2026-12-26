@@ -364,9 +364,9 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 h1.logo .wm i{font-style:normal;display:inline-block}
 .nmc-fx1:not(.wm),h1.logo .wm.nmc-fx1 i{background:linear-gradient(105deg,#777 30%,var(--fg) 48%,#cfd8e3 55%,#777 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:fxSheen 2.6s linear infinite}
 .nmc-fx2:not(.wm),h1.logo .wm.nmc-fx2 i{background:linear-gradient(#ffe45c,#ffc400 45%,#b87400);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.nmc-fx3:not(.wm),h1.logo .wm.nmc-fx3 i,#rankt .rks.nmc-fx3 i{color:var(--fg);text-shadow:0 0 6px #19d3ff,0 0 18px #07f,0 0 36px #04f;animation:fxFlick 3s infinite;animation-delay:calc(var(--i,0)*-.3s)}
-.nmc-fx4:not(.wm),h1.logo .wm.nmc-fx4 i,#rankt .rks.nmc-fx4 i{color:#b96cff;text-shadow:0 0 14px #9b30ff;animation:fxSplit 3.7s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.3s)}
-.nmc-fx5:not(.wm),h1.logo .wm.nmc-fx5 i,#rankt .rks.nmc-fx5 i{color:var(--fg);text-shadow:0 -3px 6px #fb0,0 -8px 14px #f50,0 -16px 30px #c00;animation:fxHeat 1.1s ease-in-out alternate infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx3:not(.wm),h1.logo .wm.nmc-fx3 i{color:var(--fg);text-shadow:0 0 6px #19d3ff,0 0 18px #07f,0 0 36px #04f;animation:fxFlick 3s infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx4:not(.wm),h1.logo .wm.nmc-fx4 i{color:#b96cff;text-shadow:0 0 14px #9b30ff;animation:fxSplit 3.7s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx5:not(.wm),h1.logo .wm.nmc-fx5 i{color:var(--fg);text-shadow:0 -3px 6px #fb0,0 -8px 14px #f50,0 -16px 30px #c00;animation:fxHeat 1.1s ease-in-out alternate infinite;animation-delay:calc(var(--i,0)*-.3s)}
 .nmc-fx6:not(.wm),h1.logo .wm.nmc-fx6 i{color:var(--fg);text-shadow:-1px 0 #0ff,1px 0 #f0f;animation:fxGlitch 2.3s steps(1) infinite;animation-delay:calc(var(--i,0)*-.3s)}
 .nmc-fx7:not(.wm),h1.logo .wm.nmc-fx7 i,#rankt .rks.nmc-fx7 i{color:var(--fg);text-shadow:0 0 22px #f33;animation:fxHalo 4s linear infinite;animation-delay:calc(var(--i,0)*-.3s)}
 @keyframes fxSheen{from{background-position:100% 0}to{background-position:-50% 0}}
@@ -378,6 +378,11 @@ h1.logo .wm i{font-style:normal;display:inline-block}
 #rankt .rks{position:relative;animation:none!important;text-shadow:none!important;font-size:26px}
 #rankt .rks i{font-style:normal;display:inline-block;position:relative}
 #rankt .rks canvas{position:absolute;left:50%;top:50%;width:112px;height:60px;transform:translate(-50%,-50%);pointer-events:none}
+/* ι〜μ・ν〜π・ρ〜υ: 影つき立体文字が順に浮く */
+#rankt .rks:is(.nmc-fx1,.nmc-fx2){background:none!important}
+#rankt .rks:is(.nmc-fx1,.nmc-fx2,.nmc-fx3,.nmc-fx4,.nmc-fx5) i{color:var(--bg);-webkit-text-fill-color:var(--bg);-webkit-text-stroke:1.2px var(--rc);text-shadow:2.5px 2px 0 var(--rc);animation:rkWave 2.8s ease-in-out infinite;animation-delay:calc(var(--w)*.14s);translate:calc(var(--mx,0)*4px) 0}
+#rankt .rks.nmc-fx1{--rc:#7d8795}#rankt .rks.nmc-fx2{--rc:#e0a800}#rankt .rks.nmc-fx3{--rc:#1a7cff}#rankt .rks.nmc-fx4{--rc:#9b4dff}#rankt .rks.nmc-fx5{--rc:#ee6300}
+@keyframes rkWave{0%,40%,100%{transform:none;text-shadow:2.5px 2px 0 var(--rc)}20%{transform:translateY(-5px);text-shadow:3px 7px 0 var(--rc)}}
 #titleH1{position:relative}#fxCv{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){[class*="nmc-fx"],[class*="nmc-fx"] i{animation:none!important}#fxCv{display:none}}
 </style>
@@ -3671,11 +3676,13 @@ new MutationObserver(()=>{if(set.classList.contains('on'))draw()}).observe(set,{
 <script>
 // ランク表: タイトルと同じ文字分割と粒子(稲妻・素数・火の粉・素数の渦)
 (()=>{const orig=window.renderRankTable,R=Math.random;let list=[],raf=0;
+addEventListener('pointermove',e=>{const r=document.getElementById('rankt');r.style.setProperty('--mx',document.documentElement.classList.contains('fx-off')?0:e.clientX/innerWidth*2-1)});
 window.renderRankTable=function(){orig();list=[];
- for(const k of [3,4,5,7]){const sp=document.querySelector('#rkNm span.nmc-fx'+k);if(!sp)continue;
+ for(const k of [1,2,3,4,5,7]){const sp=document.querySelector('#rkNm span.nmc-fx'+k);if(!sp)continue;
   const ch=[...sp.textContent];sp.textContent='';sp.classList.add('rks');
   const c=document.createElement('canvas');c.width=224;c.height=120;sp.appendChild(c);
-  ch.forEach((t,n)=>{const x=document.createElement('i');x.textContent=t;const d=ch.length>1?n+1:2;x.style.cssText='--i:'+d+';--s:'+(n%2?1:-1);sp.appendChild(x)});
+  if(k!==7)c.remove();
+  ch.forEach((t,n)=>{const x=document.createElement('i');x.textContent=t;x.style.setProperty('--w',n);const d=ch.length>1?n+1:2;x.style.cssText='--i:'+d+';--s:'+(n%2?1:-1);sp.appendChild(x)});
   list.push({k,g:c.getContext('2d'),p:[]})}
  if(!raf)raf=requestAnimationFrame(loop)};
 function loop(t){if(!document.getElementById('rankt').classList.contains('on')&&t){raf=0;return}raf=requestAnimationFrame(loop);

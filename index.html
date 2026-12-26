@@ -359,6 +359,25 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 @media (prefers-reduced-motion:reduce){.nmc-rainbow{animation:none;background-position:30% 50%}}
 </style>
 <style>h1.logo .wm.title-yellow{color:#ffd400}</style>
+<style>
+[class*="nmc-fx"]{display:inline-block}
+h1.logo .wm i{font-style:normal;display:inline-block}
+.nmc-fx1:not(.wm),h1.logo .wm.nmc-fx1 i{background:linear-gradient(105deg,#777 30%,var(--fg) 48%,#cfd8e3 55%,#777 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:fxSheen 2.6s linear infinite}
+.nmc-fx2:not(.wm),h1.logo .wm.nmc-fx2 i{background:linear-gradient(#ffe45c,#ffc400 45%,#b87400);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.nmc-fx3:not(.wm),h1.logo .wm.nmc-fx3 i{color:var(--fg);text-shadow:0 0 6px #19d3ff,0 0 18px #07f,0 0 36px #04f;animation:fxFlick 3s infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx4:not(.wm),h1.logo .wm.nmc-fx4 i{color:#b96cff;text-shadow:0 0 14px #9b30ff;animation:fxSplit 3.7s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx5:not(.wm),h1.logo .wm.nmc-fx5 i{color:var(--fg);text-shadow:0 -3px 6px #fb0,0 -8px 14px #f50,0 -16px 30px #c00;animation:fxHeat 1.1s ease-in-out alternate infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx6:not(.wm),h1.logo .wm.nmc-fx6 i{color:var(--fg);text-shadow:-1px 0 #0ff,1px 0 #f0f;animation:fxGlitch 2.3s steps(1) infinite;animation-delay:calc(var(--i,0)*-.3s)}
+.nmc-fx7:not(.wm),h1.logo .wm.nmc-fx7 i{color:var(--fg);text-shadow:0 0 22px #f33;animation:fxHalo 4s linear infinite;animation-delay:calc(var(--i,0)*-.3s)}
+@keyframes fxSheen{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes fxFlick{0%,86%,90%,100%{opacity:1}88%,93%{opacity:.25}}
+@keyframes fxSplit{0%,55%,100%{transform:none}70%{transform:translate(calc((var(--i,2) - 2)*12px),calc(var(--s,1)*10px)) rotate(calc(var(--s,1)*12deg))}}
+@keyframes fxHeat{to{transform:translateY(-3px) scaleY(1.07);filter:brightness(1.3)}}
+@keyframes fxGlitch{72%{text-shadow:-7px 2px #0ff,7px -2px #f0f;transform:skewX(-9deg)}76%{text-shadow:5px 0 #ff0,-5px 0 #00f}80%{transform:none}}
+@keyframes fxHalo{20%{text-shadow:0 0 22px #fd0}40%{text-shadow:0 0 22px #3d8}60%{text-shadow:0 0 22px #38f}80%{text-shadow:0 0 22px #a5f}}
+#titleH1{position:relative}#fxCv{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);pointer-events:none}
+@media(prefers-reduced-motion:reduce){[class*="nmc-fx"],[class*="nmc-fx"] i{animation:none!important}#fxCv{display:none}}
+</style>
 </head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -482,20 +501,13 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 </div></div>
 <div class="screen" id="rankt"><div class="bd" style="text-align:center">
  <div class="lab">RANK TABLE</div>
- <div class="link" id="rkSwitch" style="font-size:11px;letter-spacing:.18em;opacity:.7;margin-top:6px;padding:4px 1.2em;border-bottom:1px solid var(--line)">SCORE WORLD RANK</div>
  <div id="rkMain">
   <div class="lab" style="margin-top:14px">CPU 47 <span style="opacity:.7">/ TITLE COLOR</span></div>
   <table class="rt2" id="rkTw"></table>
   <div class="lab" style="margin-top:34px">NO MISS <span style="opacity:.7">/ COLOR</span></div>
   <table class="rt2" id="rkNm"></table>
  </div>
- <div id="rkSc" style="display:none">
-  <div class="lab" style="margin-top:14px">SCORE WORLD TOP 100 <span style="opacity:.7">/ GAUGE · LEVEL</span></div>
-  <div class="lv" id="rkScG" style="margin:6px 0 4px"></div>
-  <div class="lv" id="rkScLv" style="margin:6px 0 4px"></div>
-  <table class="rt2" id="rkScT"></table>
- </div>
- <div class="link" id="rktBack" style="margin-top:30px;opacity:.5;font-size:10px">BACK</div>
+  <div class="link" id="rktBack" style="margin-top:30px;opacity:.5;font-size:10px">BACK</div>
 </div></div>
 <div class="screen" id="rule"><div class="rl">
  <div class="lab">RULE</div>
@@ -976,11 +988,12 @@ function layout(){if(state==='intro')return;
 }
 function spawn(tt){
  if(survMode){survQStart=t0+(tt||0);survMiss=new Set()}
- qLV=nmoMode?(nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor((tt||0)/47000)):LV;survMaxLv=Math.max(survMaxLv,qLV);
+ qLV=nmoMode?(nmoStage>25?nmHiLv(nmoStage,rnd):nmoStage>=25?1+Math.floor(rnd()*5):Math.floor(nmoStage/5)+1):survMode?Math.min(5,1+Math.floor((tt||0)/47000)):LV;survMaxLv=Math.max(survMaxLv,qLV);
  const fev=!!(window.feverNext&&window.feverNext(tt||0));
  const sMx=survMode?maxB(tt||0):0;if(sMx&&!survMaxed){survMaxed=1;survAnn('LEVEL MAX')}
  let n=fev?genF(qLV,rnd,last):gen(qLV,rnd,last,sMx,survHP);
  if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}
+ if(nmoMode&&nmoStage>25){if(rnd()<nmHiP(nmoStage)){while(!isP(n))n++}else{for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n++}}
  last=n;cur=0;spl=0;ch=0;{const w=omg(n),E=2*w-1;PB=2;PS=Math.min(1,3/Math.max(1,E-1))}clean=1;
  $('cb').textContent=cbBase();
  const cx=field.clientWidth/2,cy=field.clientHeight/2;
@@ -1919,7 +1932,7 @@ function mergeProgress(account,browser){
  return{
   name:preferName(a.name,b.name)||'ANON',
   towerBest:Math.max(+a.towerBest||0,+b.towerBest||0),
-  nmBest:Math.min(26,Math.max(+a.nmBest||0,+b.nmBest||0)),
+  nmBest:Math.min(51,Math.max(+a.nmBest||0,+b.nmBest||0)),
   theme:a.theme||b.theme||'light',
   mine,
   mineOn:mineOnM,
@@ -1933,7 +1946,7 @@ function loadAccountProgress(d){
  PN=String(d.name||PN||'ANON').slice(0,16);
  try{localStorage.setItem('prime_name',PN)}catch(e){}
  towerBest=Math.max(0,+d.towerBest||0);
- nmBest=Math.min(26,Math.max(0,+d.nmBest||0));
+ nmBest=Math.min(51,Math.max(0,+d.nmBest||0));
  const localAt=+LSX('prime_theme_at')||0,remoteAt=+d.themeAt||0;
  const th=remoteAt>localAt?(d.theme==='dark'?'dark':'light'):(LSX('prime_theme')==='dark'?'dark':'light');
  if(remoteAt>localAt)LSX('prime_theme_at',String(remoteAt));
@@ -2986,7 +2999,7 @@ function cpuPlay(seed,level,skill,dur){
 }
 function displayName(){
  const tw=towerBest?twLabel(towerBest):'';
- if(nmBest>0)return nmKLetter(nmBest)+(tw||'·')+' '+PN;
+ if(nmBest>0)return nmKLetter(Math.min(nmBest,26))+(tw||'·')+' '+PN;
  return tw?tw+' '+PN:PN;
 }
 function refreshWho(){try{const e=$('who');setNameEl(e,{nm:nmBest,tw:towerBest?twLabel(towerBest):''},PN);paintNameEl(e,1)}catch(e){}}
@@ -3004,7 +3017,9 @@ function applyTitleTheme(){
  document.querySelectorAll('h1.logo .wm').forEach(h=>{
   ['title-yellow','title-gray','title-blue','title-purple','title-red','title-gold','title-rainbow'].forEach(c=>h.classList.remove(c));
   h.style.cssText='';
-  if(t)h.classList.add('title-'+t);
+  h.textContent='PRIME';for(let n=1;n<8;n++)h.classList.remove('nmc-fx'+n);
+  if(t.startsWith('fx')){h.textContent='';[...'PRIME'].forEach((c,i)=>{const x=document.createElement('i');x.textContent=c;x.style.cssText='--i:'+i+';--s:'+(i%2?1:-1);h.appendChild(x)});h.classList.add('nmc-'+t)}
+  else if(t)h.classList.add('title-'+t);
  });
  // プレイヤー名（トップ・ランキング・ルームの自分）
  paintNameEl($('who'),1);
@@ -3158,32 +3173,38 @@ const NM_DUR=47000;
 const NM_REQ=[42,52,62,72,82];     // 各レベル帯(5ランク)の規定回数。Z/U/P/K/F=42 … V/Q/L/G/B=92
 const NM_REQ_A=92;                  // A(最終): レベル1〜5からランダム出題
 const NM_SPLIT_ONLY=false;           // true: 分解(右タップ)のみカウント / false: 素数の回収(左タップ)も含めた正解操作の合計
-const nmReq=i=>i>=25?NM_REQ_A:NM_REQ[i%5];
+const NM_GR='αβγδεζηθικλμνξοπρστυφχψω';
+// α(i=26)〜ω(i=49)は4文字ごとの6帯、i=50が∞
+const NM_HI_REQ=[62,72,82,92],NM_HI_MIN=[1,2,3,5,5,5],NM_HI_P=[.1,.2,.3,.4,.5,.6];
+const nmBand=i=>Math.min(5,Math.floor((i-26)/4));
+const nmHiP=i=>NM_HI_P[nmBand(i)];
+const nmHiLv=(i,r)=>{const m=NM_HI_MIN[nmBand(i)];return m+Math.floor(r()*(6-m))};
+const nmReq=i=>i>=50?101:i>25?NM_HI_REQ[(i-26)%4]:i===25?NM_REQ_A:NM_REQ[i%5];
 const nmLvOf=i=>i>=25?0:Math.floor(i/5)+1;      // 0=ランダム
-const nmLetter=i=>String.fromCharCode(90-i);     // ステージ番号(0=Z) → 文字
-const nmKLetter=k=>k>0?String.fromCharCode(91-k):''; // クリア数(1=Z) → 最高クリア文字
+const nmLetter=i=>nmKLetter(i+1);     // ステージ番号(0=Z) → 文字
+const nmKLetter=k=>k<=0?'':k<=26?String.fromCharCode(91-k):k>=51?'∞':NM_GR[k-27]; // クリア数(1=Z) → 最高クリア文字
 const NM_ULS=['ink','gray','blue','purple','red'];
 // 下線色: Z〜V 黒 / U〜Q 灰 / P〜L 青 / K〜G 紫 / F〜B 赤 / A 虹
-const nmUl=k=>k<=0?'':k>=26?'rainbow':NM_ULS[Math.floor((k-1)/5)];
+const nmUl=k=>k<=0?'':k>=51?'fx7':k>26?'fx'+(Math.floor((k-27)/4)+1):k===26?'rainbow':NM_ULS[Math.floor((k-1)/5)];
 function saveNmBest(k){
- if(k>nmBest){nmBest=Math.min(26,k);refreshWho();applyTitleTheme();pushSync();setTimeout(()=>fetchRanks(1),1500)}
+ if(k>nmBest){nmBest=Math.min(51,k);refreshWho();applyTitleTheme();pushSync();setTimeout(()=>fetchRanks(1),1500)}
 }
 function openTowerMode(){towerMode=0;nmoMode=0;state='twmode';show('twmode')}
-function openNmSel(){nmoSel=Math.min(nmBest,25);renderNmSel();state='nmsel';show('nmsel')}
+function openNmSel(){nmoSel=Math.min(nmBest,50);renderNmSel();state='nmsel';show('nmsel')}
 function renderNmSel(){
- const i=nmoSel,locked=i>nmBest,lv=nmLvOf(i);
+ const i=nmoSel,locked=i>nmBest,lv=i>25?0:nmLvOf(i);
  const sym=$('nmSym');sym.textContent='';
  sym.textContent=nmLetter(i);
  sym.style.opacity=locked?.25:1;
  sym.className='big nmc-'+nmUl(i+1);
- $('nmInfo').textContent=lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
+ $('nmInfo').textContent=i>25?'LEVEL '+(NM_HI_MIN[nmBand(i)]<5?NM_HI_MIN[nmBand(i)]+'–5':'5')+'  ·  PRIME '+Math.round(nmHiP(i)*100)+'%':lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
  $('nmReqTx').textContent=nmReq(i)+(NM_SPLIT_ONLY?' SPLITS':' STEPS')+'  /  '+(NM_DUR/1000)+' SEC';
  $('nmStat').textContent=locked?'LOCKED':i<nmBest?'CLEARED':'NEW';
- $('nmPrev').style.opacity=i>0?1:.2;$('nmNext').style.opacity=i<25?1:.2;
+ $('nmPrev').style.opacity=i>0?1:.2;$('nmNext').style.opacity=i<50?1:.2;
  $('nmEnter').style.opacity=locked?.25:1;
 }
 $('nmPrev').onclick=()=>{if(nmoSel>0){nmoSel--;renderNmSel()}};
-$('nmNext').onclick=()=>{if(nmoSel<25){nmoSel++;renderNmSel()}};
+$('nmNext').onclick=()=>{if(nmoSel<50){nmoSel++;renderNmSel()}};
 $('nmEnter').onclick=()=>{if(nmoSel>nmBest)return;nmoStage=nmoSel;beginNoMiss()};
 async function beginNoMiss(){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;updHp();
@@ -3223,7 +3244,7 @@ function nmoEnd(win,msg){
 }
 function nmoResult(win,el,msg){
  $('nmrLab').textContent='NO MISS  '+nmLetter(nmoStage)+(nmoFirst?'  ·  NEW RANK':'');
- const r=$('nmrResult');r.textContent=win?(nmoStage===25?'ALL CLEAR':'CLEAR'):msg;r.style.color=win?'':'var(--neg)';
+ const r=$('nmrResult');r.textContent=win?(nmoStage===50?'ALL CLEAR':'CLEAR'):msg;r.style.color=win?'':'var(--neg)';
  const box=$('nmrStats');box.textContent='';
  [['COUNT',nmoCount+' / '+nmoReq],['TIME',(el/1000).toFixed(2)+' s'],['MISS',st.mi]].forEach(([k,v])=>{
   const row=document.createElement('div');row.className='r';
@@ -3231,7 +3252,7 @@ function nmoResult(win,el,msg){
   const b=document.createElement('b');b.style.fontSize='18px';b.textContent=v;row.append(a,b);box.appendChild(row);
  });
  const nx=$('nmrNext');
- if(win&&nmoStage<25){nx.textContent='NEXT';nx.onclick=()=>{nmoStage++;beginNoMiss()}}
+ if(win&&nmoStage<50){nx.textContent='NEXT';nx.onclick=()=>{nmoStage++;beginNoMiss()}}
  else if(win){nx.textContent='TOP';nx.onclick=()=>{nmoMode=0;state='top';show('top');refreshWho()}}
  else{nx.textContent='RETRY';nx.onclick=()=>beginNoMiss()}
  state='nmres';show('nmres');
@@ -3259,11 +3280,16 @@ function renderRankTable(){
   const th=titleThemeOf(r.lo),rng=r.hi===r.lo?r.sym:r.sym+'5–'+r.sym+'1',bt=r.hi===r.lo?'BATTLE '+r.lo:'BATTLE '+r.lo+'–'+r.hi;
   row(tw,rng,th?'name-'+th:'','',r.name,bt,cur===r)});
  // NO MISS: Z(i=0)…A(i=25)。5文字ごとに同じ下線色・同じレベル
+ for(let b=6;b>=0;b--){const tr=document.createElement('tr'),k=27+b*4;if(nmBest>=k&&nmBest<k+4)tr.className='me';
+  const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='nmc-fx'+(b+1);sp.textContent=b===6?'∞':NM_GR[b*4]+'〜'+NM_GR[b*4+3];a.appendChild(sp);
+  const m=document.createElement('td');m.className='n';m.textContent=b===6?'INFINITY · 素数60%':'LEVEL '+['1–5','2–5','3–5','5','5','MAX'][b]+' · 素数'+(b+1)*10+'%';
+  const c=document.createElement('td');c.className='v';c.textContent=(b===6?'101':NM_HI_REQ.join(' / '))+' STEPS'+(tr.className?'  ◀ YOU':'');
+  tr.append(a,m,c);nm.appendChild(tr)}
  for(let g=5;g>=0;g--){
   const i0=g*5,i1=Math.min(25,i0+4),k=i0+1,ul=nmUl(k);
   const lo=nmLetter(i0),hi=nmLetter(i1),sym=g===5?'A':hi+' – '+lo;
   const reqs=g===5?'92 STEPS · RANDOM':[4,3,2,1,0].map(d=>nmReq(i0+d)).join(' / ')+' STEPS';
-  const me=nmBest>0&&Math.floor((Math.min(nmBest,26)-1)/5)===g;
+  const me=nmBest>0&&nmBest<=26&&Math.floor((Math.min(nmBest,26)-1)/5)===g;
   const tr=document.createElement('tr');if(me)tr.className='me';
   const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='rk-ul';sp.textContent=sym;
   sp.classList.remove('ul','ul-'+ul);sp.classList.add('nmc-'+ul);a.appendChild(sp);
@@ -3272,36 +3298,9 @@ function renderRankTable(){
   tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);nm.appendChild(tr);
  }
 }
-let RKSV_MODE=false,rkScL=3,rkScG=true;
-function mkGauge(){const el=$('rkScG');el.textContent='';[['ON',true],['OFF',false]].forEach(([t,v])=>{const x=document.createElement('span');x.textContent='GAUGE '+t;if(v===rkScG)x.className='on';x.onclick=()=>{rkScG=v;[...el.children].forEach((c,j)=>c.className=(j===0)===v?'on':'');renderScoreTop(rkScL)};el.appendChild(x)})}
-async function renderScoreTop(l){
- const t=$('rkScT');t.innerHTML='<tr><td class="n">…</td></tr>';
- try{
-  await Promise.race([fetchRanks(),new Promise(r=>setTimeout(r,1200))]);
-  const list=await remoteTop(l,rkScG);
-  t.textContent='';
-  if(!list.length){t.innerHTML='<tr><td class="n">NO DATA</td></tr>';return}
-  list.forEach((x,i)=>{
-   const tr=document.createElement('tr');if(x.me)tr.className='me';
-   const a=document.createElement('td');a.className='s';a.textContent=i+1;
-   const b=document.createElement('td');b.className='n';const isMe=!!x.me||isMyPlayerName(x.n),rk=ranksFor(x.n||'',list,isMe);setNameEl(b,rk,isMe?(PN||basePlayerName(x.n)):basePlayerName(x.n));if(isMe)b.dataset.me='1';paintNameEl(b,isMe,x.n||'',list);
-   const c=document.createElement('td');c.className='v';c.textContent=x.s+(x.me?'  ◀ YOU':'');
-   tr.append(a,b,c);t.appendChild(tr);
-  });
- }catch(e){t.innerHTML='<tr><td class="n">—</td></tr>'}
-}
-function setRkMode(sc){
- RKSV_MODE=sc;
- $('rkSc').style.display=sc?'':'none';$('rkMain').style.display=sc?'none':'';
- $('rkSwitch').textContent=sc?'NO MISS':'SCORE WORLD RANK';
- if(sc)renderScoreTop(rkScL);
-}
-$('rkSwitch').onclick=()=>setRkMode(!RKSV_MODE);
 function openRankTable(){
  renderRankTable();
- rkScG=GAUGE_ON;mkGauge();
- mkLv($('rkScLv'),()=>rkScL,l=>{rkScL=l;renderScoreTop(l)});
- setRkMode(false);state='rankt';show('rankt');$('rankt').scrollTop=0;
+ state='rankt';show('rankt');$('rankt').scrollTop=0;
 }
 function closeRankTable(){navAt=performance.now();state='twmode';show('twmode')}
 $('rktbtn').onclick=openRankTable;$('rktBack').onclick=closeRankTable;
@@ -3618,5 +3617,20 @@ applyFont(LS('prime_font')||'rampartone',1);
  addEventListener('resize',run);
  if(document.fonts){document.fonts.ready.then(run);document.fonts.addEventListener('loadingdone',run)}
 })();
+</script>
+<script>
+(()=>{const h=document.getElementById('titleH1'),c=document.createElement('canvas');c.id='fxCv';h.appendChild(c);const g=c.getContext('2d'),R=Math.random;let p=[];
+const pr=[];for(let n=2;pr.length<200;n++){let d=2;while(d*d<=n&&n%d)d++;if(d*d>n)pr.push(n)}
+function loop(t){requestAnimationFrame(loop);const w=c.clientWidth,H=c.clientHeight,m=h.querySelector('.wm').className.match(/nmc-fx(\d)/);if(!w)return;
+if(c.width!==w*2||c.height!==H*2){c.width=w*2;c.height=H*2}g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,H);if(!m){p=[];return}const k=+m[1];
+if(k===2&&R()<.25)p.push({x:w*(.2+R()*.6),y:H*(.25+R()*.5),a:1,v:0});
+if(k===5&&R()<.6)p.push({x:w*(.2+R()*.6),y:H*.65,a:1,v:.5+R()*1.4});
+for(const q of p){q.a-=.015;q.y-=q.v;if(k===2){const z=7*Math.sin(Math.max(0,q.a)*Math.PI);g.fillStyle='rgba(255,200,40,'+q.a+')';g.fillRect(q.x-z,q.y,z*2,1);g.fillRect(q.x,q.y-z,1,z*2)}else{g.fillStyle='rgba(255,'+(60+150*q.a|0)+',0,'+q.a+')';g.fillRect(q.x,q.y,2.5,2.5)}}
+p=p.filter(q=>q.a>0);
+if(k===3&&t%1300<220){g.strokeStyle='#4fc8ff';g.beginPath();g.moveTo(w*.12,H/2);for(let x=w*.12;x<w*.88;x+=18)g.lineTo(x,H/2+(R()-.5)*44);g.stroke()}
+if(k===4){g.fillStyle='rgba(170,100,255,.45)';g.font='13px system-ui';for(let i=0;i<12;i++)g.fillText(pr[i],(i*97)%w,H-(t*.02+i*53)%H)}
+if(k===6&&t%2300>1600&&t%2300<1900)for(let i=0;i<6;i++){g.fillStyle=['#0ff6','#f0f6','#8886'][i%3];g.fillRect(R()*w*.5,R()*H,w*(.2+R()*.4),2+R()*4)}
+if(k===7)pr.forEach(n=>{const r=Math.sqrt(n)*5,a=n+t*.00012;g.fillStyle='hsl('+(n+t*.05)%360+' 90% 60% / .6)';g.fillRect(w/2+Math.cos(a)*r,H/2+Math.sin(a)*r,2,2)})}
+requestAnimationFrame(loop);applyTitleTheme()})();
 </script>
 </body></html>

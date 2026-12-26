@@ -561,7 +561,7 @@ async function rkDisplay(env, uid) {
 async function rkTitles(env, uid) {
   try {
     const r = await env.DB.prepare("SELECT json_extract(data,'$.nmBest') AS nm, json_extract(data,'$.towerBest') AS tw FROM users WHERE id=?").bind(uid).first();
-    return { nm: Math.min(26, (r && r.nm) | 0), tw: Math.min(47, (r && r.tw) | 0) };
+    return { nm: Math.min(51, (r && r.nm) | 0), tw: Math.min(47, (r && r.tw) | 0) };
   } catch (e) { return { nm: 0, tw: 0 }; }
 }
 // ラウンドの進行表をサーバー時刻だけから導く(両者提出 or 期限切れで決着 → 次ラウンドは決着+RK_GAP後に開始)
@@ -689,7 +689,7 @@ export default {
           "SELECT id, json_extract(data,'$.nmBest') AS nm, json_extract(data,'$.towerBest') AS tw FROM users WHERE data IS NOT NULL AND (json_extract(data,'$.nmBest')>0 OR json_extract(data,'$.towerBest')>0) LIMIT 2000"
         ).all();
         const m = {};
-        for (const r of results) m[r.id] = { nm: Math.min(26, r.nm | 0), tw: Math.min(47, r.tw | 0) };
+        for (const r of results) m[r.id] = { nm: Math.min(51, r.nm | 0), tw: Math.min(47, r.tw | 0) };
         return json(m, 200, { 'Cache-Control': 'public, max-age=30' });
       }
 

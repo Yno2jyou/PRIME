@@ -1714,7 +1714,7 @@ function ranksFor(name,list,isMe){
 // 名前要素: 左端にランク文字(NO MISS文字+ギリシャ文字)、プレイヤー名にはNO MISSランクの色付き下線
 function setNameEl(e,rk,base){
  e.textContent='';
- const lb=(rk.nm>0?nmKLetter(rk.nm):'')+(window.SHOW_CPU47&&rk.tw||''),u=nmUl(rk.nm);
+ const lb=(rk.nm>0?nmKLetter(rk.nm):'')+(window.SHOW_CPU47&&rk.tw||''),u=e.id==='who'?myUl():nmUl(rk.nm);
  if(lb){const s=document.createElement('span');s.className='nl'+(u?' nmc-'+u:'');s.textContent=lb;e.appendChild(s)}
  const p=document.createElement('span');p.className='pn'+(u?' nmc-'+u:'');p.textContent=base;e.appendChild(p);
 }
@@ -3013,7 +3013,7 @@ function titleThemeOf(b){if(!window.SHOW_CPU47)return '';
  return '';
 }
 function applyTitleTheme(){
- const t=({ink:'yellow'}[nmUl(nmBest)]||nmUl(nmBest));
+ const t=({ink:'yellow'}[myUl()]||myUl());
  document.querySelectorAll('h1.logo .wm').forEach(h=>{
   ['title-yellow','title-gray','title-blue','title-purple','title-red','title-gold','title-rainbow'].forEach(c=>h.classList.remove(c));
   h.style.cssText='';
@@ -3186,6 +3186,9 @@ const nmKLetter=k=>k<=0?'':k<=26?String.fromCharCode(91-k):k>=51?'∞':NM_GR[k-2
 const NM_ULS=['ink','gray','blue','purple','red'];
 // 下線色: Z〜V 黒 / U〜Q 灰 / P〜L 青 / K〜G 紫 / F〜B 赤 / A 虹
 const nmUl=k=>k<=0?'':k>=51?'fx7':k>26?'fx'+(Math.floor((k-27)/4)+1):k===26?'rainbow':NM_ULS[Math.floor((k-1)/5)];
+// 表示色の選択(自分のタイトルとトップの名前だけ)。ランキングは常に最新ランク
+function nmTiers(){return[['ink',1,'Z〜V'],['gray',6,'U〜Q'],['blue',11,'P〜L'],['purple',16,'K〜G'],['red',21,'F〜B'],['rainbow',26,'A'],['fx1',27,'α〜δ'],['fx2',31,'ε〜θ'],['fx3',35,'ι〜μ'],['fx4',39,'ν〜π'],['fx5',43,'ρ〜υ'],['fx6',47,'φ〜ω'],['fx7',51,'∞']]}
+function myUl(){let v='';try{v=localStorage.getItem('prime_color')||''}catch(e){}const t=nmTiers().find(x=>x[0]===v);return t&&nmBest>=t[1]?v:nmUl(nmBest)}
 function saveNmBest(k){
  if(k>nmBest){nmBest=Math.min(51,k);refreshWho();applyTitleTheme();pushSync();setTimeout(()=>fetchRanks(1),1500)}
 }
@@ -3652,5 +3655,14 @@ function apply(force){const pc=force||v!==null;document.documentElement.classLis
  rules.forEach(([r,m])=>r.media.mediaText=pc&&on?'not all':m);b.textContent=(fine?'視差効果  ':'')+(on?'ON':'OFF');b.setAttribute('aria-pressed',on)}
 b.onclick=e=>{e.stopPropagation();on=!on;v=on?'1':'0';try{localStorage.setItem('prime_motion',v)}catch(e){}apply(true)};
 apply()})();
+</script>
+<script>
+(()=>{const set=document.getElementById('set'),row=document.createElement('div');row.className='set-row wide';row.innerHTML='<b>RANK COLOR</b><span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;max-width:70%"></span>';
+document.getElementById('setThm').parentNode.after(row);const box=row.lastChild;
+function draw(){box.textContent='';const got=nmTiers().filter(t=>nmBest>=t[1]);row.style.display=got.length?'':'none';const cur=myUl();
+for(const [id,,label] of got){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',id===cur);b.style.cssText='background:none;border:0;border-bottom:1px solid '+(id===cur?'var(--fg)':'transparent')+';padding:4px 0;font:inherit;cursor:pointer';
+const x=document.createElement('span');x.className='nmc-'+id;x.textContent=label;b.appendChild(x);
+b.onclick=()=>{try{id===nmUl(nmBest)?localStorage.removeItem('prime_color'):localStorage.setItem('prime_color',id)}catch(e){}refreshWho();applyTitleTheme();draw()};box.appendChild(b)}}
+new MutationObserver(()=>{if(set.classList.contains('on'))draw()}).observe(set,{attributes:true,attributeFilter:['class']})})();
 </script>
 </body></html>

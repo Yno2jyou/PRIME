@@ -349,6 +349,15 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 /* 結果スコア: 改行させず、装飾の多いフォントの上下左右が欠けないよう余白を確保 */
 #rs{white-space:nowrap;flex-shrink:0;line-height:1.2;padding:0 .08em}
 </style><style>#gaugeSel,#gaugeTog,#bGauge,#stdGauge,#rkScG,#twSurv,div:has(>#twCpu),#rkTw,div.lab:has(+#rkTw){display:none!important}</style>
+<style>/* NO MISS クリア報酬: 下線ではなく文字色 */
+.nmc-ink{color:#ffd400;-webkit-text-fill-color:#ffd400}
+.nmc-gray{color:#2e9e4f;-webkit-text-fill-color:#2e9e4f}
+.nmc-blue{color:#1a8cff;-webkit-text-fill-color:#1a8cff}
+.nmc-purple{color:#c23cff;-webkit-text-fill-color:#c23cff}
+.nmc-red{color:#ff2e2e;-webkit-text-fill-color:#ff2e2e}
+.nmc-rainbow{display:inline-block;background:linear-gradient(90deg,#ff3b3b,#ff8c1a,#ffd400,#3ddc84,#3b82f6,#8b5cf6,#ff3b3b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:titleRainbow 3.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.nmc-rainbow{animation:none;background-position:30% 50%}}
+</style>
 </head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -476,7 +485,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
  <div id="rkMain">
   <div class="lab" style="margin-top:14px">CPU 47 <span style="opacity:.7">/ TITLE COLOR</span></div>
   <table class="rt2" id="rkTw"></table>
-  <div class="lab" style="margin-top:34px">NO MISS <span style="opacity:.7">/ UNDERLINE</span></div>
+  <div class="lab" style="margin-top:34px">NO MISS <span style="opacity:.7">/ COLOR</span></div>
   <table class="rt2" id="rkNm"></table>
  </div>
  <div id="rkSc" style="display:none">
@@ -1692,8 +1701,8 @@ function ranksFor(name,list,isMe){
 function setNameEl(e,rk,base){
  e.textContent='';
  const lb=(rk.nm>0?nmKLetter(rk.nm):'')+(window.SHOW_CPU47&&rk.tw||''),u=nmUl(rk.nm);
- if(lb){const s=document.createElement('span');s.className='nl'+(u?' ul ul-'+u:'');s.textContent=lb;e.appendChild(s)}
- const p=document.createElement('span');p.className='pn'+(u?' ul ul-'+u:'');p.textContent=base;e.appendChild(p);
+ if(lb){const s=document.createElement('span');s.className='nl'+(u?' nmc-'+u:'');s.textContent=lb;e.appendChild(s)}
+ const p=document.createElement('span');p.className='pn'+(u?' nmc-'+u:'');p.textContent=base;e.appendChild(p);
 }
 function paintNameEl(e,force,nameText,list){
  if(!e)return;
@@ -3165,6 +3174,7 @@ function renderNmSel(){
  const sym=$('nmSym');sym.textContent='';
  sym.textContent=nmLetter(i);
  sym.style.opacity=locked?.25:1;
+ sym.className='big nmc-'+nmUl(i+1);
  $('nmInfo').textContent=lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
  $('nmReqTx').textContent=nmReq(i)+(NM_SPLIT_ONLY?' SPLITS':' STEPS')+'  /  '+(NM_DUR/1000)+' SEC';
  $('nmStat').textContent=locked?'LOCKED':i<nmBest?'CLEARED':'NEW';
@@ -3255,7 +3265,7 @@ function renderRankTable(){
   const me=nmBest>0&&Math.floor((Math.min(nmBest,26)-1)/5)===g;
   const tr=document.createElement('tr');if(me)tr.className='me';
   const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='rk-ul';sp.textContent=sym;
-  sp.style.backgroundImage=ul==='rainbow'||ul==='ink'?(ul==='ink'?'linear-gradient(var(--fg),var(--fg))':RK_UL.rainbow):'linear-gradient('+RK_UL[ul]+','+RK_UL[ul]+')';a.appendChild(sp);
+  sp.classList.remove('ul','ul-'+ul);sp.classList.add('nmc-'+ul);a.appendChild(sp);
   const b=document.createElement('td');b.className='n';b.textContent=g===5?'FINAL':'LEVEL '+(g+1);
   const c=document.createElement('td');c.className='v';c.textContent=reqs+(me?'  ◀ YOU':'');
   tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);nm.appendChild(tr);

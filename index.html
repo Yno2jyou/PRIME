@@ -358,6 +358,7 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 .nmc-rainbow{display:inline-block;background:linear-gradient(90deg,#ff3b3b,#ff8c1a,#ffd400,#3ddc84,#3b82f6,#8b5cf6,#ff3b3b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:titleRainbow 3.2s linear infinite}
 @media (prefers-reduced-motion:reduce){.nmc-rainbow{animation:none;background-position:30% 50%}}
 </style>
+<style>h1.logo .wm.title-yellow{color:#ffd400}</style>
 </head><body>
 <div class="screen on" id="name" style="gap:40px">
  <div style="font-size:22px;letter-spacing:.34em;font-weight:400;margin-left:.34em">PRIME</div>
@@ -2999,9 +3000,9 @@ function titleThemeOf(b){if(!window.SHOW_CPU47)return '';
  return '';
 }
 function applyTitleTheme(){
- const t=titleThemeOf(towerBest);
+ const t=({ink:'yellow'}[nmUl(nmBest)]||nmUl(nmBest));
  document.querySelectorAll('h1.logo .wm').forEach(h=>{
-  ['title-gray','title-blue','title-purple','title-red','title-gold','title-rainbow'].forEach(c=>h.classList.remove(c));
+  ['title-yellow','title-gray','title-blue','title-purple','title-red','title-gold','title-rainbow'].forEach(c=>h.classList.remove(c));
   h.style.cssText='';
   if(t)h.classList.add('title-'+t);
  });

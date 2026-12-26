@@ -3633,4 +3633,24 @@ if(k===6&&t%2300>1600&&t%2300<1900)for(let i=0;i<6;i++){g.fillStyle=['#0ff6','#f
 if(k===7)pr.forEach(n=>{const r=Math.sqrt(n)*5,a=n+t*.00012;g.fillStyle='hsl('+(n+t*.05)%360+' 90% 60% / .6)';g.fillRect(w/2+Math.cos(a)*r,H/2+Math.sin(a)*r,2,2)})}
 requestAnimationFrame(loop);applyTitleTheme()})();
 </script>
+<style>
+#motionSel{display:none;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);font-size:9px;letter-spacing:.1em;cursor:pointer;padding:4px 0;background:none;border:0;color:inherit;font-family:inherit}
+@media (hover:hover) and (pointer:fine){#motionSel{display:block}}
+html.fx-off :is([class*="nmc-"],[class*="nmc-"] i,.name-rainbow,.title-rainbow){animation:none!important}
+html.fx-off #fxCv{display:none!important}
+</style>
+<script>
+(()=>{const top=document.getElementById('top'),b=document.createElement('button');const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// PC: トップ右下 / モバイル: 設定画面の行
+if(fine){b.type='button';b.id='motionSel';top.appendChild(b)}else{const row=document.createElement('div');row.className='set-row';row.innerHTML='<b>視差効果</b>';b.type='button';b.className='link';b.style.cssText='background:none;border:0;color:inherit;font:inherit;margin:0;padding:0';row.appendChild(b);document.getElementById('setThm').parentNode.after(row)}
+// 端末の「視差効果を減らす」に相当するCSS。ONを選んだ時は無効化する
+const rules=[];const walk=l=>{for(const r of l){if(r.media&&r.media.mediaText.includes('prefers-reduced-motion'))rules.push([r,r.media.mediaText]);else if(r.cssRules)walk(r.cssRules)}};
+for(const sh of document.styleSheets){try{walk(sh.cssRules)}catch(e){}}
+let v=null;try{v=localStorage.getItem('prime_motion')}catch(e){}
+let on=v?v==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches;
+function apply(force){const pc=force||v!==null;document.documentElement.classList.toggle('fx-off',!on);
+ rules.forEach(([r,m])=>r.media.mediaText=pc&&on?'not all':m);b.textContent=(fine?'視差効果  ':'')+(on?'ON':'OFF');b.setAttribute('aria-pressed',on)}
+b.onclick=e=>{e.stopPropagation();on=!on;v=on?'1':'0';try{localStorage.setItem('prime_motion',v)}catch(e){}apply(true)};
+apply()})();
+</script>
 </body></html>

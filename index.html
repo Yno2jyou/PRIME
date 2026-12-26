@@ -348,6 +348,19 @@ body.fever #field .tok{font-weight:400;text-shadow:0 0 .1em var(--bg),0 0 .3em v
 }
 /* 結果スコア: 改行させず、装飾の多いフォントの上下左右が欠けないよう余白を確保 */
 #rs{white-space:nowrap;flex-shrink:0;line-height:1.2;padding:0 .08em}
+/* ランク表: 選択中の飾りフォントや発光に左右されない表示 */
+#rankt,#rankt *{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Noto Sans JP","Segoe UI",sans-serif!important;text-shadow:none!important;filter:none!important;animation:none!important;-webkit-text-stroke:0!important}
+#rankt .rt2 td{padding:14px 4px}
+#rankt .rt2 td.s{font-weight:700;width:30%}
+#rankt .rt2 td.n{font-weight:500;letter-spacing:.04em}
+#rankt .rt2 td.v{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#rankt .nmc-fx1{background:none!important;color:#7d8795!important;-webkit-text-fill-color:#7d8795!important}
+#rankt .nmc-fx2{background:none!important;color:#c08400!important;-webkit-text-fill-color:#c08400!important}
+#rankt .nmc-fx3{background:none!important;color:#1a7cff!important;-webkit-text-fill-color:#1a7cff!important}
+#rankt .nmc-fx4{background:none!important;color:#9b4dff!important;-webkit-text-fill-color:#9b4dff!important}
+#rankt .nmc-fx5{background:none!important;color:#ee6300!important;-webkit-text-fill-color:#ee6300!important}
+#rankt .nmc-fx6{background:none!important;color:#e0218a!important;-webkit-text-fill-color:#e0218a!important}
+#rankt .nmc-fx7{background:linear-gradient(90deg,#ff3b3b,#ff9d00,#22b863,#2f7df6,#9b4dff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;display:inline-block}
 </style><style>#gaugeSel,#gaugeTog,#bGauge,#stdGauge,#rkScG,#twSurv,div:has(>#twCpu),#rkTw,div.lab:has(+#rkTw){display:none!important}</style>
 <style>/* NO MISS クリア報酬: 下線ではなく文字色 */
 .nmc-ink{color:#ffd400;-webkit-text-fill-color:#ffd400}
@@ -3200,7 +3213,7 @@ function renderNmSel(){
  sym.textContent=nmLetter(i);
  sym.style.opacity=locked?.25:1;
  sym.className='big nmc-'+nmUl(i+1);
- $('nmInfo').textContent=i>25?'LEVEL '+(NM_HI_MIN[nmBand(i)]<5?NM_HI_MIN[nmBand(i)]+'–5':'5')+'  ·  PRIME '+Math.round(nmHiP(i)*100)+'%':lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
+ $('nmInfo').textContent=i>25?(nmBand(i)<5?'Level'+(nmBand(i)+1)+'+':'LEVEL 5')+'  ·  PRIME '+Math.round(nmHiP(i)*100)+'%':lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
  $('nmReqTx').textContent=nmReq(i)+(NM_SPLIT_ONLY?' SPLITS':' STEPS')+'  /  '+(NM_DUR/1000)+' SEC';
  $('nmStat').textContent=locked?'LOCKED':i<nmBest?'CLEARED':'NEW';
  $('nmPrev').style.opacity=i>0?1:.2;$('nmNext').style.opacity=i<50?1:.2;
@@ -3285,7 +3298,7 @@ function renderRankTable(){
  // NO MISS: Z(i=0)…A(i=25)。5文字ごとに同じ下線色・同じレベル
  for(let b=6;b>=0;b--){const tr=document.createElement('tr'),k=27+b*4;if(nmBest>=k&&nmBest<k+4)tr.className='me';
   const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='nmc-fx'+(b+1);sp.textContent=b===6?'∞':NM_GR[b*4]+'〜'+NM_GR[b*4+3];a.appendChild(sp);
-  const m=document.createElement('td');m.className='n';m.textContent=b===6?'INFINITY · 素数60%':'LEVEL '+['1–5','2–5','3–5','5','5','MAX'][b]+' · 素数'+(b+1)*10+'%';
+  const m=document.createElement('td');m.className='n';m.textContent=b===6?'INFINITY':b===5?'Level MAX':'Level'+(b+1)+'+';
   const c=document.createElement('td');c.className='v';c.textContent=(b===6?'101':NM_HI_REQ.join(' / '))+' STEPS'+(tr.className?'  ◀ YOU':'');
   tr.append(a,m,c);nm.appendChild(tr)}
  for(let g=5;g>=0;g--){

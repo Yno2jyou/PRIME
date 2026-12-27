@@ -397,6 +397,8 @@ h1.logo .wm i{font-style:normal;display:inline-block}
 @keyframes rkBlink{0%,60%,68%,76%,100%{opacity:1}64%,72%{opacity:.15}}
 @keyframes rkSpin{0%,55%{transform:none}85%,100%{transform:rotate(360deg)}}
 @keyframes rkFlame{from{transform:none;text-shadow:.096em .077em 0 var(--rc)}to{transform:translateY(-4px) scaleY(1.14) skewX(calc(var(--s)*5deg));text-shadow:.04em .23em 0 #ffb300}}
+/* グラデーション文字(background-clip:text)は要素の枠内しか塗られないため、はみ出す書体用に塗る範囲を広げる */
+h1.logo .wm:is(.title-gold,.title-rainbow,.nmc-rainbow),h1.logo .wm:is(.nmc-fx1,.nmc-fx2) i,.nmc-rainbow:not(.wm),.nmc-fx1:not(.wm):not(.rks),.nmc-fx2:not(.wm):not(.rks){display:inline-block;padding:.4em .3em!important;margin:-.4em -.3em!important}
 #titleH1{position:relative}#fxCv{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){[class*="nmc-fx"],[class*="nmc-fx"] i{animation:none!important}#fxCv{display:none}}
 </style>

@@ -376,7 +376,10 @@ h1.logo .wm i{font-style:normal;display:inline-block}
 @keyframes fxGlitch{72%{text-shadow:-7px 2px #0ff,7px -2px #f0f;transform:skewX(-9deg)}76%{text-shadow:5px 0 #ff0,-5px 0 #00f}80%{transform:none}}
 @keyframes fxHalo{20%{text-shadow:0 0 22px #fd0}40%{text-shadow:0 0 22px #3d8}60%{text-shadow:0 0 22px #38f}80%{text-shadow:0 0 22px #a5f}}
 :is(#rankt,#nmsel,#cd) .rks{position:relative;animation:none!important;text-shadow:none!important}
-#rankt .rks{font-size:26px}
+#rankt td.s .rks{font-size:26px}
+#rankt td.n .rks{font-size:18px;white-space:nowrap}
+/* ランク名(中央列)は左と同じ演出、色は名前の色のまま */
+#rankt td.n .rks.nmc-fx3{--rc:#1a7cff}#rankt td.n .rks.nmc-fx4{--rc:#9b4dff}
 /* カウントダウンは表示が約0.9秒なので1周を短くする */
 #cd .rks i{animation-duration:.9s!important}
 #cd .rks.nmc-fx5 i{animation-duration:.45s!important}
@@ -3698,12 +3701,12 @@ new MutationObserver(()=>{if(set.classList.contains('on'))draw()}).observe(set,{
 (()=>{const orig=window.renderRankTable,R=Math.random;let list=[],raf=0;
 addEventListener('pointermove',e=>{for(const id of ['rankt','nmsel'])document.getElementById(id).style.setProperty('--mx',document.documentElement.classList.contains('fx-off')?0:e.clientX/innerWidth*2-1)});
 window.renderRankTable=function(){orig();list=[];
- for(const k of [1,2,3,4,5,7]){const sp=document.querySelector('#rkNm span.nmc-fx'+k);if(!sp)continue;
+ for(const k of [1,2,3,4,5,7]){for(const sp of document.querySelectorAll('#rkNm span.nmc-fx'+k)){const sym=!!sp.closest('td.s');
   const ch=[...sp.textContent];sp.textContent='';sp.classList.add('rks');
   const c=document.createElement('canvas');c.width=224;c.height=120;sp.appendChild(c);
-  if(k!==7)c.remove();
+  if(k!==7||!sym)c.remove();
   ch.forEach((t,n)=>{const x=document.createElement('i');x.textContent=t;x.style.setProperty('--w',n);const d=ch.length>1?n+1:2;x.style.cssText='--i:'+d+';--s:'+(n%2?1:-1);sp.appendChild(x)});
-  list.push({k,g:c.getContext('2d'),p:[]})}
+  if(sym)list.push({k,g:c.getContext('2d'),p:[]})}}
  if(!raf)raf=requestAnimationFrame(loop)};
 function loop(t){if(!document.getElementById('rankt').classList.contains('on')&&t){raf=0;return}raf=requestAnimationFrame(loop);
  const off=document.documentElement.classList.contains('fx-off')||(matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('prime_motion')!=='1');

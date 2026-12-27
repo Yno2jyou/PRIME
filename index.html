@@ -1015,7 +1015,7 @@ function spawn(tt){
  const sMx=survMode?maxB(tt||0):0;if(sMx&&!survMaxed){survMaxed=1;survAnn('LEVEL MAX')}
  let n=fev?genF(qLV,rnd,last):gen(qLV,rnd,last,sMx,survHP);
  if(nmoMode&&nmoStage<25&&qLV>=2){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n=60}
- if(nmoMode&&nmoStage>25){if(rnd()<nmHiP(nmoStage)){while(!isP(n))n++}else{for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n++}}
+ if(nmoMode&&nmoStage>25&&nmoStage<50){for(let g=0;g<50&&isP(n);g++)n=gen(qLV,rnd,last);if(isP(n))n++} // α〜ω: 素数なし(∞は自然な確率)
  last=n;cur=0;spl=0;ch=0;{const w=omg(n),E=2*w-1;PB=2;PS=Math.min(1,3/Math.max(1,E-1))}clean=1;
  $('cb').textContent=cbBase();
  const cx=field.clientWidth/2,cy=field.clientHeight/2;
@@ -3192,12 +3192,15 @@ function towerFinish(playerScore){
 // ========== NO MISS (PRIME TOWER / YOU) ==========
 // ステージ Z(最初)〜A(最終)。47秒以内にミス0で規定回数に到達するとクリア。ミスした瞬間に終了(同じステージをやり直し)
 const NM_DUR=47000;
+// Aは47秒。以降は帯(α〜δ, ε〜θ, …, φ〜ω, ∞)が1つ上がるごとに2秒短縮
+const nmDur=i=>i<=25?NM_DUR:NM_DUR-2000*(i>=50?6:Math.floor((i-26)/4)+1); // ∞は35秒
 const NM_REQ=[42,52,62,72,82];     // 各レベル帯(5ランク)の規定回数。Z/U/P/K/F=42 … V/Q/L/G/B=92
 const NM_REQ_A=92;                  // A(最終): レベル1〜5からランダム出題
 const NM_SPLIT_ONLY=false;           // true: 分解(右タップ)のみカウント / false: 素数の回収(左タップ)も含めた正解操作の合計
 const NM_GR='αβγδεζηθικλμνξοπρστυφχψω';
 // α(i=26)〜ω(i=49)は4文字ごとの6帯、i=50が∞
 const NM_HI_REQ=[62,72,82,92],NM_HI_MIN=[1,2,3,5,5,5],NM_HI_P=[.1,.2,.3,.4,.5,.6];
+const NM_TITLES=['EUCLID','FERMAT','EULER','GAUSS','RIEMANN']; // α〜δ … ρ〜υ の呼び名
 const nmBand=i=>Math.min(5,Math.floor((i-26)/4));
 const nmHiP=i=>NM_HI_P[nmBand(i)];
 const nmHiLv=(i,r)=>{const m=NM_HI_MIN[nmBand(i)];return m+Math.floor(r()*(6-m))};
@@ -3223,8 +3226,8 @@ function renderNmSel(){
  sym.style.opacity=locked?.25:1;
  sym.className='big nmc-'+nmUl(i+1);
  const u=nmUl(i+1);if(/^fx[1-5]$/.test(u)){const t=sym.textContent;sym.textContent='';sym.classList.add('rks');const x=document.createElement('i');x.textContent=t;x.style.cssText='--w:0;--s:1';sym.appendChild(x)}
- $('nmInfo').textContent=i>25?(nmBand(i)<5?'Level'+(nmBand(i)+1)+'+':'LEVEL 5')+'  ·  PRIME '+Math.round(nmHiP(i)*100)+'%':lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
- $('nmReqTx').textContent=nmReq(i)+(NM_SPLIT_ONLY?' SPLITS':' STEPS')+'  /  '+(NM_DUR/1000)+' SEC';
+ $('nmInfo').textContent=i>25?(i>=50?'INFINITY':nmBand(i)<5?NM_TITLES[nmBand(i)]:'Level MAX'):lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
+ $('nmReqTx').textContent=nmReq(i)+(NM_SPLIT_ONLY?' SPLITS':' STEPS')+'  /  '+(nmDur(i)/1000)+' SEC';
  $('nmStat').textContent=locked?'LOCKED':i<nmBest?'CLEARED':'NEW';
  $('nmPrev').style.opacity=i>0?1:.2;$('nmNext').style.opacity=i<50?1:.2;
  $('nmEnter').style.opacity=locked?.25:1;
@@ -3236,7 +3239,7 @@ async function beginNoMiss(){
  if(state==='starting'||state==='count')return;const my=++runId;introStop();survMode=0;updHp();
  ac();AC.resume&&AC.resume();
  roomCtx=null;LVkeep=0;stopCpuVis();towerMode=0;nmoMode=1;
- playDur=NM_DUR;nmoCount=0;nmoReq=nmReq(nmoStage);gaugeSync();
+ playDur=nmDur(nmoStage);nmoCount=0;nmoReq=nmReq(nmoStage);gaugeSync();
  state='starting';field.innerHTML='';toks=[];score=0;done=0;cur=0;busy=false;last=0;ops=[];lastOp=-1e9;sid=null;rankP=null;st={sp:0,pr:0,mi:0,mc:0,bn:0,pn:0};
  hudSc();$('cb').textContent='';$('tm').textContent=fmt(playDur);toast.classList.remove('s');show('game');
  seed=((Math.random()*4294967296)^(nmoStage*0x9E3779B1)^(Date.now()&0xFFFF))>>>0;rnd=mulberry32(seed);
@@ -3308,7 +3311,7 @@ function renderRankTable(){
  // NO MISS: Z(i=0)…A(i=25)。5文字ごとに同じ下線色・同じレベル
  for(let b=6;b>=0;b--){const tr=document.createElement('tr'),k=27+b*4;if(nmBest>=k&&nmBest<k+4)tr.className='me';
   const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='nmc-fx'+(b+1);sp.textContent=b===6?'∞':NM_GR[b*4]+'〜'+NM_GR[b*4+3];a.appendChild(sp);
-  const m=document.createElement('td');m.className='n';m.textContent=b===6?'INFINITY':b===5?'Level MAX':'Level'+(b+1)+'+';
+  const m=document.createElement('td');m.className='n';m.textContent=b===6?'INFINITY':b===5?'Level MAX':NM_TITLES[b];
   const c=document.createElement('td');c.className='v';c.textContent=(b===6?'101':NM_HI_REQ.join(' / '))+' STEPS'+(tr.className?'  ◀ YOU':'');
   tr.append(a,m,c);nm.appendChild(tr)}
  for(let g=5;g>=0;g--){

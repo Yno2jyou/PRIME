@@ -402,6 +402,21 @@ h1.logo .wm i{font-style:normal;display:inline-block}
 @keyframes rkFlame{from{transform:none;text-shadow:.096em .077em 0 var(--rc)}to{transform:translateY(-4px) scaleY(1.14) skewX(calc(var(--s)*5deg));text-shadow:.04em .23em 0 #ffb300}}
 /* グラデーション文字(background-clip:text)は要素の枠内しか塗られないため、はみ出す書体用に塗る範囲を広げる */
 h1.logo .wm:is(.title-gold,.title-rainbow,.nmc-rainbow),h1.logo .wm:is(.nmc-fx1,.nmc-fx2) i,.nmc-rainbow:not(.wm),.nmc-fx1:not(.wm):not(.rks),.nmc-fx2:not(.wm):not(.rks){display:inline-block;padding:.4em .3em!important;margin:-.4em -.3em!important}
+/* ランク名: FERMATめくれる / EULER反転が走る / GAUSS・RIEMANN上下のずれ */
+.nmx{display:inline-block;position:relative;font-size:16px;letter-spacing:.06em}
+.nmx i{display:inline-block;font-style:normal}
+#rankt td.n .nmx{white-space:nowrap;font-variant-numeric:tabular-nums}
+.nmx2{--c:#d89b00}.nmx3{--c:#1a7cff}.nmx4{--c:#9b4dff}.nmx5{--c:#ee6300}
+.nmx2 i{color:var(--c);animation:nmxFlip 3s ease-in-out infinite;animation-delay:calc(var(--w)*.12s)}
+.nmx3 i{color:var(--c);animation:nmxInv 2.4s ease-in-out infinite;animation-delay:calc(var(--w)*.12s)}
+.nmx4,.nmx5{color:transparent}
+:is(.nmx4,.nmx5)::before,:is(.nmx4,.nmx5)::after{content:attr(data-t);position:absolute;inset:0;color:var(--c);clip-path:inset(0 0 50% 0);animation:nmxUp 3s infinite}
+:is(.nmx4,.nmx5)::after{clip-path:inset(50% 0 0 0);animation-name:nmxDn}
+@keyframes nmxFlip{0%,60%{transform:none}80%,100%{transform:rotateX(360deg)}}
+@keyframes nmxInv{0%,60%,100%{color:var(--c);background:none}70%,80%{color:var(--bg);background:var(--c)}}
+@keyframes nmxUp{0%,70%,90%,100%{transform:none}75%,85%{transform:translateX(5px)}}
+@keyframes nmxDn{0%,70%,90%,100%{transform:none}75%,85%{transform:translateX(-5px)}}
+html.fx-off .nmx i,html.fx-off .nmx::before,html.fx-off .nmx::after{animation:none!important}
 #titleH1{position:relative}#fxCv{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){[class*="nmc-fx"],[class*="nmc-fx"] i{animation:none!important}#fxCv{display:none}}
 </style>
@@ -3702,6 +3717,13 @@ new MutationObserver(()=>{if(set.classList.contains('on'))draw()}).observe(set,{
 addEventListener('pointermove',e=>{for(const id of ['rankt','nmsel'])document.getElementById(id).style.setProperty('--mx',document.documentElement.classList.contains('fx-off')?0:e.clientX/innerWidth*2-1)});
 window.renderRankTable=function(){orig();list=[];
  for(const k of [1,2,3,4,5,7]){for(const sp of document.querySelectorAll('#rkNm span.nmc-fx'+k)){const sym=!!sp.closest('td.s');
+  if(!sym&&k===7){const W=sp.textContent,P=[2,3,5,7];let t=0;sp.className='nmx';
+   const id=setInterval(()=>{if(!sp.isConnected){clearInterval(id);return}
+    if(document.documentElement.classList.contains('fx-off')){sp.textContent=W;return}
+    t=(t+1)%48;sp.textContent=[...W].map((c,i)=>t>i*2+4?c:P[Math.random()*4|0]).join('')},80);continue} // INFINITY: 素数から解読
+  if(!sym&&k>=2&&k<=5){const w=sp.textContent;sp.className='nmx nmx'+k;sp.dataset.t=w;
+   if(k<=3){sp.textContent='';[...w].forEach((t,n)=>{const x=document.createElement('i');x.textContent=t;x.style.setProperty('--w',n);sp.appendChild(x)})}
+   continue}
   const ch=[...sp.textContent];sp.textContent='';sp.classList.add('rks');
   const c=document.createElement('canvas');c.width=224;c.height=120;sp.appendChild(c);
   if(k!==7||!sym)c.remove();

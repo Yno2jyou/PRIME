@@ -417,6 +417,28 @@ h1.logo .wm:is(.title-gold,.title-rainbow,.nmc-rainbow),h1.logo .wm:is(.nmc-fx1,
 @keyframes nmxUp{0%,70%,90%,100%{transform:none}75%,85%{transform:translateX(5px)}}
 @keyframes nmxDn{0%,70%,90%,100%{transform:none}75%,85%{transform:translateX(-5px)}}
 html.fx-off .nmx i,html.fx-off .nmx::before,html.fx-off .nmx::after{animation:none!important}
+/* PRIMEのブランドアニメーション: 白黒反転の帯が通り抜ける(6秒ごと) */
+h1.logo .wm{position:relative}
+h1.logo .wm::after{content:"PRIME";position:absolute;left:50%;top:50%;translate:-50% -50%;width:max-content;height:1.1em;line-height:1.1em;padding-left:.12em;margin-left:-.06em;background:var(--fg);color:var(--bg);-webkit-text-fill-color:var(--bg);text-shadow:none;pointer-events:none;z-index:2;clip-path:inset(0 100% 0 0);animation:brandSweep 6s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes brandSweep{0%{clip-path:inset(0 100% 0 0)}15%,20%{clip-path:inset(0)}35%,100%{clip-path:inset(0 0 0 100%)}}
+html.fx-off h1.logo .wm::after{animation:none}
+/* プレイヤー名の演出: α光の帯 / εコイン回転 / ι電撃 / ν順に一回転 / ρ流れる下線 / φω色ずれ / ∞素数から解読 */
+.pfx{display:inline-block;white-space:pre}
+.pfx i{display:inline-block;font-style:normal}
+.pfx1{background:linear-gradient(110deg,#7d8795 42%,#fff 50%,#7d8795 58%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;padding:.4em .3em;margin:-.4em -.3em;animation:pfSheen 2.6s linear infinite}
+.pfx2{--pc:#e0a800;perspective:300px}.pfx3{--pc:#00a9b7}.pfx4{--pc:#ec3f95}
+:is(.pfx2,.pfx3,.pfx4) i{color:var(--bg);-webkit-text-fill-color:var(--bg);-webkit-text-stroke:.046em var(--pc);text-shadow:.096em .077em 0 var(--pc)}
+.pfx2 i{animation:rkCoin 3s ease-in-out infinite;animation-delay:calc(var(--w)*.15s)}
+.pfx3 i{animation:pfZap 2.2s ease-in-out infinite;animation-delay:calc(var(--w)*.06s)}
+.pfx4 i{animation:rkSpin 3.2s ease-in-out infinite;animation-delay:calc(var(--w)*.16s)}
+.pfx5{color:#ee6300!important;-webkit-text-fill-color:#ee6300;background:linear-gradient(#ee6300,#ee6300) no-repeat 0 100%/0 2px;padding-bottom:2px;animation:pfLine 2.8s ease-in-out infinite}
+.pfx6{color:var(--fg);animation:pfShift 2.3s steps(1) infinite}
+.pfx7{color:var(--fg);font-variant-numeric:tabular-nums}
+@keyframes pfSheen{to{background-position:-300% 0}}
+@keyframes pfZap{0%,70%,100%{transform:none}74%{transform:translate(-3px,1px) skewX(-14deg);color:var(--pc)}78%{transform:translate(3px,-1px) skewX(12deg)}82%{transform:none;color:var(--pc)}}
+@keyframes pfLine{0%{background-size:0 2px;background-position:0 100%}45%{background-size:100% 2px;background-position:0 100%}55%{background-size:100% 2px;background-position:100% 100%}100%{background-size:0 2px;background-position:100% 100%}}
+@keyframes pfShift{0%,100%{text-shadow:-1px 0 #0ff,1px 0 #f0f}40%{text-shadow:3px 0 #0ff,-3px 0 #f0f}45%{text-shadow:-2px 1px #0ff,2px -1px #f0f}50%{text-shadow:-1px 0 #0ff,1px 0 #f0f}}
+html.fx-off .pfx,html.fx-off .pfx i{animation:none!important}
 #titleH1{position:relative}#fxCv{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){[class*="nmc-fx"],[class*="nmc-fx"] i{animation:none!important}#fxCv{display:none}}
 </style>
@@ -3717,13 +3739,7 @@ new MutationObserver(()=>{if(set.classList.contains('on'))draw()}).observe(set,{
 addEventListener('pointermove',e=>{for(const id of ['rankt','nmsel'])document.getElementById(id).style.setProperty('--mx',document.documentElement.classList.contains('fx-off')?0:e.clientX/innerWidth*2-1)});
 window.renderRankTable=function(){orig();list=[];
  for(const k of [1,2,3,4,5,7]){for(const sp of document.querySelectorAll('#rkNm span.nmc-fx'+k)){const sym=!!sp.closest('td.s');
-  if(!sym&&k===7){const W=sp.textContent,P=[2,3,5,7];let t=0;sp.className='nmx';
-   const id=setInterval(()=>{if(!sp.isConnected){clearInterval(id);return}
-    if(document.documentElement.classList.contains('fx-off')){sp.textContent=W;return}
-    t=(t+1)%48;sp.textContent=[...W].map((c,i)=>t>i*2+4?c:P[Math.random()*4|0]).join('')},80);continue} // INFINITY: 素数から解読
-  if(!sym&&k>=2&&k<=5){const w=sp.textContent;sp.className='nmx nmx'+k;sp.dataset.t=w;
-   if(k<=3){sp.textContent='';[...w].forEach((t,n)=>{const x=document.createElement('i');x.textContent=t;x.style.setProperty('--w',n);sp.appendChild(x)})}
-   continue}
+  if(!sym)continue; // ランク名の欄はプレイヤー名と同じ演出(下の処理)
   const ch=[...sp.textContent];sp.textContent='';sp.classList.add('rks');
   const c=document.createElement('canvas');c.width=224;c.height=120;sp.appendChild(c);
   if(k!==7||!sym)c.remove();
@@ -3741,5 +3757,19 @@ function loop(t){if(!document.getElementById('rankt').classList.contains('on')&&
   if(k===7){let n=2,c=0;while(c<60){let d=2;while(d*d<=n&&n%d)d++;if(d*d>n){const r=Math.sqrt(n)*3,a=n+t*.00012;g.fillStyle='hsl('+(n+t*.05)%360+' 90% 60% / .7)';g.fillRect(w/2+Math.cos(a)*r*1.6,H/2+Math.sin(a)*r*.9,1.5,1.5);c++}n++}}
  }}
 })();
+</script>
+<script>
+// プレイヤー名などの nmc-fx1〜7 を新しい演出に置き換える(タイトルとランク記号は対象外)
+(()=>{const P=[2,3,5,7];
+function deco(e){const m=(e.getAttribute('class')||'').match(/(?:^| )nmc-fx([1-7])(?: |$)/);
+ if(!m||e.closest('h1.logo,#nmSym,#cd,#rkNm td.s'))return;
+ const k=+m[1],W=e.textContent;e.classList.remove('nmc-fx'+k);e.classList.add('pfx','pfx'+k);
+ if(k>=2&&k<=4){e.textContent='';[...W].forEach((c,n)=>{const x=document.createElement('i');x.textContent=c;x.style.setProperty('--w',n);e.appendChild(x)})}
+ if(k===7){let t=0,seen=0;const id=setInterval(()=>{if(!e.isConnected){if(seen)clearInterval(id);return}seen=1;
+   if(document.documentElement.classList.contains('fx-off')){e.textContent=W;return}
+   t=(t+1)%48;e.textContent=[...W].map((c,i)=>t>i*2+4?c:P[Math.random()*4|0]).join('')},80)}}
+const scan=n=>{if(n.nodeType!==1)return;deco(n);n.querySelectorAll('[class*="nmc-fx"]').forEach(deco)};
+new MutationObserver(l=>{for(const r of l){if(r.type==='attributes')deco(r.target);else r.addedNodes.forEach(scan)}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+scan(document.body)})();
 </script>
 </body></html>

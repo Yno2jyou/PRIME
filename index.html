@@ -3230,7 +3230,7 @@ function renderNmSel(){
  const u=nmUl(i+1);if(/^fx[1-5]$/.test(u)){const t=sym.textContent;sym.textContent='';sym.classList.add('rks');const x=document.createElement('i');x.textContent=t;x.style.cssText='--w:0;--s:1';sym.appendChild(x)}
  $('nmInfo').textContent=i>25?(i>=50?'INFINITY':nmBand(i)<5?NM_TITLES[nmBand(i)]:'Level MAX'):lv?'LEVEL '+lv:'LEVEL 1–5  RANDOM';
  $('nmReqTx').textContent=nmReq(i)+(NM_SPLIT_ONLY?' SPLITS':' STEPS')+'  /  '+(nmDur(i)/1000)+' SEC';
- $('nmStat').textContent=locked?'LOCKED':i<nmBest?'CLEARED':'NEW';
+ $('nmStat').textContent=locked?'LOCKED':i<nmBest?'CLEARED':'NEW';{const c=!locked&&i<nmBest,e=$('nmStat');e.style.color=c?'#ffc400':'';e.style.opacity=c?'1':''}
  $('nmPrev').style.opacity=i>0?1:.2;$('nmNext').style.opacity=i<50?1:.2;
  $('nmEnter').style.opacity=locked?.25:1;
 }
@@ -3275,7 +3275,7 @@ function nmoEnd(win,msg){
 }
 function nmoResult(win,el,msg){
  $('nmrLab').textContent='NO MISS  '+nmLetter(nmoStage)+(nmoFirst?'  ·  NEW RANK':'');
- const r=$('nmrResult');r.textContent=win?(nmoStage===50?'ALL CLEAR':'CLEAR'):msg;r.style.color=win?'':'var(--neg)';
+ const r=$('nmrResult');r.textContent=win?(nmoStage===50?'ALL CLEAR':'CLEAR'):msg;r.style.color=win?'#ffc400':'var(--neg)';if(win&&nmoStage===50)r.innerHTML='<span class="nmc-rainbow">ALL CLEAR</span>';
  const box=$('nmrStats');box.textContent='';
  [['COUNT',nmoCount+' / '+nmoReq],['TIME',(el/1000).toFixed(2)+' s'],['MISS',st.mi]].forEach(([k,v])=>{
   const row=document.createElement('div');row.className='r';

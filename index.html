@@ -417,11 +417,6 @@ h1.logo .wm:is(.title-gold,.title-rainbow,.nmc-rainbow),h1.logo .wm:is(.nmc-fx1,
 @keyframes nmxUp{0%,70%,90%,100%{transform:none}75%,85%{transform:translateX(5px)}}
 @keyframes nmxDn{0%,70%,90%,100%{transform:none}75%,85%{transform:translateX(-5px)}}
 html.fx-off .nmx i,html.fx-off .nmx::before,html.fx-off .nmx::after{animation:none!important}
-/* PRIMEのブランドアニメーション: 白黒反転の帯が通り抜ける(6秒ごと) */
-h1.logo .wm{position:relative}
-h1.logo .wm::after{content:"PRIME";position:absolute;left:50%;top:50%;translate:-50% -50%;width:max-content;height:1.1em;line-height:1.1em;padding-left:.12em;margin-left:-.06em;background:var(--fg);color:var(--bg);-webkit-text-fill-color:var(--bg);text-shadow:none;pointer-events:none;z-index:2;clip-path:inset(0 100% 0 0);animation:brandSweep 6s cubic-bezier(.7,0,.3,1) infinite}
-@keyframes brandSweep{0%{clip-path:inset(0 100% 0 0)}15%,20%{clip-path:inset(0)}35%,100%{clip-path:inset(0 0 0 100%)}}
-html.fx-off h1.logo .wm::after{animation:none}
 /* プレイヤー名の演出: α光の帯 / εコイン回転 / ι電撃 / ν順に一回転 / ρ流れる下線 / φω色ずれ / ∞素数から解読 */
 .pfx{display:inline-block;white-space:pre}
 .pfx i{display:inline-block;font-style:normal}

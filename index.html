@@ -3313,7 +3313,7 @@ function renderRankTable(){
  // NO MISS: Z(i=0)…A(i=25)。5文字ごとに同じ下線色・同じレベル
  for(let b=6;b>=0;b--){const tr=document.createElement('tr'),k=27+b*4;if(nmBest>=k&&nmBest<k+4)tr.className='me';
   const a=document.createElement('td');a.className='s';const sp=document.createElement('span');sp.className='nmc-fx'+(b+1);sp.textContent=b===6?'∞':NM_GR[b*4]+'〜'+NM_GR[b*4+3];a.appendChild(sp);
-  const m=document.createElement('td');m.className='n';m.textContent=b===6?'INFINITY':b===5?'Level MAX':NM_TITLES[b];
+  const m=document.createElement('td');m.className='n';{const x=document.createElement('span');x.className='nmc-fx'+(b+1);x.textContent=b===6?'INFINITY':b===5?'Level MAX':NM_TITLES[b];m.appendChild(x)} // プレイヤー名の表示サンプル
   const c=document.createElement('td');c.className='v';c.textContent=(b===6?'101':NM_HI_REQ.join(' / '))+' STEPS'+(tr.className?'  ◀ YOU':'');
   tr.append(a,m,c);nm.appendChild(tr)}
  for(let g=5;g>=0;g--){

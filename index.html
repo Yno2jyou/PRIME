@@ -811,7 +811,7 @@ function gaugeSfx(st){try{const A=ac();A.resume&&A.resume();
 function gaugeBurst(st){recExt(st);
  const add=GAUGE_ADD[st-1]/1000,tm=$('tm'),tg=$('tg');
  const l=document.createElement('div');l.className='gxLbl';l.textContent='+'+add+'S';document.body.appendChild(l);setTimeout(()=>l.remove(),1100);
- const f=document.createElement('div');f.className='gxFl';document.body.appendChild(f);setTimeout(()=>f.remove(),450);
+ // 画面全体のフラッシュは出さない
  for(const [el,c] of [[tm,'gxT'],[tg,'gxG']]){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
  try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}
 }

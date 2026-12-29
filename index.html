@@ -1294,13 +1294,9 @@ async function call(p,data){const r=await fetch(API+'/api/'+p,{method:'POST',hea
  if(!r.ok){const e=new Error('http');e.code=r.status;throw e}return r.json()}
 // ===================== BGM =====================
 // 同じフォルダ(GitHub上でHTMLと同じ場所)に置いた音楽を再生する。ファイルはHTMLに埋め込まない。
-//  Precision_Pulse.mp3: スタート〜プレイ(約10分ループ)。再プレイ時は前回の続きから再生
-//  結果(スコア)表示も Open_Sequence.mp3 に切り替え、トップ画面と同じ曲を途切れずに流す
-//  Open_Sequence.mp3: 起動アニメーション後の、プレイ以外の全画面(ループ)
-const BGM_NEON_STATES=['starting','count','play','pause'];
-const BGM={neon:new Audio('Precision_Pulse.mp3'),open:new Audio('Open_Sequence.mp3'),cur:null};
-BGM.neon.loop=true;BGM.open.loop=true;BGM.neon.volume=0.6;BGM.open.volume=0.6;
-BGM.neon.preload='auto';BGM.open.preload='auto';
+//  Precision_Pulse.mp3: 全画面で常時再生(約10分ループ)。画面が切り替わっても止めず、掛け直さない
+const BGM={main:new Audio('Precision_Pulse.mp3'),busy:false};
+BGM.main.loop=true;BGM.main.volume=0.6;BGM.main.preload='auto';
 const LSX=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const bgmGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const bgmPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1309,35 +1305,18 @@ const bgmOn=()=>BGM_ENABLED&&!BGM.ask&&bgmGet('prime_bgm')!=='0';
 // 自分の曲モード(BGM OFF)や選択前は、他のアプリの音楽を止めない ambient にする(iOS 16.4以降。ホーム画面版も同じ)
 function audioMode(){try{const a=navigator.audioSession,t=bgmOn()?'auto':'ambient';if(a&&a.type!==t)a.type=t}catch(e){}}
 const bgmVol=()=>{const v=parseInt(bgmGet('prime_bgm_vol'),10);return Number.isFinite(v)?Math.min(100,Math.max(0,v)):60};
-function bgmApply(){BGM.neon.volume=BGM.open.volume=bgmVol()/100}
+function bgmApply(){BGM.main.volume=bgmVol()/100}
 function bgmSync(){
   audioMode();
   bgmApply();
-  // 「starting」に入った時点(スタート・再プレイ)で、音楽を先頭から掛け直す
-  const enter=(state==='starting'&&BGM.prev!=='starting')||(BGM_NEON_STATES.includes(state)&&state!=='end'&&state!=='twres'&&state!=='nmres'&&state!=='over'&&BGM.run!==runId);BGM.run=runId;
-  BGM.prev=state;
-  if(document.hidden){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
-  if(!bgmOn()){if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}return}
-  if(enter){
-    if(BGM.cur)BGM[BGM.cur].pause();
-    BGM.cur='neon'; // 10分ループなので、前回の続きから再生する
-    BGM.neon.play().catch(e=>{console.warn('BGM: Precision_Pulse.mp3 を再生できません:',e&&e.name,e&&e.message);BGM.cur=null});
-    return;
-  }
-  // 起動アニメーション・ログイン画面では鳴らさない
-  const RES_ST=['over','end','twres','nmres'];
-  if(RES_ST.includes(state)&&!BGM.resPrev)window.fanEnd=Math.max(window.fanEnd||0,performance.now()+6000); // 効果音の長さは scorefan が上書き
-  BGM.resPrev=RES_ST.includes(state);
-  let want=BGM_NEON_STATES.includes(state)?'neon':(state==='intro'||state==='name')?null:'open';
-  if(RES_ST.includes(state)&&performance.now()<(window.fanEnd||0))want=null;
-  if(want===BGM.cur)return;
-  if(BGM.cur)BGM[BGM.cur].pause();
-  BGM.cur=want;
-  if(want)BGM[want].play().catch(e=>{
+  const a=BGM.main;
+  if(document.hidden||!bgmOn()){if(!a.paused)a.pause();return}
+  if(!a.paused||BGM.busy)return; // 再生中ならそのまま流し続ける
+  BGM.busy=true;
+  Promise.resolve(a.play()).catch(e=>{
     // 自動再生が止められた場合(操作前)や、ファイルが見つからない場合。次回の同期で再試行し、原因をコンソールに出す
-    console.warn('BGM: '+BGM[want].src.split('/').pop()+' を再生できません:',e&&e.name,e&&e.message);
-    BGM.cur=null;
-  });
+    console.warn('BGM: Precision_Pulse.mp3 を再生できません:',e&&e.name,e&&e.message);
+  }).finally(()=>{BGM.busy=false});
 }
 // 起動時に曲を選ぶ(音が鳴る前に聞く)
 (function(){if(!BGM_ENABLED){audioMode();return}BGM.ask=true;audioMode();
@@ -1354,9 +1333,9 @@ function bgmSync(){
 })();
 setInterval(bgmSync,250);
 document.addEventListener('visibilitychange',bgmSync);
-addEventListener('pagehide',()=>{if(BGM.cur){BGM[BGM.cur].pause();BGM.cur=null}});
+addEventListener('pagehide',()=>BGM.main.pause());
 // ブラウザは「ページ上での最初の操作」の後でないと音を出せないため、最初の操作で再同期する
-['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{if(BGM.cur===null)bgmSync()},{passive:true}));
+['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{if(BGM.main.paused)bgmSync()},{passive:true}));
 // ===================== プレイ記録・分析(クライアント) =====================
 // ゲスト: 記録は端末内(localStorage: prime_rec_guest)に保存。ログイン中: サーバー(/api/rec/*)に保存。
 // 1問ごとの詳細は recJudge で端末内に集計し、1プレイ分のサマリーだけを送る。
